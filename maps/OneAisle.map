@@ -1,0 +1,1915 @@
+{
+   "blockers" : null,
+   "edges" : [
+      {
+         "from" : "21",
+         "isUniDirectional" : false,
+         "length" : 0.11111111111111112,
+         "name" : "21|20",
+         "to" : "20",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "23",
+         "isUniDirectional" : false,
+         "name" : "23|13",
+         "to" : "13",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "24",
+         "isUniDirectional" : false,
+         "name" : "24|23",
+         "to" : "23",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "26",
+         "isUniDirectional" : false,
+         "name" : "26|16",
+         "to" : "16",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "28",
+         "isUniDirectional" : false,
+         "name" : "28|18",
+         "to" : "18",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "31",
+         "isUniDirectional" : false,
+         "name" : "31|21",
+         "to" : "21",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "31",
+         "isUniDirectional" : false,
+         "length" : 0.11111111111111112,
+         "name" : "31|30",
+         "to" : "30",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "33",
+         "isUniDirectional" : false,
+         "name" : "33|23",
+         "to" : "23",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "36",
+         "isUniDirectional" : false,
+         "name" : "36|26",
+         "to" : "26",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "38",
+         "isUniDirectional" : false,
+         "name" : "38|28",
+         "to" : "28",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "3",
+         "isUniDirectional" : false,
+         "name" : "3|13",
+         "to" : "13",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "41",
+         "isUniDirectional" : false,
+         "name" : "41|31",
+         "to" : "31",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "41",
+         "isUniDirectional" : false,
+         "length" : 0.11111111111111112,
+         "name" : "41|40",
+         "to" : "40",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "43",
+         "isUniDirectional" : false,
+         "name" : "43|33",
+         "to" : "33",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "46",
+         "isUniDirectional" : false,
+         "name" : "46|36",
+         "to" : "36",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "48",
+         "isUniDirectional" : false,
+         "name" : "48|38",
+         "to" : "38",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "4",
+         "isUniDirectional" : false,
+         "name" : "4|3",
+         "to" : "3",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "51",
+         "isUniDirectional" : false,
+         "name" : "51|41",
+         "to" : "41",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "51",
+         "isUniDirectional" : false,
+         "length" : 0.11111111111111112,
+         "name" : "51|50",
+         "to" : "50",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "53",
+         "isUniDirectional" : false,
+         "name" : "53|43",
+         "to" : "43",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "54",
+         "isUniDirectional" : false,
+         "name" : "54|53",
+         "to" : "53",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "56",
+         "isUniDirectional" : false,
+         "name" : "56|46",
+         "to" : "46",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "58",
+         "isUniDirectional" : false,
+         "name" : "58|48",
+         "to" : "48",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "61",
+         "isUniDirectional" : false,
+         "name" : "61|51",
+         "to" : "51",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "61",
+         "isUniDirectional" : false,
+         "length" : 0.11111111111111112,
+         "name" : "61|60",
+         "to" : "60",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "63",
+         "isUniDirectional" : false,
+         "name" : "63|53",
+         "to" : "53",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "66",
+         "isUniDirectional" : false,
+         "name" : "66|56",
+         "to" : "56",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "68",
+         "isUniDirectional" : false,
+         "name" : "68|58",
+         "to" : "58",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "6",
+         "isUniDirectional" : false,
+         "name" : "6|16",
+         "to" : "16",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "71",
+         "isUniDirectional" : false,
+         "name" : "71|61",
+         "to" : "61",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "71",
+         "isUniDirectional" : false,
+         "length" : 0.11111111111111112,
+         "name" : "71|70",
+         "to" : "70",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "73",
+         "isUniDirectional" : false,
+         "name" : "73|63",
+         "to" : "63",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "74",
+         "isUniDirectional" : false,
+         "name" : "74|73",
+         "to" : "73",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "76",
+         "isUniDirectional" : false,
+         "name" : "76|66",
+         "to" : "66",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "78",
+         "isUniDirectional" : false,
+         "name" : "78|68",
+         "to" : "68",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "81",
+         "isUniDirectional" : false,
+         "name" : "81|71",
+         "to" : "71",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "81",
+         "isUniDirectional" : true,
+         "name" : "81|91",
+         "to" : "91",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "82",
+         "isUniDirectional" : true,
+         "name" : "82|81",
+         "to" : "81",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "83",
+         "isUniDirectional" : false,
+         "name" : "83|73",
+         "to" : "73",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "83",
+         "isUniDirectional" : true,
+         "name" : "83|82",
+         "to" : "82",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "83",
+         "isUniDirectional" : true,
+         "name" : "83|93",
+         "to" : "93",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "84",
+         "isUniDirectional" : true,
+         "name" : "84|83",
+         "to" : "83",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "85",
+         "isUniDirectional" : true,
+         "name" : "85|84",
+         "to" : "84",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "86",
+         "isUniDirectional" : false,
+         "name" : "86|76",
+         "to" : "76",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "86",
+         "isUniDirectional" : true,
+         "name" : "86|85",
+         "to" : "85",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "87",
+         "isUniDirectional" : true,
+         "name" : "87|86",
+         "to" : "86",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "88",
+         "isUniDirectional" : false,
+         "name" : "88|78",
+         "to" : "78",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "88",
+         "isUniDirectional" : true,
+         "name" : "88|87",
+         "to" : "87",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "8",
+         "isUniDirectional" : false,
+         "name" : "8|18",
+         "to" : "18",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "91",
+         "isUniDirectional" : true,
+         "name" : "91|92",
+         "to" : "92",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "92",
+         "isUniDirectional" : true,
+         "name" : "92|93",
+         "to" : "93",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "93",
+         "isUniDirectional" : true,
+         "name" : "93|94",
+         "to" : "94",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "94",
+         "isUniDirectional" : true,
+         "name" : "94|95",
+         "to" : "95",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "95",
+         "isUniDirectional" : true,
+         "name" : "95|96",
+         "to" : "96",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "96",
+         "isUniDirectional" : true,
+         "name" : "96|86",
+         "to" : "86",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "96",
+         "isUniDirectional" : true,
+         "name" : "96|97",
+         "to" : "97",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "97",
+         "isUniDirectional" : true,
+         "name" : "97|98",
+         "to" : "98",
+         "useAwake" : true,
+         "useSleep" : true
+      },
+      {
+         "from" : "98",
+         "isUniDirectional" : true,
+         "name" : "98|88",
+         "to" : "88",
+         "useAwake" : true,
+         "useSleep" : true
+      }
+   ],
+   "junctions" : null,
+   "nodes" : [
+      {
+         "name" : "6",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 6.6666665077209473,
+               "y" : 0.0,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "8",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 8.8888893127441406,
+               "y" : 0.0,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "13",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 3.3333332538604736,
+               "y" : 1.1111111640930176,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "16",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 6.6666665077209473,
+               "y" : 1.1111111640930176,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "18",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 8.8888893127441406,
+               "y" : 1.1111111640930176,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "alias" : "N20",
+         "conveyorType" : "manual",
+         "distanceVariation" : -1.0,
+         "distributionType" : "Uniform",
+         "dockDirection" : {
+            "yaw" : 1.0
+         },
+         "linkedNodes" : "21",
+         "meanDistance" : -1.0,
+         "name" : "20",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 0.0,
+               "y" : 2.2222223281860352,
+               "z" : 0.0
+            }
+         },
+         "queue" : 0,
+         "queueBiasSize" : 1.5,
+         "queueCapacity" : 5,
+         "queueOverflow" : 1.5,
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "pick"
+      },
+      {
+         "alias" : "N21",
+         "linkedNodes" : "20",
+         "name" : "21",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 1.1111111640930176,
+               "y" : 2.2222223281860352,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "predock"
+      },
+      {
+         "alias" : "N23",
+         "linkedNodes" : "24",
+         "name" : "23",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 3.3333332538604736,
+               "y" : 2.2222223281860352,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "predock"
+      },
+      {
+         "alias" : "N24",
+         "conveyorType" : "manual",
+         "dockDirection" : {
+            "yaw" : 1.0
+         },
+         "linkedNodes" : "23",
+         "name" : "24",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 4.4444446563720703,
+               "y" : 2.2222223281860352,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "bin"
+      },
+      {
+         "name" : "26",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 6.6666665077209473,
+               "y" : 2.2222223281860352,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "28",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 8.8888893127441406,
+               "y" : 2.2222223281860352,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "alias" : "N31",
+         "conveyorType" : "manual",
+         "distanceVariation" : -1.0,
+         "distributionType" : "Uniform",
+         "dockDirection" : {
+            "yaw" : 1.0
+         },
+         "linkedNodes" : "31",
+         "meanDistance" : -1.0,
+         "name" : "30",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 0.0,
+               "y" : 3.3333332538604736,
+               "z" : 0.0
+            }
+         },
+         "queue" : 0,
+         "queueBiasSize" : 1.5,
+         "queueCapacity" : 5,
+         "queueOverflow" : 1.5,
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "pick"
+      },
+      {
+         "alias" : "N30",
+         "linkedNodes" : "30",
+         "name" : "31",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 1.1111111640930176,
+               "y" : 3.3333332538604736,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "predock"
+      },
+      {
+         "name" : "33",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 3.3333332538604736,
+               "y" : 3.3333332538604736,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "36",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 6.6666665077209473,
+               "y" : 3.3333332538604736,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "38",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 8.8888893127441406,
+               "y" : 3.3333332538604736,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "alias" : "N40",
+         "conveyorType" : "manual",
+         "distanceVariation" : -1.0,
+         "distributionType" : "Uniform",
+         "dockDirection" : {
+            "yaw" : 1.0
+         },
+         "linkedNodes" : "41",
+         "meanDistance" : -1.0,
+         "name" : "40",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 0.0,
+               "y" : 4.4444446563720703,
+               "z" : 0.0
+            }
+         },
+         "queue" : 0,
+         "queueBiasSize" : 1.5,
+         "queueCapacity" : 5,
+         "queueOverflow" : 1.5,
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "pick"
+      },
+      {
+         "alias" : "N41",
+         "linkedNodes" : "40",
+         "name" : "41",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 1.1111111640930176,
+               "y" : 4.4444446563720703,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "predock"
+      },
+      {
+         "name" : "43",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 3.3333332538604736,
+               "y" : 4.4444446563720703,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "46",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 6.6666665077209473,
+               "y" : 4.4444446563720703,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "48",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 8.8888893127441406,
+               "y" : 4.4444446563720703,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "alias" : "N50",
+         "conveyorType" : "manual",
+         "distanceVariation" : -1.0,
+         "distributionType" : "Uniform",
+         "dockDirection" : {
+            "yaw" : 1.0
+         },
+         "linkedNodes" : "51",
+         "meanDistance" : -1.0,
+         "name" : "50",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 0.0,
+               "y" : 5.5555553436279297,
+               "z" : 0.0
+            }
+         },
+         "queue" : 0,
+         "queueBiasSize" : 1.5,
+         "queueCapacity" : 5,
+         "queueOverflow" : 1.5,
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "pick"
+      },
+      {
+         "alias" : "N51",
+         "linkedNodes" : "50",
+         "name" : "51",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 1.1111111640930176,
+               "y" : 5.5555553436279297,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "predock"
+      },
+      {
+         "alias" : "N53",
+         "linkedNodes" : "54",
+         "name" : "53",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 3.3333332538604736,
+               "y" : 5.5555553436279297,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "predock"
+      },
+      {
+         "alias" : "N54",
+         "conveyorType" : "manual",
+         "dockDirection" : {
+            "yaw" : 1.0
+         },
+         "linkedNodes" : "53",
+         "name" : "54",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 4.4444446563720703,
+               "y" : 5.5555553436279297,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "bin"
+      },
+      {
+         "name" : "56",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 6.6666665077209473,
+               "y" : 5.5555553436279297,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "58",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 8.8888893127441406,
+               "y" : 5.5555553436279297,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "alias" : "N60",
+         "conveyorType" : "manual",
+         "distanceVariation" : -1.0,
+         "distributionType" : "Uniform",
+         "dockDirection" : {
+            "yaw" : 1.0
+         },
+         "linkedNodes" : "61",
+         "meanDistance" : -1.0,
+         "name" : "60",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 0.0,
+               "y" : 6.6666665077209473,
+               "z" : 0.0
+            }
+         },
+         "queue" : 0,
+         "queueBiasSize" : 1.5,
+         "queueCapacity" : 5,
+         "queueOverflow" : 1.5,
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "pick"
+      },
+      {
+         "alias" : "N61",
+         "linkedNodes" : "60",
+         "name" : "61",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 1.1111111640930176,
+               "y" : 6.6666665077209473,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "predock"
+      },
+      {
+         "name" : "63",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 3.3333332538604736,
+               "y" : 6.6666665077209473,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "66",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 6.6666665077209473,
+               "y" : 6.6666665077209473,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "68",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 8.8888893127441406,
+               "y" : 6.6666665077209473,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "alias" : "N70",
+         "conveyorType" : "manual",
+         "distanceVariation" : -1.0,
+         "distributionType" : "Uniform",
+         "dockDirection" : {
+            "yaw" : 1.0
+         },
+         "linkedNodes" : "71",
+         "meanDistance" : -1.0,
+         "name" : "70",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 0.0,
+               "y" : 7.7777776718139648,
+               "z" : 0.0
+            }
+         },
+         "queue" : 0,
+         "queueBiasSize" : 1.5,
+         "queueCapacity" : 5,
+         "queueOverflow" : 1.5,
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "pick"
+      },
+      {
+         "alias" : "N71",
+         "linkedNodes" : "70",
+         "name" : "71",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 1.1111111640930176,
+               "y" : 7.7777776718139648,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "predock"
+      },
+      {
+         "alias" : "N73",
+         "linkedNodes" : "74",
+         "name" : "73",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 3.3333332538604736,
+               "y" : 7.7777776718139648,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "predock"
+      },
+      {
+         "name" : "76",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 6.6666665077209473,
+               "y" : 7.7777776718139648,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "78",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 8.8888893127441406,
+               "y" : 7.7777776718139648,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "81",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 1.1111111640930176,
+               "y" : 8.8888893127441406,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "82",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 2.2222223281860352,
+               "y" : 8.8888893127441406,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "83",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 3.3333332538604736,
+               "y" : 8.8888893127441406,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "84",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 4.4444446563720703,
+               "y" : 8.8888893127441406,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "85",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 5.5555553436279297,
+               "y" : 8.8888893127441406,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "87",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 7.7777776718139648,
+               "y" : 8.8888893127441406,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "88",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 8.8888893127441406,
+               "y" : 8.8888893127441406,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "91",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 1.1111111640930176,
+               "y" : 10.0,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "92",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 2.2222223281860352,
+               "y" : 10.0,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "93",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 3.3333332538604736,
+               "y" : 10.0,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "94",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 4.4444446563720703,
+               "y" : 10.0,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "95",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 5.5555553436279297,
+               "y" : 10.0,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "96",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 6.6666665077209473,
+               "y" : 10.0,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "97",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 7.7777776718139648,
+               "y" : 10.0,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "98",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 8.8888893127441406,
+               "y" : 10.0,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "name" : "86",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 6.6666665077209473,
+               "y" : 8.8888893127441406,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "none"
+      },
+      {
+         "alias" : "N74",
+         "conveyorType" : "manual",
+         "dockDirection" : {
+            "yaw" : 1.0
+         },
+         "linkedNodes" : "73",
+         "name" : "74",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 4.4444446563720703,
+               "y" : 7.7777776718139648,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "bin"
+      },
+      {
+         "alias" : "N3",
+         "linkedNodes" : "4",
+         "name" : "3",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 3.3333332538604736,
+               "y" : 0.0,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "predock"
+      },
+      {
+         "alias" : "N4",
+         "conveyorType" : "manual",
+         "dockDirection" : {
+            "yaw" : 1.0
+         },
+         "linkedNodes" : "3",
+         "name" : "4",
+         "pose" : {
+            "orientation" : {
+               "w" : 1.0,
+               "x" : 0.0,
+               "y" : 0.0,
+               "z" : 0.0
+            },
+            "position" : {
+               "x" : 4.4444446563720703,
+               "y" : 0.0,
+               "z" : 0.0
+            }
+         },
+         "sleepType" : "none",
+         "turnCost" : {
+            "Clockwise" : 3.1400000000000001,
+            "antiClockwise" : 3.1400000000000001
+         },
+         "type" : "bin"
+      }
+   ],
+   "param" : {
+      "defaultView" : {
+         "x" : 1.0,
+         "y" : 1.0,
+         "yaw" : 0.0
+      },
+      "offsetPose" : {
+         "orientation" : {
+            "w" : 0.0,
+            "x" : 0.0,
+            "y" : 0.0,
+            "z" : 0.0
+         },
+         "position" : {
+            "x" : 0.0,
+            "y" : 0.0,
+            "z" : 0.0
+         }
+      },
+      "pickEdgeMultiplier" : 10.0,
+      "userEmail" : "",
+      "username" : ""
+   },
+   "zones" : [
+      {
+         "boxes" : [
+            [
+               {
+                  "x" : -0.68000000000000005,
+                  "y" : 1.7999999999999998,
+                  "z" : 0
+               },
+               {
+                  "x" : -0.68000000000000005,
+                  "y" : 8.2699999999999996,
+                  "z" : 0
+               },
+               {
+                  "x" : 1.8899999999999997,
+                  "y" : 8.2699999999999996,
+                  "z" : 0
+               },
+               {
+                  "x" : 1.8899999999999997,
+                  "y" : 1.7999999999999998,
+                  "z" : 0
+               }
+            ]
+         ],
+         "color" : "#ec407a80",
+         "id" : 65535,
+         "name" : "ZoneA"
+      },
+      {
+         "boxes" : [
+            [
+               {
+                  "x" : 2.9900000000000002,
+                  "y" : 5.1600000000000001,
+                  "z" : 0
+               },
+               {
+                  "x" : 2.9900000000000002,
+                  "y" : 5.9500000000000002,
+                  "z" : 0
+               },
+               {
+                  "x" : 4.8799999999999999,
+                  "y" : 5.9500000000000002,
+                  "z" : 0
+               },
+               {
+                  "x" : 4.8799999999999999,
+                  "y" : 5.1600000000000001,
+                  "z" : 0
+               }
+            ]
+         ],
+         "color" : "#81c78480",
+         "id" : 65535,
+         "name" : "ZoneB"
+      }
+   ]
+}

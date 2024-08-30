@@ -1,0 +1,44 @@
+# Copyright 2022 Addverb Technologies.
+import numpy as np
+
+class mtFootPrintViolateCheck():
+    def __init__(self, graph, robotDimension, robotSafety):
+        
+        frontSafety, rearSafety, leftSafety, rightSafety = robotSafety
+        self.mRobotShape = np.array([                       
+                            [robotDimension[0]/2 + frontSafety, robotDimension[1]/2 + leftSafety],  # right top corner
+                            [-robotDimension[0]/2 - rearSafety, robotDimension[1]/2 + leftSafety],  # left top corner
+                            [-robotDimension[0]/2 - rearSafety, -robotDimension[1]/2 - rightSafety],# left bottom corner
+                            [robotDimension[0]/2 + frontSafety, -robotDimension[1]/2 - rightSafety] # right bottom corner
+                            ]).T 
+        
+        radius = np.sqrt(robotDimension[0]**2 + robotDimension[1]**2)/ 2
+        
+        self.mRobotShapeRotating = np.array([[radius, 0],                         # right
+                                        [radius/np.sqrt(2), radius/np.sqrt(2)],   # right top corner
+                                        [0, radius],                              # top
+                                        [-radius/np.sqrt(2), radius/np.sqrt(2)],  # left top corner
+                                        [-radius, 0],                             # left
+                                        [-radius/np.sqrt(2), -radius/np.sqrt(2)], # left bottom corner
+                                        [0, -radius],                             # bottom
+                                        [radius/np.sqrt(2), -radius/np.sqrt(2)]   # right bottom corner
+                                        ]).T
+        self.mGraph = graph
+        self.mNodeExistDict = self.mGraph.mNodeExistDict
+        self.mEdgeExistDict = self.mGraph.mEdgeExistDict
+        self.mNodeObjectList = self.mGraph.mNodeObjectList
+        self.mNodeAdjacencyDict = self.mGraph.mNodeAdjacencyDict
+
+        self.mFootPrintCheckedDict = {}
+        self.mFootPrintViolatedLib = {}
+        self.mNodeMotionDict = {}
+        self.mMergeNodeLib = {}
+        
+    def rotationMatrix(self, theta):
+        return np.array([[np.cos(theta), -np.sin(theta)], 
+                         [np.sin(theta), np.cos(theta)]])
+    
+    from .footPrintLib.MotionSeparable import mtShapelySeparable
+    from .footPrintLib.RunChecker import mtRunShapelyChecker
+    
+    

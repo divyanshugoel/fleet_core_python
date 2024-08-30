@@ -1,0 +1,48 @@
+# Copyright 2022 Addverb Technologies.
+from typing import TYPE_CHECKING
+from time import time
+import numpy as np
+if TYPE_CHECKING:
+    from mathTools.ConflictResolver import mtConflictResolver
+    
+def mtBuildObjectiveFunction(self: 'mtConflictResolver'):
+    """Build objective function
+
+    Returns:
+        bool: True or False
+    """
+    tStart = time()
+    linCostAgentTemp = []
+
+    # weight for each agent's path
+    for i in range(self.mNumAgents):
+        linCostAgentTemp.append((self.mDecayWeight ** np.arange(0, len(self.mShortestPaths[i])).reshape(-1, 1)))
+
+    # Use block before goal
+    if self.mUseBlockBeforeGoal:
+        for i in range(self.mNumAgents):
+            for j in range(i + 1, self.mNumAgents):
+                agentPath = self.mShortestPaths[i]
+                agentCompetitorPath = self.mShortestPaths[j]
+
+                goalSame = agentPath[-1] == agentCompetitorPath[-1]
+                if goalSame:
+                    if len(agentPath) > len(agentCompetitorPath):
+                        linCostAgentTemp[i][-2] = -1000
+                        linCostAgentTemp[i][-1] = -1000
+                    elif len(agentCompetitorPath) > len(agentPath):
+                        linCostAgentTemp[j][-2] = -1000
+                        linCostAgentTemp[j][-1] = -1000     
+            
+    # stack all costs
+    for i in range(self.mNumAgents):
+        linCostAgent = linCostAgentTemp[i]
+        if self.mLinCost.size == 0:
+            self.mLinCost = linCostAgent
+        else:
+            self.mLinCost = np.vstack((self.mLinCost, linCostAgent))    
+    
+    tEnd = time()
+    if self.mVerbose == 3:
+        self.mtPrint(f"Objective function build time: {round((tEnd-tStart) * 1000, 2)} ms")
+    return True
