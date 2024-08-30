@@ -1,0 +1,103 @@
+verbose: 0        # 0 = nothing, 1 = simulation time, 2 = shortest path planner, 3 = conflict resolver, 4 = cyclic deadlock detector
+saveSimulationTime: 100.0 
+saveSimulationData: True
+replaySimulation: False   # 0 = nothing, 1 = replay saved displayed data or replay from instance (not available for now)
+replayFileName: "[Instance]Veloce2024-08-27 03:54.pickle" # paste the filename here
+
+# footprint library parameters
+footPrintLibName: "footPrintLib"
+runFootPrintChecker: False
+yawRotationTolerance: 45
+footPrintLookAhead: 10
+bufferMergeNode: [2, 0]
+
+# agent parameters
+numAgents: 2
+waitDuration: [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
+behaviourFlow: ["cherry", "pick"] #["pick", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait"]
+
+# reservation
+useBlockBeforeGoal: False   
+useBidirectionalConstraints: False
+useMergeConstraints: True
+useFootPrintConstraints: True
+
+useGoalReassigner: False # not available
+maximumReservationNodes: 8
+decayWeight: 0.5
+optimalPathLength: 40
+pathPlanner: "nodeBased" 
+
+
+# pyGame parameters
+pygameWidth: 2000         # visualization width  
+pygameHeight: 1000        # visualization height
+pygameDelay: -0.049      # visualization delay (-ve value will increase FPS, +ve will decrease FPS)
+
+# robot parameters
+stopWhenCollided: False # not available
+robotPercentDistance: 50
+robotMaxLinVel: 1.8
+robotMaxAngVel: 0.8
+robotDimension: [1.9, 1.17]        # length breadth
+robotSafety: [1.5, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+robotGoalTolerance: [0.1, 5.0] # distance tolerance, theta tolerance
+
+# scenario parameters
+simulationDt: 0.05 
+simulationMaxTime: 200000000
+uniqueAssignment: False
+
+# scene/map parameters
+mapName: "Veloce"
+
+customBiTest: 
+  startNodeTypeName: ["none", []] 
+  dropNodeTypeName: ["bin", []] 
+  pickNodeTypeName: ["pick", []] 
+  waitNodeTypeName: ["wait", []]
+  cherryStartNodes: ['35', '18', '10', '32']
+  cherryGoalNodes: ['22', '6', '28', '33']
+
+lenskartAMRModified: 
+  startNodeTypeName: ["CONNECTING NODE", ["narrowMove", "OUTBOUND"]]
+  dropNodeTypeName:  ["CONNECTING NODE", ["STAGING", "narrowMove"]]
+  pickNodeTypeName:  ["CONNECTING NODE", ["narrowMove", "OUTBOUND"]]
+  waitNodeTypeName: ["WAIT", [""]]
+  cherryStartNodes: [OUTBOUND_021_narrowMove,
+                    OUTBOUND_052_narrowMove
+                    ]
+  cherryGoalNodes: [OUTBOUND_052_narrowMove,
+                    OUTBOUND_021_narrowMove]
+
+Veloce: 
+  startNodeTypeName: ["none", [""]] 
+  dropNodeTypeName: ["drop", [""]] 
+  pickNodeTypeName: ["pick", [""]] 
+  waitNodeTypeName: ["wait", [""]]
+  cherryStartNodes: ['N432', 'N80', 'N760']
+  cherryGoalNodes: ['N428', 'N777', 'N36']
+
+OneAisle: 
+  startNodeTypeName: ["none", [""]] 
+  dropNodeTypeName: ["bin", [""]] 
+  pickNodeTypeName: ["pick", [""]] 
+  waitNodeTypeName: ["wait", [""]]
+  cherryStartNodes: ['28', '38', '48', '58', '68', '78', '18', '8', '88', '98']
+  cherryGoalNodes: ['77', '67', '57', '47', '37', '27', '89', '79', '9', '7']
+
+446_map_D_modified: 
+  startNodeTypeName: ["none", [""]] 
+  dropNodeTypeName: ["drop", [""]] 
+  pickNodeTypeName: ["pick", [""]] 
+  waitNodeTypeName: ["wait", [""]]
+  cherryStartNodes: ['2', '4', '24', '26', '28', '33', '35']
+  cherryGoalNodes: ['18', '22', '6', '10', '37', '30', '32']
+
+footprintTest: 
+  startNodeTypeName: ["none", [""]] 
+  dropNodeTypeName: ["drop", [""]] 
+  pickNodeTypeName: ["pick", [""]] 
+  waitNodeTypeName: ["wait", [""]]
+  cherryStartNodes: ['1', '7']
+  cherryGoalNodes: ['12', '6']

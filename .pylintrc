@@ -1,0 +1,13 @@
+[FORMAT]
+
+module-naming-style = PascalCase
+const-naming-style = camelCase
+class-rgx = ^[a-z][a-z][A-Z][a-zA-Z]+$
+function-naming-style = camelCase
+method-rgx = ^[a-z][a-z][A-Z][a-zA-Z]+$
+attr-rgx = ^[m][A-Z][a-zA-Z]+$
+argument-naming-style = camelCase
+variable-naming-style = camelCase
+class-attribute-naming-style = PascalCase
+disable = C0303, E0401
+max-line-length = 100

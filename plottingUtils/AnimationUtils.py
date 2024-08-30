@@ -1,0 +1,433 @@
+# Copyright 2022 Addverb Technologies.
+import random
+import pygame
+import numpy as np
+from time import time
+from colorama import Fore
+import copy
+
+class puAnimator:
+    """Class animator contains plottings methods
+    """
+    def __init__(self, width, height, dt, delay, numAgents, robotDimension, counterLimits):
+        self.mAnimating = True
+        self.mPause = False
+        self.mShowCompetitorTable = False
+        self.mShowNodeNames = False
+        self.mWidth = width
+        self.mHeight = height
+        self.mRobotDimension = robotDimension
+        self.mPauseButton = [int(width/2) + 100, int(height/10)]
+        self.mResumeButton = [int(width/2), int(height/10)]
+        self.mTextFontSize = 16
+        self.mCharHeight = self.mTextFontSize
+        self.mCharWidth = self.mTextFontSize * 0.6
+        self.mMouseX = 0
+        self.mMouseY = 0
+        self.mMinMapX = 0
+        self.mMinMapY = 0
+        self.mTotalDrops = 0
+        self.mSimTime = 0
+
+        self.mMaxMapX = 0
+        self.mMaxMapY = 0
+        
+        self.mFPkeys = []
+         
+        self.mOffestMapX = 0
+        self.mOffestMapY = self.mHeight
+
+        self.mNumAgents = numAgents
+        self.mScale = 1.0
+        self.mScaleUser = 0.0
+        self.mCounterMin, self.mCounterMax, self.mCounterStep = counterLimits 
+        self.mCounterUser = 0
+        self.mMousePressed = False
+
+        pygame.init()
+        self.mFont = pygame.font.Font('freesansbold.ttf', self.mTextFontSize)
+        self.mScreen = pygame.display.set_mode((self.mWidth, self.mHeight), pygame.RESIZABLE)
+        self.mClock = pygame.time.Clock()
+        self.mColors = []
+        for i in range(numAgents):
+            self.mColors.append(self.puGenerateRandomColor())
+
+        if dt + delay <= 0:
+            raise Exception("Increase delay. delay >= -dt not accepted")
+        self.mFps = 1/(dt + delay)
+        self.startTime = pygame.time.get_ticks()
+        
+    def puToPygameUnit(self, unit):
+        """Convert meters to pixels
+
+        Args:
+            unit (float): value
+
+        Returns:
+            int: pixels
+        """
+        unit = int(unit/(0.038/self.mScale))
+        return unit
+    
+    def puToPygameX(self, x):
+        """Convert x position to pixel considering origin and map offest
+
+        Args:
+            x (float): x position
+
+        Returns:
+            int: pixels
+        """
+        x = int((x - self.mMinMapX)/(0.038/self.mScale) + self.mOffestMapX)
+        return x
+        
+    def puToPygameY(self, y):
+        """Convert y position to pixel considering origin and map offest
+
+        Args:
+            y (float): y position
+
+        Returns:
+            int: pixels
+        """
+        y = int(self.mOffestMapY - (y - self.mMinMapY)/(0.038/self.mScale))
+        return y
+
+    def puGenerateRandomColor(self):
+        """Random color generator
+
+        Returns:
+            list: list of colors RGB
+        """
+        return (random.randint(10, 255), random.randint(10, 255), random.randint(10, 255))
+
+    def puDisplayElapsedTime(self):
+        elapsedMS = pygame.time.get_ticks() - self.startTime
+        hours = elapsedMS // (1000 * 60 * 60)
+        minutes = (elapsedMS // (1000 * 60)) % 60
+        seconds = (elapsedMS // 1000) % 60
+        timeStr = "{:02d}:{:02d}:{:02d}".format(hours, minutes, seconds)
+        return timeStr
+
+    def puTextPlot(self, text, pos, color, font=0):
+        """Display a text 
+
+        Args:
+            text (string): text to display
+            pos (list): position 
+            color (list): [text color, background color]
+            font (int, optional): Font size. Defaults to 0.
+        """
+        if font == 0:
+            font = self.mTextFontSize
+        self.mFont = pygame.font.Font('freesansbold.ttf', font)
+        textCore = self.mFont.render(text, True, color[0], color[1])
+        textCoreRect = textCore.get_rect()
+        textCoreRect.center = (pos[0], pos[1])
+        self.mScreen.blit(textCore, textCoreRect)
+
+    def puFleetInfo(self, commonFlowDict, groupPriorityDict, latchActivationDict, mfootPrintLibVis):
+        if len(mfootPrintLibVis) != 0:
+            if len(self.mFPkeys) == 0:
+                self.mFPkeys = list(mfootPrintLibVis.keys())
+            violatedPos = mfootPrintLibVis[self.mFPkeys[self.mCounterUser]]
+            violatedPosPygameUnit = copy.deepcopy(violatedPos) 
+
+            for i, pos in enumerate(violatedPos[0]):
+                for j in range(len(violatedPos[2])):
+                    violatedPosPygameUnit[2][j][0] = self.puToPygameX(pos[0] + violatedPos[2][j][0])
+                    violatedPosPygameUnit[2][j][1] = self.puToPygameY(pos[1] + violatedPos[2][j][1])
+                if i == 0 or i == len(violatedPos[0]) - 1:
+                    pygame.draw.polygon(self.mScreen, pygame.Color("blue"), violatedPosPygameUnit[2], 2)
+            # self.puDrawArrow(violatedPosPygameUnit[2][0], violatedPosPygameUnit[2][4], pygame.Color("blue"), 10)
+
+            for i, pos in enumerate(violatedPos[1]):
+                for j in range(len(violatedPos[3])):
+                    violatedPosPygameUnit[3][j][0] = self.puToPygameX(pos[0] + violatedPos[3][j][0])
+                    violatedPosPygameUnit[3][j][1] = self.puToPygameY(pos[1] + violatedPos[3][j][1])
+                if i == 0 or i == len(violatedPos[1]) - 1:
+                    pygame.draw.polygon(self.mScreen, pygame.Color("red"), violatedPosPygameUnit[3], 2)
+            # self.puDrawArrow(violatedPosPygameUnit[3][0], violatedPosPygameUnit[3][4], pygame.Color("red"), 10)
+    
+                
+
+    def puUI(self):
+        """Interactive buttons
+        """
+        # self.puTextPlot("Pause", self.mPauseButton, [pygame.Color("white"), pygame.Color("red")]) 
+        # self.puTextPlot("Resume", self.mResumeButton, [pygame.Color("white"), pygame.Color("green")]) 
+        self.puTextPlot("Agents alive: " + str(self.mNumAgents), [self.mWidth/2, 20], [pygame.Color("gray"), pygame.Color("white")])
+        self.puTextPlot("Wall Time: " + self.puDisplayElapsedTime(), [self.mWidth/2+200, 20], [pygame.Color("dark green"), pygame.Color("white")])
+        self.puTextPlot("Sim Time: " + str(round(self.mSimTime, 2)), [self.mWidth/2+200, 80], [pygame.Color("dark green"), pygame.Color("white")])
+        self.puTextPlot("Drops: " + str(self.mTotalDrops), [self.mWidth/2+160, 40], [pygame.Color("red"), pygame.Color("white")])
+        self.puTextPlot("Throughput: " + str(round(self.mTotalDrops / (self.mSimTime/3600 + 1e-6),2)), [self.mWidth/2+190, 60], [pygame.Color("red"), pygame.Color("white")])
+
+    def puDisplayNodeNames(self, scene):
+        if self.mShowNodeNames:
+            for node in scene.mGraph.mNodeObjectList:            
+                self.puTextPlot(str(node.mName), [self.puToPygameX(node.mX), self.puToPygameY(node.mY)], [pygame.Color("gray"), pygame.Color("white")], 10)
+
+    def puMapPlot(self, scene):
+        """Display entire map
+
+        Args:
+            scene (scScene): scenario being simulated
+        """
+        self.mMinMapX = scene.mGraph.mMinMapX - 5
+        self.mMinMapY = scene.mGraph.mMinMapY - 5  
+        
+        self.mMaxMapX = scene.mGraph.mMaxMapX + 5
+        self.mMaxMapY = scene.mGraph.mMaxMapY + 5
+
+        self.mScale = max(0.05, self.mScaleUser + min((self.mHeight*0.038)/(self.mMaxMapY - self.mMinMapY), 
+                                                      (self.mWidth*0.038)/(self.mMaxMapX - self.mMinMapX)))
+        
+        for node in scene.mGraph.mNodeObjectList:            
+            distToCursor = np.sqrt((self.mMouseX - self.puToPygameX(node.mX))**2 + (self.mMouseY - self.puToPygameY(node.mY))**2)
+            
+            if distToCursor <= self.puToPygameUnit(0.2):
+                self.puTextPlot("Node name = " + node.mName, [int(3*self.mWidth/4), int(self.mHeight/4)], [pygame.Color("gray"), pygame.Color("white")])
+                self.puTextPlot("Node type = " + node.mType, [int(3*self.mWidth/4), int(self.mHeight/4)+25], [pygame.Color("gray"), pygame.Color("white")])
+
+            if scene.mPickNodeType in node.mType and all(n in node.mName for n in scene.mPickNodeName):
+                pygame.draw.circle(self.mScreen, pygame.Color("green"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                                   self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))                
+            elif scene.mDropNodeType in node.mType and all(n in node.mName for n in scene.mDropNodeName):
+                pygame.draw.circle(self.mScreen, pygame.Color("pink"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                                   self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
+            elif scene.mHospitalNodeType in node.mType and all(n in node.mName for n in scene.mHospitalNodeName):
+                pygame.draw.circle(self.mScreen, pygame.Color("purple"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                                   self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
+            elif scene.mWaitNodeType in node.mType and all(n in node.mName for n in scene.mWaitNodeName):
+                pygame.draw.circle(self.mScreen, pygame.Color("light blue"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                                   self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
+            else:
+                pygame.draw.circle(self.mScreen, pygame.Color("black"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                                   self.puToPygameUnit(0.05), self.puToPygameUnit(0.2))
+
+            if self.mShowNodeNames:
+                self.puTextPlot(str(node.mName), [self.puToPygameX(node.mX), self.puToPygameY(node.mY)], [pygame.Color("gray"), pygame.Color("white")], 10)
+
+        for edge in scene.mGraph.mEdgeObjectList:
+            fromNodeX = self.puToPygameX(edge.mFromNode.mX)
+            fromNodeY = self.puToPygameY(edge.mFromNode.mY)
+            toNodeX = self.puToPygameX(edge.mToNode.mX)
+            toNodeY = self.puToPygameY(edge.mToNode.mY)
+     
+            pygame.draw.line(self.mScreen, pygame.Color("gray"), (fromNodeX, fromNodeY), (toNodeX, toNodeY))
+            self.puDrawArrow([fromNodeX, fromNodeY], [toNodeX, toNodeY])
+        
+    def puDrawArrow(self, fromNodePos, toNodePos, color=pygame.Color("black"), width=3):
+        fromNodeX, fromNodeY = fromNodePos
+        toNodeX, toNodeY = toNodePos
+        # Calculate midpoint of the line
+        midX = (fromNodeX + toNodeX) // 2
+        midY = (fromNodeY + toNodeY) // 2
+        
+        # Calculate the angle of the line
+        angle = np.arctan2(toNodeY - fromNodeY, toNodeX - fromNodeX)
+        
+        # Draw an arrow at the midpoint of the line
+        arrowLength = width
+        arrowAngle = np.pi / 4  # Angle of the arrowhead
+
+        # Calculate the points of the arrowhead
+        x1 = midX - arrowLength * np.cos(angle - arrowAngle)
+        y1 = midY - arrowLength * np.sin(angle - arrowAngle)
+        x2 = midX - arrowLength * np.cos(angle + arrowAngle)
+        y2 = midY - arrowLength * np.sin(angle + arrowAngle)
+
+        # Draw the arrowhead
+        pygame.draw.polygon(self.mScreen, color, [(midX, midY), (x1, y1), (x2, y2)])
+    
+    def puPrint(self, text, critcal = False):
+        print(Fore.LIGHTYELLOW_EX + "[Animator]: \t" + text)
+    
+    def puCyclicNodes(self, scene, cyclicNodes):
+        for i, cycle in enumerate(cyclicNodes):
+            cycle = list(cycle)
+            for nodeName in cycle:
+                index = scene.mGraph.mNodeExistDict[nodeName]
+                node = scene.mGraph.mNodeObjectList[index]
+                pygame.draw.circle(self.mScreen, self.mColors[i], 
+                                   (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                                   self.puToPygameUnit(0.3), 1)
+            
+    def rotationMatrix(self, theta):
+        return np.array([[np.cos(theta), -np.sin(theta)], 
+                         [np.sin(theta), np.cos(theta)]])
+    def puRobotsAgentsPlot(self, robots, agents, commonFlowDict):
+        """Display robot, robot's reserved path, robot's entire path
+
+        Args:
+            robots (list): robots in filed
+            agents (list): agents in scenario
+        """
+        for (robot, agent) in zip(robots, agents):
+
+            # Draw robot rectangle with orientation
+            surface = pygame.Surface((self.puToPygameUnit(robot.mALength + 0*robot.mFrontSafety + 0*robot.mRearSafety), 
+                                      self.puToPygameUnit(robot.mBLength + 0*robot.mLeftSafety + 0*robot.mRightSafety)), 
+                                      pygame.SRCALPHA)
+            pygame.draw.rect(surface, self.mColors[robot.mId], (0, 0, self.puToPygameUnit(robot.mALength), self.puToPygameUnit(robot.mBLength)), 0)
+            pygame.draw.rect(surface, pygame.Color("black"), (0, 0, self.puToPygameUnit(robot.mALength), self.puToPygameUnit(robot.mBLength)), 1)
+            rotatedSurface = pygame.transform.rotate(surface, np.degrees(robot.mTheta))
+            rotatedRect = rotatedSurface.get_rect()
+            rotatedRect.center = (self.puToPygameX(robot.mX), self.puToPygameY(robot.mY))
+            self.mScreen.blit(rotatedSurface, rotatedRect.topleft)
+            
+            # Draw a circle for heading
+            headX, headY = np.array([[robot.mX], [robot.mY]]) + self.rotationMatrix(robot.mTheta) @ np.array([[robot.mALength/2], 
+                                     [0]]) 
+            pygame.draw.circle(self.mScreen, pygame.Color("red"), (self.puToPygameX(headX[0]), self.puToPygameY(headY[0])), 
+                               self.puToPygameUnit(0.1), self.puToPygameUnit(0.1))
+
+            if "dropping" in (agent.mBehaviourState, agent.mPreviousBehaviourState) :
+                pygame.draw.circle(self.mScreen, pygame.Color("white"), (self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)), 
+                                   self.puToPygameUnit(0.3), self.puToPygameUnit(0.3))
+                pygame.draw.circle(self.mScreen, pygame.Color("black"), (self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)), 
+                                   self.puToPygameUnit(0.3), self.puToPygameUnit(0.3), 1)
+            
+            if agent.mBehaviourState == "subgoal":
+                self.puTextPlot("HOLD", [self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)], 
+                                [pygame.Color("black"), pygame.Color("white")], 8)
+
+            if self.mShowCompetitorTable:
+                self.puTextPlot(str(robot.mId) + "" + str(agent.mCompetitor), [self.puToPygameX(robot.mX + 0.3), self.puToPygameY(robot.mY + 0.2)], 
+                                [pygame.Color("black"), pygame.Color("white")], 12)
+        
+        for (robot, agent) in zip(robots, agents):
+            for i in range(0, len(robot.mShortestPath)-1):
+                fromNode = robot.mShortestPath[i]
+                toNode = robot.mShortestPath[i+1]
+                pygame.draw.line(self.mScreen, self.mColors[robot.mId], (self.puToPygameX(fromNode.mX), self.puToPygameY(fromNode.mY)), 
+                                 (self.puToPygameX(toNode.mX), self.puToPygameY(toNode.mY)), self.puToPygameUnit(0.1))
+
+            distToCursor = np.sqrt((self.mMouseX - self.puToPygameX(robot.mX))**2 + (self.mMouseY - self.puToPygameY(robot.mY))**2)
+            if distToCursor <= self.puToPygameUnit(0.5):
+                self.puTextPlot("Robot id = " + str(robot.mId)+ " Behaviour = " + agent.mBehaviourState, 
+                                [int(3*self.mWidth/4), int(self.mHeight/4)+50], [pygame.Color("gray"), pygame.Color("white")])
+                
+                for i in range(0, len(agent.mShortestPath)-1):
+                    fromNode = agent.mShortestPath[i]
+                    toNode = agent.mShortestPath[i+1]
+                    pygame.draw.line(self.mScreen, self.mColors[agent.mId], (self.puToPygameX(fromNode.mX), self.puToPygameY(fromNode.mY)), 
+                                     (self.puToPygameX(toNode.mX), self.puToPygameY(toNode.mY)), self.puToPygameUnit(0.1))
+    
+                for i in range(0, len(agent.mOrientationPath)):
+                    
+                    node = agent.mShortestPath[i]
+                    pygame.draw.circle(self.mScreen, pygame.Color("white"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                        self.puToPygameUnit(0.3), 1)    
+                    self.puTextPlot(str(agent.mOrientationPath[i]), 
+                                [self.puToPygameX(node.mX), self.puToPygameY(node.mY)], [pygame.Color("red"), pygame.Color("white")], 10)
+                    
+                    for k in range(0, len(agent.mOrientationPath[i])):
+                        if agent.mOrientationPath[i][k] != "R":
+                            surface = pygame.Surface((self.puToPygameUnit(robot.mALength + 0*robot.mFrontSafety + 0*robot.mRearSafety), 
+                                      self.puToPygameUnit(robot.mBLength + 0*robot.mLeftSafety + 0*robot.mRightSafety)), 
+                                      pygame.SRCALPHA)
+                            pygame.draw.rect(surface, self.mColors[robot.mId], (0, 0, self.puToPygameUnit(robot.mALength + 0*robot.mFrontSafety + 0*robot.mRearSafety), 
+                                                                                self.puToPygameUnit(robot.mBLength + 0*robot.mLeftSafety + 0*robot.mRightSafety)), 1)
+                            footprintRotation = agent.mOrientationPath[i][k]
+                            rotatedSurface = pygame.transform.rotate(surface, footprintRotation)
+                            rotatedRect = rotatedSurface.get_rect()
+                            rotatedRect.center = (self.puToPygameX(node.mX + 0*(robot.mRearSafety - robot.mFrontSafety)/2), self.puToPygameY(node.mY + 0*(robot.mRightSafety - robot.mLeftSafety)/2))
+                            self.mScreen.blit(rotatedSurface, rotatedRect.topleft)
+                        else:
+                            radius = radius = np.sqrt(robot.mALength**2 + robot.mBLength**2)/ 2
+                            pygame.draw.circle(self.mScreen, self.mColors[robot.mId], (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                               self.puToPygameUnit(radius), 1)
+
+        
+                 
+    def puAnimate(self, scene, robots, agents, commonFlowDict, groupPriorityDict, latchActivationDict, totalDrops, simTime, 
+                  mfootPrintLibVis=[], cyclicNodes=[]):
+        """Main entry of displaying simulation
+
+        Args:
+            scene (mScene): scenario being simulated
+            robots (list): robots in field
+            agents (list): agents in scenario
+        """
+        self.mTotalDrops =  totalDrops
+        self.mSimTime = simTime
+        if self.mAnimating:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    self.mAnimating = False
+
+                elif event.type == pygame.MOUSEBUTTONUP:
+                    if event.button == 1:  
+                        self.mMousePressed = False
+
+                elif event.type == pygame.MOUSEBUTTONDOWN:
+                    if event.button == 1:
+                        self.mMouseX, self.mMouseY = pygame.mouse.get_pos()
+                        self.mMousePressed = True
+                        distToPause = np.sqrt(((self.mMouseX - self.mPauseButton[0]))**2 + ((self.mMouseY - self.mPauseButton[1]))**2)
+                        if distToPause <= self.puToPygameUnit(0.5):
+                            self.mPause = True
+
+                        distToResume = np.sqrt(((self.mMouseX - self.mResumeButton[0]))**2 + ((self.mMouseY - self.mResumeButton[1]))**2)
+                        if distToResume <= self.puToPygameUnit(0.5):
+                            self.mPause = False
+
+                    elif event.button == 4:
+                        self.mScaleUser += 0.05
+                        
+                    elif event.button == 5:
+                        self.mScaleUser -= 0.05
+                        self.mScaleUser = max(0.0, self.mScaleUser)
+
+                elif event.type == pygame.MOUSEMOTION and self.mMousePressed:
+                    self.mOffestMapX += event.pos[0] - self.mMouseX
+                    self.mOffestMapY += event.pos[1] - self.mMouseY
+                    self.mMouseX = event.pos[0]
+                    self.mMouseY = event.pos[1]
+
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_SPACE:
+                        self.mPause = not self.mPause
+                    if event.key == pygame.K_c:
+                        self.mShowCompetitorTable = not self.mShowCompetitorTable
+                    if event.key == pygame.K_TAB:
+                        self.mShowNodeNames = not self.mShowNodeNames
+                    if event.key == pygame.K_HOME:
+                        self.mOffestMapX = 0
+                        self.mOffestMapY = self.mHeight
+                        self.mScaleUser = 0.0
+                
+            keysPressed = pygame.key.get_pressed()
+            if keysPressed[pygame.K_LEFT]:
+                self.mCounterUser -= self.mCounterStep
+            if keysPressed[pygame.K_RIGHT]:
+                self.mCounterUser += self.mCounterStep
+
+            if len(mfootPrintLibVis) == 0:
+                if not self.mPause:
+                    self.mCounterUser += 1
+            self.mCounterUser = max(self.mCounterMin, self.mCounterUser)
+            self.mCounterUser = min(self.mCounterMax, self.mCounterUser)
+            
+                        
+            self.mScreen.fill('white')    
+            self.puMapPlot(scene)
+            self.puUI()
+            self.puFleetInfo(commonFlowDict, groupPriorityDict, latchActivationDict, mfootPrintLibVis)
+            if self.mNumAgents:
+                self.puRobotsAgentsPlot(robots, agents, commonFlowDict)
+            self.puDisplayNodeNames(scene)   
+            pygame.display.flip()
+            self.mClock.tick(self.mFps)
+            # pygame.event.pump()
+            
+            
+
+        if not self.mAnimating:
+            pygame.quit()
+
+
+            
+
+    
