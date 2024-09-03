@@ -317,10 +317,10 @@ class puAnimator:
                 for i in range(0, len(agent.mOrientationPath)):
                     
                     node = agent.mShortestPath[i]
-                    pygame.draw.circle(self.mScreen, pygame.Color("white"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
-                        self.puToPygameUnit(0.3), 1)    
-                    self.puTextPlot(str(agent.mOrientationPath[i]), 
-                                [self.puToPygameX(node.mX), self.puToPygameY(node.mY)], [pygame.Color("red"), pygame.Color("white")], 10)
+                    # pygame.draw.circle(self.mScreen, pygame.Color("white"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                    #     self.puToPygameUnit(0.3), 1)    
+                    # self.puTextPlot(str(agent.mOrientationPath[i]), 
+                    #             [self.puToPygameX(node.mX), self.puToPygameY(node.mY)], [pygame.Color("red"), pygame.Color("white")], 10)
                     
                     for k in range(0, len(agent.mOrientationPath[i])):
                         if agent.mOrientationPath[i][k] != "R":
@@ -329,7 +329,7 @@ class puAnimator:
                                       pygame.SRCALPHA)
                             pygame.draw.rect(surface, self.mColors[robot.mId], (0, 0, self.puToPygameUnit(robot.mALength + 0*robot.mFrontSafety + 0*robot.mRearSafety), 
                                                                                 self.puToPygameUnit(robot.mBLength + 0*robot.mLeftSafety + 0*robot.mRightSafety)), 1)
-                            footprintRotation = agent.mOrientationPath[i][k]
+                            footprintRotation = float(agent.mOrientationPath[i][k])
                             rotatedSurface = pygame.transform.rotate(surface, footprintRotation)
                             rotatedRect = rotatedSurface.get_rect()
                             rotatedRect.center = (self.puToPygameX(node.mX + 0*(robot.mRearSafety - robot.mFrontSafety)/2), self.puToPygameY(node.mY + 0*(robot.mRightSafety - robot.mLeftSafety)/2))

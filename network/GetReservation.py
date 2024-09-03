@@ -1,58 +1,50 @@
 # Copyright 2024 Addverb Technologies.
 from typing import TYPE_CHECKING
 import numpy as np
+from time import time
 from mathTools.ConflictResolver import mtConflictResolver
 from .common import deadlock_pb2 
 from .communication import pycr_pb2
 if TYPE_CHECKING:
     from network.PyServices import nwPyServicer
-from fleetFunctionalities.fleetLib.Utils import removeFromDict
 
 def getReservation(self: 'nwPyServicer', cppRequest, context):
     
+    startTime = time()
+    self.nwResetVariables()
     self.nwPrint("Received Reservation request")
 
-    self.mPathHistoryLower = []
-    self.mPathHistoryUpper = []
-    self.mListOfAgentIds = []
-    self.mGlobalShortestPathNames = []
-    self.mGlobalOrientationPathInfo = []
-    self.mDeadlockPairs = {}
-    self.mReassignedGoalDict = {}
-    self.mListOfRobotYaw = []
-    self.mAgentStartDict = {}
+    self.mListOfAgentIds = cppRequest.id
+    self.mListOfRobotYaw = cppRequest.currentYaw
+    self.mGlobalShortestPathNames = [agentPath.name for agentPath in cppRequest.agentPaths]
+    self.mGlobalOrientationPathInfo = [[nodeYaw.yaw for nodeYaw in orientationPath.nodeYaws] for orientationPath in cppRequest.agentOrientations]
+    self.mPathHistoryUpper = [min(maxReservation + 1, len(agentPath.name)) for maxReservation, agentPath in zip(cppRequest.maxReservation, cppRequest.agentPaths)]
+    self.mPathHistoryLower = [min(numPrevReservation + 1, len(agentPath.name)) for numPrevReservation, agentPath in zip(cppRequest.numReservation, cppRequest.agentPaths)]
     
-    for id, numPrevReservation, maxReservation, agentPath, replanned, robotYaw in zip(cppRequest.id, cppRequest.numReservation,
-                                                                            cppRequest.maxReservation, 
-                                                                            cppRequest.agentPaths, cppRequest.replanned,
-                                                                            cppRequest.currentYaw):
-        
-        self.mListOfAgentIds.append(id)
-        self.mGlobalShortestPathNames.append(agentPath.name)
-        self.mPathHistoryUpper.append(min(maxReservation+1, len(agentPath.name)))
-        self.mPathHistoryLower.append(min(numPrevReservation+1, len(agentPath.name)))
-        self.mListOfRobotYaw.append(robotYaw)
-        
+    i = 0
+    for path, orientationPath in zip(self.mGlobalShortestPathNames, self.mGlobalOrientationPathInfo):
+        if len(path) != len(orientationPath):
+            self.nwPrint("Dimension mismtach agent path and orientation path " + str(self.mListOfAgentIds[i]), True)
+        i += 1
+
+    for id, agentPath in zip(cppRequest.id, cppRequest.agentPaths):
+        # Check if the start node is in mAgentStartDict and print a warning if necessary
         if agentPath.name[0] in self.mAgentStartDict:
             if len(self.mAgentStartDict[agentPath.name[0]]) > 1:
-                self.nwPrint("Multiple agents have same start node. Here are the ids: " + str(self.mAgentStartDict[agentPath.name[0]]))
+                self.nwPrint("Multiple agents have the same start node. Here are the ids: " + str(self.mAgentStartDict[agentPath.name[0]]))
 
+        # Append the id to the mAgentStartDict
         self.mAgentStartDict.setdefault(agentPath.name[0], []).append(id)
 
+        # Update mAgentPresentDict if cleared
         if self.mAgentPresentDictCleared:
             self.mAgentPresentDict[agentPath.name[0]] = id
             self.mAgentPresentDict[agentPath.name[-1]] = id
+        
 
     self.mPathHistoryLower = np.asarray(self.mPathHistoryLower).reshape(-1, 1)
     self.mPathHistoryUpper = np.asarray(self.mPathHistoryUpper).reshape(-1, 1)
-    
-    for pathIdx, pathNames in enumerate(self.mGlobalShortestPathNames):
-        shortestPath = []
-        for nodeName in pathNames:
-            nodeIdx = self.mScene.mGraph.mNodeExistDict[nodeName]
-            shortestPath.append(self.mScene.mGraph.mNodeObjectList[nodeIdx])
-            orientationPath = self.mPathFunctionality.mtGetOrientationPath(self.mListOfRobotYaw[pathIdx], shortestPath)
-        self.mGlobalOrientationPathInfo.append(orientationPath)
+    self.nwPrint("Received data processing time (ms): " + str(round(1000*(time() - startTime), 2)))
 
     # Create conflict resolver instance
     self.mConflictResolver = mtConflictResolver(verbose=self.mVerbose, 
@@ -77,7 +69,7 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
     # Append optimization time of conflict resolver
     if self.mConflictResolver.mSolutionFeasible != "infeasible":
         # self.nwPrint("Reservation problem solved")
-        self.mOptimizationTime.append(int(1000*self.mConflictResolver.mOptimizationTime))
+        self.mOptimizationTime.append(int(1000*(time()-startTime)))
         if len(self.mOptimizationTime) > 1000:
             self.mOptimizationTime.pop(0)
     else:

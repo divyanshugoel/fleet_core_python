@@ -175,12 +175,13 @@ def mtGetMergingNodes(self: 'mtConflictResolver', agentIdx, agentJdx):
             nodeOne = pathOne[nodeOneIndex]
             nodeTwo = pathTwo[nodeTwoIndex]
             
-            if agentOneGoalInCF and agentTwoGoalInCF:
-                return nodeOne, nodeTwo, -1
-            elif agentOneGoalInCF:
-                return nodeOne, nodeTwo, 0
-            elif agentTwoGoalInCF:
-                return nodeOne, nodeTwo, 1
+            if agentOneGoalInCF or agentTwoGoalInCF:
+                return [], [], -100
+            #     return nodeOne, nodeTwo, -1
+            # elif agentOneGoalInCF:
+            #     return nodeOne, nodeTwo, 0
+            # elif agentTwoGoalInCF:
+            #     return nodeOne, nodeTwo, 1
 
             if ((firstCollisionAgentOneIndex[0] <= firstCollisionAgentTwoIndex[0] and 
                 firstCollisionAgentOneIndex[1] > firstCollisionAgentTwoIndex[1]) or 

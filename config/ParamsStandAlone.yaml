@@ -12,9 +12,9 @@ footPrintLookAhead: 10
 bufferMergeNode: [2, 0]
 
 # agent parameters
-numAgents: 2
+numAgents: 10
 waitDuration: [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
-behaviourFlow: ["cherry", "pick"] #["pick", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait"]
+behaviourFlow: ["pick", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait"]
 
 # reservation
 useBlockBeforeGoal: False   
@@ -37,6 +37,7 @@ pygameDelay: -0.049      # visualization delay (-ve value will increase FPS, +ve
 # robot parameters
 stopWhenCollided: False # not available
 robotPercentDistance: 50
+robotRadius: 2.5
 robotMaxLinVel: 1.8
 robotMaxAngVel: 0.8
 robotDimension: [1.9, 1.17]        # length breadth
@@ -49,7 +50,7 @@ simulationMaxTime: 200000000
 uniqueAssignment: False
 
 # scene/map parameters
-mapName: "Veloce"
+mapName: "Veloce_big_test"
 
 customBiTest: 
   startNodeTypeName: ["none", []] 
@@ -70,7 +71,7 @@ lenskartAMRModified:
   cherryGoalNodes: [OUTBOUND_052_narrowMove,
                     OUTBOUND_021_narrowMove]
 
-Veloce: 
+Veloce_big_test: 
   startNodeTypeName: ["none", [""]] 
   dropNodeTypeName: ["drop", [""]] 
   pickNodeTypeName: ["pick", [""]] 

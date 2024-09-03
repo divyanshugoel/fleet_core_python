@@ -138,7 +138,8 @@ def ffrunFootPrintChecker(self: 'ffFleet'):
     self.mFootPrintViolateChecker = mtFootPrintViolateCheck(
                                     graph=self.mScene.mGraph,
                                     robotDimension=self.mParams["robotDimension"],
-                                    robotSafety=self.mParams["robotSafety"])
+                                    robotSafety=self.mParams["robotSafety"],
+                                    robotRadius=self.mParams["robotRadius"])
     startTime = time()
     if self.mRunFootPrintChecker:
         # Run checker
@@ -155,4 +156,5 @@ def ffrunFootPrintChecker(self: 'ffFleet'):
             # Store them in a frozenset
             self.mFootPrintViolatedLib = frozenset(convertedKeys)
             self.ffPrint("Footprint lib read and load success" + str(round(time() - startTime, 2)) + "s")
+    
    

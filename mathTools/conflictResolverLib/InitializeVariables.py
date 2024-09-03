@@ -45,6 +45,7 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
              # Store where node of agent i is indexed 
             self.mAgentNodeIndexDict[i, name] = int(np.sum(self.mNumDecisionVariablesPerAgent[:i]) + j)        
 
+            
             for k in self.mOrientationsPath[i][j]:
                 if j <= self.mFootPrintLookAhead:
                     self.mNodeMotionDict.setdefault((name, name, k), []).append(i)

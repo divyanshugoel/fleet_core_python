@@ -2,7 +2,7 @@
 import numpy as np
 
 class mtFootPrintViolateCheck():
-    def __init__(self, graph, robotDimension, robotSafety):
+    def __init__(self, graph, robotDimension, robotSafety, robotRadius):
         
         frontSafety, rearSafety, leftSafety, rightSafety = robotSafety
         self.mRobotShape = np.array([                       
@@ -12,7 +12,7 @@ class mtFootPrintViolateCheck():
                             [robotDimension[0]/2 + frontSafety, -robotDimension[1]/2 - rightSafety] # right bottom corner
                             ]).T 
         
-        radius = np.sqrt(robotDimension[0]**2 + robotDimension[1]**2)/ 2
+        radius = robotRadius
         
         self.mRobotShapeRotating = np.array([[radius, 0],                         # right
                                         [radius/np.sqrt(2), radius/np.sqrt(2)],   # right top corner

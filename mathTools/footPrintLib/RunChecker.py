@@ -15,27 +15,23 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
     """
     tStart = time()
     # Populate motion dictionary
-    self.mNodeMotionDict = {}
     keysAtNode = {}
     for nodeName in self.mNodeExistDict:
-        self.mNodeMotionDict[nodeName, nodeName, "R"] = True
         keysAtNode.setdefault(nodeName, []).append([nodeName, nodeName, "R"])
 
         outgoingYaws = self.mGraph.mNodeAdjacencyDict[nodeName]["outgoing"]["yaw"]
         for outYaw in outgoingYaws:
-            self.mNodeMotionDict[nodeName, nodeName, outYaw] = True
-            keysAtNode.setdefault(nodeName, []).append([nodeName, nodeName, outYaw])
+            keysAtNode.setdefault(nodeName, []).append([nodeName, nodeName, str(outYaw)])
 
         incomingYaws = self.mGraph.mNodeAdjacencyDict[nodeName]["incoming"]["yaw"]
         for inYaw in incomingYaws:
-            self.mNodeMotionDict[nodeName, nodeName, inYaw] = True
-            keysAtNode.setdefault(nodeName, []).append([nodeName, nodeName, inYaw])
+            keysAtNode.setdefault(nodeName, []).append([nodeName, nodeName, str(inYaw)])
 
     # Take a motion and check if neighbouring motions are violating or not
     checks = 0
     for node in self.mNodeObjectList:
         nodePos = np.array([node.mX, node.mY])
-        neigbhouringNodeIndices = self.mGraph.mNodeQuadTree.query_ball_point(x=nodePos, r=8)
+        neigbhouringNodeIndices = self.mGraph.mNodeQuadTree.query_ball_point(x=nodePos, r=7)
         motionsAtNode = keysAtNode[node.mName]
         for idx in neigbhouringNodeIndices:
             neighbourNode = self.mNodeObjectList[idx]

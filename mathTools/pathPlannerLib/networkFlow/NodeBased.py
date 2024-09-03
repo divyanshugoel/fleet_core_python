@@ -120,16 +120,16 @@ def mtGetOrientationPath(self: 'mtPathPlanner', robotYaw, shortestPath):
         tempOrient = set()
         if incomingYaw != None:
             if idn == 0:
-                if len(shortestPath) == 1: 
+                if len(shortestPath) == 1:
                     possibleYaws = np.asarray(self.mGraph.mNodeAdjacencyDict[currNode.mName]["incoming"]["yaw"])
                     closestYawIndex = np.argmin(abs(possibleYaws - robotYaw))
                     incomingYaw = possibleYaws[closestYawIndex]
-                    tempOrient.add(incomingYaw)
+                    tempOrient.add(str(incomingYaw))
             else:
-                tempOrient.add(incomingYaw)
+                tempOrient.add(str(incomingYaw))
 
         if outgoingYaw != None:
-            tempOrient.add(outgoingYaw)
+            tempOrient.add(str(outgoingYaw))
             
         if outgoingYaw != None and incomingYaw != None:
             yawDiff = abs(outgoingYaw - incomingYaw)

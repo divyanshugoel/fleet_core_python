@@ -2,7 +2,8 @@ verbose: 2 # 0 = nothing, 1 = simulation time, 2 = average and stdv, 3 = conflic
 
 # agent parameters
 robotDimension: [1.9, 1.17] # length breadth
-robotSafety: [1.2, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+robotSafety: [1.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+robotRadius: 1.5
 
 # algorithm parameters
 useBlockBeforeGoal: False
@@ -10,17 +11,16 @@ useBidirectionalConstraints: False
 useMergeConstraints: True
 useFootPrintConstraints: True
 useGoalReassigner: False # not available
-decayWeight: 0.8
+decayWeight: 0.9
 
 # scene/map parameters 
-mapFilePath: "/home/vivek/dev_ws/veloce/fleet_core/pythonInterface/fleet_core_python/maps/Veloce.map"
+mapFilePath: "/home/vivek/dev_ws/veloce/fleet_core/assets/scene/Veloce_big_test.map"
 
 # footprint library parameters
 footPrintLibName: "footPrintLib"
 footPrintLookAhead: 10
 runFootPrintChecker: True
-yawRotationTolerance: 45 # in degrees
-bufferMergeNode: [4, 0] 
+bufferMergeNode: [0, 0] 
 
 # task allocator
 useAgentPresentDictInTA: False

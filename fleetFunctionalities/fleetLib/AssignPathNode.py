@@ -34,7 +34,7 @@ def ffAssignRobotGoal(self: 'ffFleet'):
                         overrideGoalTheta = np.arctan2(nextNode.mY - goalNode.mY, nextNode.mX - goalNode.mX)
                         robot.ruInitializeGoal(goalNode, overrideGoalTheta)    
                         if robot.mGoalThetaReachedStatus and robot.mOverrideGoalThetaFlag:
-                            agent.mOrientationPath[0] = [np.round(np.rad2deg(overrideGoalTheta), 2).astype(int)]
+                            agent.mOrientationPath[0] = [str(np.round(np.rad2deg(overrideGoalTheta), 2).astype(int))]
                     
             else:
 
