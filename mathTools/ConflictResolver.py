@@ -7,7 +7,8 @@ from colorama import Fore
 class mtConflictResolver:
     """Class ConflictResolution contains integer programming based algorithm 
     """
-    def __init__(self, verbose, decayWeight, useMergeConstraints, useBidirectionalConstraints, useFootPrintConstraints, bufferMergeNode, footPrintLookAhead, useBlockBeforeGoal, goalReassigner, shortestPaths,
+    def __init__(self, verbose, decayWeight, useMergeConstraints, useBidirectionalConstraints, useFootPrintConstraints, 
+                 useReserveNextAtRotation, bufferMergeNode, footPrintLookAhead, useBlockBeforeGoal, goalReassigner, shortestPaths,
                  pathHistoryLower, pathHistoryUpper, agentIds, footPrintViolatedDict={}, agentOrientation=[]):
         self.mVerbose = verbose
         self.mDecayWeight = decayWeight
@@ -24,7 +25,8 @@ class mtConflictResolver:
         self.mListOfAgentIds = agentIds
         self.mFootPrintViolatedLib = footPrintViolatedDict
         self.mOrientationsPath = agentOrientation
-
+        self.mUseReserveNextAtRotation = useReserveNextAtRotation
+        
         self.mNumAgents = 0
         self.mNumDecisionVariables = 0
         self.mNumAgentNodeDecisionVariables = 0
@@ -54,14 +56,13 @@ class mtConflictResolver:
         self.mAFootPrintConstraints = np.array([])
         self.mBFootPrintConstraints = np.array([])
         
+        self.mForceSequenceNodes = {}
         self.mUniquePathNodeDict = {}
-        self.mEdgeMotionPathsNames = []
         self.mNodeMotionDict = {}
         self.mAgentNodeIndexDict = {}
         self.mAgentStartDict = {}
         self.mAgentGoalDict = {}
         self.mDeadlockPairs = {}
-        self.mMergeNodesDict = {}
         
     from .conflictResolverLib.objective.ObjectiveFunction import mtBuildObjectiveFunction
     from .conflictResolverLib.constraints.Sequence import mtBuildSequenceConstraints

@@ -25,6 +25,8 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
     for path, orientationPath in zip(self.mGlobalShortestPathNames, self.mGlobalOrientationPathInfo):
         if len(path) != len(orientationPath):
             self.nwPrint("Dimension mismtach agent path and orientation path " + str(self.mListOfAgentIds[i]), True)
+        # if self.mListOfAgentIds[i] == 10:
+        #     print(orientationPath, self.mListOfAgentIds[i], self.mListOfRobotYaw[i])
         i += 1
 
     for id, agentPath in zip(cppRequest.id, cppRequest.agentPaths):
@@ -52,6 +54,7 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
                                             useMergeConstraints=self.mParams["useMergeConstraints"],
                                             useBidirectionalConstraints=self.mParams["useBidirectionalConstraints"],
                                             useFootPrintConstraints=self.mParams["useFootPrintConstraints"],
+                                            useReserveNextAtRotation=self.mParams["useReserveNextAtRotation"],
                                             bufferMergeNode=self.mParams["bufferMergeNode"],
                                             footPrintLookAhead=self.mParams["footPrintLookAhead"],
                                             useBlockBeforeGoal=self.mParams["useBlockBeforeGoal"],

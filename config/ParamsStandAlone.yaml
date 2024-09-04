@@ -6,7 +6,7 @@ replayFileName: "[Instance]Veloce2024-08-27 03:54.pickle" # paste the filename h
 
 # footprint library parameters
 footPrintLibName: "footPrintLib"
-runFootPrintChecker: False
+runFootPrintChecker: True
 yawRotationTolerance: 45
 footPrintLookAhead: 10
 bufferMergeNode: [2, 0]
@@ -21,6 +21,7 @@ useBlockBeforeGoal: False
 useBidirectionalConstraints: False
 useMergeConstraints: True
 useFootPrintConstraints: True
+useReserveNextAtRotation: True
 
 useGoalReassigner: False # not available
 maximumReservationNodes: 8
@@ -37,7 +38,7 @@ pygameDelay: -0.049      # visualization delay (-ve value will increase FPS, +ve
 # robot parameters
 stopWhenCollided: False # not available
 robotPercentDistance: 50
-robotRadius: 2.5
+robotRadius: -100
 robotMaxLinVel: 1.8
 robotMaxAngVel: 0.8
 robotDimension: [1.9, 1.17]        # length breadth

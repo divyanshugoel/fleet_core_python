@@ -32,7 +32,22 @@ def mtBuildSequenceConstraints(self: 'mtConflictResolver'):
         if k == np.sum(self.mNumDecisionVariablesPerAgent[:agentIndex+1]) - 1:
             k += 1
             agentIndex += 1
-        
+
+    constraints = []
+    for key, value in self.mForceSequenceNodes.items():
+        agentId = key[2]
+        node = key[0]
+        succNode = key[1]
+
+        tempRow = np.zeros([1, self.mNumDecisionVariables])
+        tempRow[0][self.mAgentNodeIndexDict[agentId, node]] = 1
+        tempRow[0][self.mAgentNodeIndexDict[agentId, succNode]] = -1
+        constraints.append(tempRow)
+
+    if constraints:
+        # tempMatrix = np.vstack(constraints)
+        self.mASequence = np.vstack((self.mASequence, *constraints))
+
     self.mBSequence = np.zeros([len(self.mASequence), 1])
 
     tEnd = time()

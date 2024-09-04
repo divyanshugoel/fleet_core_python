@@ -3,13 +3,14 @@ verbose: 2 # 0 = nothing, 1 = simulation time, 2 = average and stdv, 3 = conflic
 # agent parameters
 robotDimension: [1.9, 1.17] # length breadth
 robotSafety: [1.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
-robotRadius: 1.8
+robotRadius: -100   # if less than 0 it will take radius as diagonal/2 from robotDimension
 
 # algorithm parameters
 useBlockBeforeGoal: False
 useBidirectionalConstraints: False
 useMergeConstraints: True
 useFootPrintConstraints: True
+useReserveNextAtRotation: True
 useGoalReassigner: False # not available
 decayWeight: 0.9
 

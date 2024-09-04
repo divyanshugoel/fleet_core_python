@@ -13,7 +13,9 @@ class mtFootPrintViolateCheck():
                             ]).T 
         
         radius = robotRadius
-        
+        if radius <= 0:
+            radius = np.sqrt(robotDimension[0]**2 + robotDimension[1]**2)/2
+
         self.mRobotShapeRotating = np.array([[radius, 0],                         # right
                                         [radius/np.sqrt(2), radius/np.sqrt(2)],   # right top corner
                                         [0, radius],                              # top

@@ -26,6 +26,7 @@ def ffReserveNodes(self: 'ffFleet'):
                                                 useMergeConstraints=self.mParams["useMergeConstraints"],
                                                 useBidirectionalConstraints=self.mParams["useBidirectionalConstraints"],
                                                 useFootPrintConstraints=self.mParams["useFootPrintConstraints"],
+                                                useReserveNextAtRotation=self.mParams["useReserveNextAtRotation"],
                                                 bufferMergeNode=self.mParams["bufferMergeNode"],
                                                 footPrintLookAhead=self.mParams["footPrintLookAhead"],
                                                 useBlockBeforeGoal=self.mParams["useBlockBeforeGoal"],

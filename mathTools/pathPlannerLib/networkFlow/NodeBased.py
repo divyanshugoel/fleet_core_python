@@ -132,9 +132,12 @@ def mtGetOrientationPath(self: 'mtPathPlanner', robotYaw, shortestPath):
             tempOrient.add(str(outgoingYaw))
             
         if outgoingYaw != None and incomingYaw != None:
+            if outgoingYaw < 0:
+                outgoingYaw += 360
+            if incomingYaw < 0:
+                incomingYaw += 360
             yawDiff = abs(outgoingYaw - incomingYaw)
-            yawDiff = (yawDiff + 180) % 360 - 180
-            if abs(yawDiff) > self.mYawRotationTolerance:
+            if yawDiff > self.mYawRotationTolerance:
                 tempOrient.add("R")
 
         orientationPath.append(list(tempOrient))
