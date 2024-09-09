@@ -26,16 +26,16 @@ class scScenario:
         self.mWaitNodeType, self.mWaitNodeName = waitNodeTypeName[0], waitNodeTypeName[1]
         self.mHospitalNodeType, self.mHospitalNodeName = hospitalNodeTypeName[0], hospitalNodeTypeName[1]
 
-        if mapName != "":
-            with open(str(Path(__file__).parent.parent) + "/maps/" + mapName + ".map", 
-                    encoding="utf-8") as mapFile:
-                nodeGraph = json.load(mapFile)
-        else:
-            with open(mapFilePath, 
-                    encoding="utf-8") as mapFile:
-                nodeGraph = json.load(mapFile)
-                
-        self.mGraph = mtGraph(nodeGraph["nodes"], nodeGraph["edges"])
+        # if mapName != "":
+        #     with open(str(Path(__file__).parent.parent) + "/maps/" + mapName + ".map", 
+        #             encoding="utf-8") as mapFile:
+        #         nodeGraph = json.load(mapFile)
+        # else:
+        #     with open(mapFilePath, 
+        #             encoding="utf-8") as mapFile:
+        #         nodeGraph = json.load(mapFile)
+        #         
+        # self.mGraph = mtGraph(nodeGraph["nodes"], nodeGraph["edges"])
 
         self.mAgentsInitPos = []
 
@@ -44,7 +44,10 @@ class scScenario:
         self.mListOfPickUpNodes, self.mListOfPickNodesNames = [], []
         self.mListOfWaitNodes, self.mListOfWaitNodesNames = [], []
         self.mListOfHospitalNodes, self.mListOfHospitalNodesNames = [], []
-        
+
+    def scSetScene(self, nodeGraph):
+        self.mGraph = mtGraph(nodeGraph["nodes"], nodeGraph["edges"])
+
     def scAssignRandomizedStart(self, r = 5, timeOut = 20):
         """ Sample random starts ensuring nodes are 'r' radius apart.
         """

@@ -15,7 +15,8 @@ useGoalReassigner: False # not available
 decayWeight: 0.9
 
 # scene/map parameters 
-mapFilePath: "/home/vivek/dev_ws/veloce/fleet_core/assets/scene/Veloce_yaw_corrected.map"
+# mapFilePath: "/home/vivek/dev_ws/veloce/fleet_core/assets/scene/Veloce_yaw_corrected.map"
+fmsRESTPort: 7012
 
 # footprint library parameters
 footPrintLibName: "footPrintLib"

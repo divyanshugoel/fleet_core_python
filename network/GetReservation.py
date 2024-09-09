@@ -48,6 +48,9 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
     self.mPathHistoryUpper = np.asarray(self.mPathHistoryUpper).reshape(-1, 1)
     self.nwPrint("Received data processing time (ms): " + str(round(1000*(time() - startTime), 2)))
 
+    # Sync scene with fms server
+    self.nwSceneSync()
+
     # Create conflict resolver instance
     self.mConflictResolver = mtConflictResolver(verbose=self.mVerbose, 
                                             decayWeight=self.mParams["decayWeight"],
