@@ -22,7 +22,7 @@ class ffFleet:
     def __init__(self, params):
         self.mParams = params
         self.mDt = np.round(float(params["simulationDt"]), 4)
-        self.mStopWhenCollided = self.mParams["stopWhenCollided"]
+        self.mStopWhenCollided = False
         self.mIncorporateFootprint = self.mParams["useFootPrintConstraints"]
         self.mMaxNumPathHistory = self.mParams["maximumReservationNodes"]
         self.mVerbose = self.mParams["verbose"]
@@ -32,7 +32,8 @@ class ffFleet:
         self.mPathPlannerName = self.mParams["pathPlanner"]
         self.mFootPrintLibFile = self.mParams["footPrintLibName"]
         self.mRunFootPrintChecker = self.mParams["runFootPrintChecker"] 
-
+        self.mRobotTypes = self.mParams["robotTypes"]
+        
         if self.mParams["maximumReservationNodes"] < 2:
             self.ffPrint("Warning! maximumReservationNodes cannot be: " + 
                   str(self.mParams["maximumReservationNodes"]) + "Value is set to 2 now")
@@ -44,6 +45,7 @@ class ffFleet:
         
         self.mAgentsInScenario: List[ffAgent] = []
         self.mRobotsInField: List[ruRobot] = []
+        self.mListOfAgentTypes = []
         self.mListOfAgentIds = [] 
          
         self.mScene: Optional[scScenario] = None

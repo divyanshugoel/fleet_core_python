@@ -7,8 +7,9 @@ from colorama import Fore
 class mtConflictResolver:
     """Class ConflictResolution contains integer programming based algorithm 
     """
-    def __init__(self, verbose, decayWeight, useMergeConstraints, useBidirectionalConstraints, useFootPrintConstraints, bufferMergeNode, footPrintLookAhead, useBlockBeforeGoal, goalReassigner, shortestPaths,
-                 pathHistoryLower, pathHistoryUpper, agentIds, footPrintViolatedDict={}, agentOrientation=[]):
+    def __init__(self, verbose, decayWeight, useMergeConstraints, useBidirectionalConstraints, useFootPrintConstraints, 
+                 useReserveNextBeforeRotation, bufferMergeNode, footPrintLookAhead, useBlockBeforeGoal, goalReassigner, shortestPaths,
+                 pathHistoryLower, pathHistoryUpper, agentIds, agentTypes, footPrintViolatedDict={}, agentOrientation=[]):
         self.mVerbose = verbose
         self.mDecayWeight = decayWeight
         self.mBufferMergeNode = bufferMergeNode
@@ -22,9 +23,11 @@ class mtConflictResolver:
         self.mBPathHistoryLower = pathHistoryLower
         self.mBPathHistoryUpper = pathHistoryUpper
         self.mListOfAgentIds = agentIds
+        self.mListOfAgentTypes = agentTypes
         self.mFootPrintViolatedLib = footPrintViolatedDict
         self.mOrientationsPath = agentOrientation
-
+        self.mUseReserveNextBeforeRotation, self.mRNRLookAhead = useReserveNextBeforeRotation
+        
         self.mNumAgents = 0
         self.mNumDecisionVariables = 0
         self.mNumAgentNodeDecisionVariables = 0
@@ -54,14 +57,13 @@ class mtConflictResolver:
         self.mAFootPrintConstraints = np.array([])
         self.mBFootPrintConstraints = np.array([])
         
+        self.mForceSequenceNodes = {}
         self.mUniquePathNodeDict = {}
-        self.mEdgeMotionPathsNames = []
         self.mNodeMotionDict = {}
         self.mAgentNodeIndexDict = {}
         self.mAgentStartDict = {}
         self.mAgentGoalDict = {}
         self.mDeadlockPairs = {}
-        self.mMergeNodesDict = {}
         
     from .conflictResolverLib.objective.ObjectiveFunction import mtBuildObjectiveFunction
     from .conflictResolverLib.constraints.Sequence import mtBuildSequenceConstraints

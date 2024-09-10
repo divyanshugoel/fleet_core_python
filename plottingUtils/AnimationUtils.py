@@ -9,14 +9,13 @@ import copy
 class puAnimator:
     """Class animator contains plottings methods
     """
-    def __init__(self, width, height, dt, delay, numAgents, robotDimension, counterLimits):
+    def __init__(self, width, height, dt, delay, numAgents, counterLimits):
         self.mAnimating = True
         self.mPause = False
         self.mShowCompetitorTable = False
         self.mShowNodeNames = False
         self.mWidth = width
         self.mHeight = height
-        self.mRobotDimension = robotDimension
         self.mPauseButton = [int(width/2) + 100, int(height/10)]
         self.mResumeButton = [int(width/2), int(height/10)]
         self.mTextFontSize = 16
@@ -139,18 +138,14 @@ class puAnimator:
                     violatedPosPygameUnit[2][j][1] = self.puToPygameY(pos[1] + violatedPos[2][j][1])
                 if i == 0 or i == len(violatedPos[0]) - 1:
                     pygame.draw.polygon(self.mScreen, pygame.Color("blue"), violatedPosPygameUnit[2], 2)
-            # self.puDrawArrow(violatedPosPygameUnit[2][0], violatedPosPygameUnit[2][4], pygame.Color("blue"), 10)
 
             for i, pos in enumerate(violatedPos[1]):
                 for j in range(len(violatedPos[3])):
                     violatedPosPygameUnit[3][j][0] = self.puToPygameX(pos[0] + violatedPos[3][j][0])
                     violatedPosPygameUnit[3][j][1] = self.puToPygameY(pos[1] + violatedPos[3][j][1])
                 if i == 0 or i == len(violatedPos[1]) - 1:
-                    pygame.draw.polygon(self.mScreen, pygame.Color("red"), violatedPosPygameUnit[3], 2)
-            # self.puDrawArrow(violatedPosPygameUnit[3][0], violatedPosPygameUnit[3][4], pygame.Color("red"), 10)
-    
+                    pygame.draw.polygon(self.mScreen, pygame.Color("red"), violatedPosPygameUnit[3], 2)   
                 
-
     def puUI(self):
         """Interactive buttons
         """
@@ -253,7 +248,7 @@ class puAnimator:
                                    (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
                                    self.puToPygameUnit(0.3), 1)
             
-    def rotationMatrix(self, theta):
+    def mtRotationMatrix(self, theta):
         return np.array([[np.cos(theta), -np.sin(theta)], 
                          [np.sin(theta), np.cos(theta)]])
     def puRobotsAgentsPlot(self, robots, agents, commonFlowDict):
@@ -264,7 +259,45 @@ class puAnimator:
             agents (list): agents in scenario
         """
         for (robot, agent) in zip(robots, agents):
+            for i in range(0, len(robot.mShortestPath)-1):
+                fromNode = robot.mShortestPath[i]
+                toNode = robot.mShortestPath[i+1]
+                pygame.draw.line(self.mScreen, self.mColors[robot.mId], (self.puToPygameX(fromNode.mX), self.puToPygameY(fromNode.mY)), 
+                                 (self.puToPygameX(toNode.mX), self.puToPygameY(toNode.mY)), self.puToPygameUnit(0.1))
 
+            distToCursor = np.sqrt((self.mMouseX - self.puToPygameX(robot.mX))**2 + (self.mMouseY - self.puToPygameY(robot.mY))**2)
+            if distToCursor <= self.puToPygameUnit(0.5):
+                self.puTextPlot("Robot type = " + str(robot.mType) + "Robot id = " + str(robot.mId)+ " Behaviour = " + agent.mBehaviourState, 
+                                [int(3*self.mWidth/4), int(self.mHeight/4)+50], [pygame.Color("gray"), pygame.Color("white")])
+                
+                for i in range(0, len(agent.mShortestPath)-1):
+                    fromNode = agent.mShortestPath[i]
+                    toNode = agent.mShortestPath[i+1]
+                    pygame.draw.line(self.mScreen, self.mColors[agent.mId], (self.puToPygameX(fromNode.mX), self.puToPygameY(fromNode.mY)), 
+                                     (self.puToPygameX(toNode.mX), self.puToPygameY(toNode.mY)), self.puToPygameUnit(0.1))
+    
+                for i in range(0, len(agent.mOrientationPath)):
+                    
+                    node = agent.mShortestPath[i]
+                    
+                    for k in range(0, len(agent.mOrientationPath[i])):
+                        if agent.mOrientationPath[i][k] != "Rotation":
+                            surface = pygame.Surface((self.puToPygameUnit(robot.mALength + 0*robot.mFrontSafety + 0*robot.mRearSafety), 
+                                      self.puToPygameUnit(robot.mBLength + 0*robot.mLeftSafety + 0*robot.mRightSafety)), 
+                                      pygame.SRCALPHA)
+                            pygame.draw.rect(surface, self.mColors[robot.mId], (0, 0, self.puToPygameUnit(robot.mALength + 0*robot.mFrontSafety + 0*robot.mRearSafety), 
+                                                                                self.puToPygameUnit(robot.mBLength + 0*robot.mLeftSafety + 0*robot.mRightSafety)), 1)
+                            footprintRotation = float(agent.mOrientationPath[i][k])
+                            rotatedSurface = pygame.transform.rotate(surface, footprintRotation)
+                            rotatedRect = rotatedSurface.get_rect()
+                            rotatedRect.center = (self.puToPygameX(node.mX + 0*(robot.mRearSafety - robot.mFrontSafety)/2), self.puToPygameY(node.mY + 0*(robot.mRightSafety - robot.mLeftSafety)/2))
+                            self.mScreen.blit(rotatedSurface, rotatedRect.topleft)
+                        else:
+                            radius = radius = np.sqrt(robot.mALength**2 + robot.mBLength**2)/ 2
+                            pygame.draw.circle(self.mScreen, self.mColors[robot.mId], (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                               self.puToPygameUnit(radius), 1)
+                            
+        for (robot, agent) in zip(robots, agents):
             # Draw robot rectangle with orientation
             surface = pygame.Surface((self.puToPygameUnit(robot.mALength + 0*robot.mFrontSafety + 0*robot.mRearSafety), 
                                       self.puToPygameUnit(robot.mBLength + 0*robot.mLeftSafety + 0*robot.mRightSafety)), 
@@ -277,7 +310,7 @@ class puAnimator:
             self.mScreen.blit(rotatedSurface, rotatedRect.topleft)
             
             # Draw a circle for heading
-            headX, headY = np.array([[robot.mX], [robot.mY]]) + self.rotationMatrix(robot.mTheta) @ np.array([[robot.mALength/2], 
+            headX, headY = np.array([[robot.mX], [robot.mY]]) + self.mtRotationMatrix(robot.mTheta) @ np.array([[robot.mALength/2], 
                                      [0]]) 
             pygame.draw.circle(self.mScreen, pygame.Color("red"), (self.puToPygameX(headX[0]), self.puToPygameY(headY[0])), 
                                self.puToPygameUnit(0.1), self.puToPygameUnit(0.1))
@@ -285,8 +318,8 @@ class puAnimator:
             if "dropping" in (agent.mBehaviourState, agent.mPreviousBehaviourState) :
                 pygame.draw.circle(self.mScreen, pygame.Color("white"), (self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)), 
                                    self.puToPygameUnit(0.3), self.puToPygameUnit(0.3))
-                pygame.draw.circle(self.mScreen, pygame.Color("black"), (self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)), 
-                                   self.puToPygameUnit(0.3), self.puToPygameUnit(0.3), 1)
+                pygame.draw.circle(self.mScreen, pygame.Color("red"), (self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)), 
+                                   self.puToPygameUnit(0.28), self.puToPygameUnit(0.28))
             
             if agent.mBehaviourState == "subgoal":
                 self.puTextPlot("HOLD", [self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)], 
@@ -295,49 +328,6 @@ class puAnimator:
             if self.mShowCompetitorTable:
                 self.puTextPlot(str(robot.mId) + "" + str(agent.mCompetitor), [self.puToPygameX(robot.mX + 0.3), self.puToPygameY(robot.mY + 0.2)], 
                                 [pygame.Color("black"), pygame.Color("white")], 12)
-        
-        for (robot, agent) in zip(robots, agents):
-            for i in range(0, len(robot.mShortestPath)-1):
-                fromNode = robot.mShortestPath[i]
-                toNode = robot.mShortestPath[i+1]
-                pygame.draw.line(self.mScreen, self.mColors[robot.mId], (self.puToPygameX(fromNode.mX), self.puToPygameY(fromNode.mY)), 
-                                 (self.puToPygameX(toNode.mX), self.puToPygameY(toNode.mY)), self.puToPygameUnit(0.1))
-
-            distToCursor = np.sqrt((self.mMouseX - self.puToPygameX(robot.mX))**2 + (self.mMouseY - self.puToPygameY(robot.mY))**2)
-            if distToCursor <= self.puToPygameUnit(0.5):
-                self.puTextPlot("Robot id = " + str(robot.mId)+ " Behaviour = " + agent.mBehaviourState, 
-                                [int(3*self.mWidth/4), int(self.mHeight/4)+50], [pygame.Color("gray"), pygame.Color("white")])
-                
-                for i in range(0, len(agent.mShortestPath)-1):
-                    fromNode = agent.mShortestPath[i]
-                    toNode = agent.mShortestPath[i+1]
-                    pygame.draw.line(self.mScreen, self.mColors[agent.mId], (self.puToPygameX(fromNode.mX), self.puToPygameY(fromNode.mY)), 
-                                     (self.puToPygameX(toNode.mX), self.puToPygameY(toNode.mY)), self.puToPygameUnit(0.1))
-    
-                for i in range(0, len(agent.mOrientationPath)):
-                    
-                    node = agent.mShortestPath[i]
-                    pygame.draw.circle(self.mScreen, pygame.Color("white"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
-                        self.puToPygameUnit(0.3), 1)    
-                    self.puTextPlot(str(agent.mOrientationPath[i]), 
-                                [self.puToPygameX(node.mX), self.puToPygameY(node.mY)], [pygame.Color("red"), pygame.Color("white")], 10)
-                    
-                    for k in range(0, len(agent.mOrientationPath[i])):
-                        if agent.mOrientationPath[i][k] != "R":
-                            surface = pygame.Surface((self.puToPygameUnit(robot.mALength + 0*robot.mFrontSafety + 0*robot.mRearSafety), 
-                                      self.puToPygameUnit(robot.mBLength + 0*robot.mLeftSafety + 0*robot.mRightSafety)), 
-                                      pygame.SRCALPHA)
-                            pygame.draw.rect(surface, self.mColors[robot.mId], (0, 0, self.puToPygameUnit(robot.mALength + 0*robot.mFrontSafety + 0*robot.mRearSafety), 
-                                                                                self.puToPygameUnit(robot.mBLength + 0*robot.mLeftSafety + 0*robot.mRightSafety)), 1)
-                            footprintRotation = agent.mOrientationPath[i][k]
-                            rotatedSurface = pygame.transform.rotate(surface, footprintRotation)
-                            rotatedRect = rotatedSurface.get_rect()
-                            rotatedRect.center = (self.puToPygameX(node.mX + 0*(robot.mRearSafety - robot.mFrontSafety)/2), self.puToPygameY(node.mY + 0*(robot.mRightSafety - robot.mLeftSafety)/2))
-                            self.mScreen.blit(rotatedSurface, rotatedRect.topleft)
-                        else:
-                            radius = radius = np.sqrt(robot.mALength**2 + robot.mBLength**2)/ 2
-                            pygame.draw.circle(self.mScreen, self.mColors[robot.mId], (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
-                               self.puToPygameUnit(radius), 1)
 
         
                  

@@ -18,12 +18,16 @@ def mtBuildFootPrintConstraints(self: 'mtConflictResolver'):
         if (motionPair[0] + motionPair[1] not in self.mFootPrintViolatedLib and
             motionPair[1] + motionPair[0] not in self.mFootPrintViolatedLib):
             continue
-
+        
         agentIList = self.mNodeMotionDict[motionPair[0]]
         agentJList = self.mNodeMotionDict[motionPair[1]]
 
         nodeIName = motionPair[0][0]
         nodeJName = motionPair[1][0]
+        
+        if len(agentIList) == 1 and len(agentJList) == 1:
+            if agentJList[0] == agentIList[0]:
+                continue
 
         for i in agentIList:
             alreadyReservedCount = int(self.mtAlreadyReserved(nodeIName, i))
@@ -33,7 +37,7 @@ def mtBuildFootPrintConstraints(self: 'mtConflictResolver'):
                 if k != i:
                     tempRowOne[self.mAgentNodeIndexDict[k, nodeJName]] = 1
                     alreadyReservedCount += int(self.mtAlreadyReserved(nodeJName, k))
-                if alreadyReservedCount > 2:
+                if alreadyReservedCount >= 2:
                     break
             if alreadyReservedCount < 2:
                 constraints.append(tempRowOne)
@@ -46,36 +50,10 @@ def mtBuildFootPrintConstraints(self: 'mtConflictResolver'):
                 if k != i:
                     tempRowOne[self.mAgentNodeIndexDict[k, nodeIName]] = 1
                     alreadyReservedCount += int(self.mtAlreadyReserved(nodeIName, k))
-                if alreadyReservedCount > 2:
+                if alreadyReservedCount >= 2:
                     break
             if alreadyReservedCount < 2:
                 constraints.append(tempRowOne)
-
-        # agentPairs = np.array(list(itertools.product(agentIList, agentJList)))
-        # filteredPairs = agentPairs[agentPairs[:, 0] != agentPairs[:, 1]]
-        
-        # # print (motionPair, agentIList, agentJList)
-
-        # addedPairs = {}
-        # for i, j in filteredPairs:
-          
-        #     if (i, j) in addedPairs:
-        #         continue
-
-        #     addedPairs[i, j] = True
-        
-        #     nodeIName = motionPair[0][1]
-        #     nodeJName = motionPair[1][1]
-
-        #     nodeIAlreadyOccupied = self.mtAlreadyReserved(nodeIName, i)
-        #     nodeJAlreadyOccupied = self.mtAlreadyReserved(nodeJName, j)
-            
-        #     if not nodeIAlreadyOccupied or not nodeJAlreadyOccupied:
-        #         tempRowOne = np.zeros([1, self.mNumDecisionVariables])
-        #         tempRowOne[0][self.mAgentNodeIndexDict[i, nodeIName]] = 1
-        #         tempRowOne[0][self.mAgentNodeIndexDict[j, nodeJName]] = 1
-
-        #         constraints.append(tempRowOne)
 
     if constraints:
         self.mAFootPrintConstraints = np.vstack(constraints)

@@ -59,12 +59,12 @@ else:
 if not replaySimulation or instanceReplay:
     animator = puAnimator(width=params["pygameWidth"], height=params["pygameHeight"], 
                             dt=params["simulationDt"], delay=params["pygameDelay"], 
-                            numAgents=params["numAgents"], robotDimension=params["robotDimension"], 
+                            numAgents=params["numAgents"], 
                             counterLimits=replayCounterLimits)
 else:
     animator = puAnimator(width=params["pygameWidth"], height=params["pygameHeight"], 
                             dt=params["simulationDt"], delay=params["pygameDelay"], 
-                            numAgents=fleetData[-1].mNumAgentsInScenario, robotDimension=params["robotDimension"], 
+                            numAgents=fleetData[-1].mNumAgentsInScenario, 
                             counterLimits=replayCounterLimits)
 # Main loop
 while animator.mAnimating:

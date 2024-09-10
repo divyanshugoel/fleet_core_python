@@ -123,7 +123,7 @@ def mtGetMergingNodes(self: 'mtConflictResolver', agentIdx, agentJdx):
     Returns:
         set: node names
     """ 
-    bufferMergeNodeGoal, bufferMergeNodeGlobal  = self.mBufferMergeNode
+    bufferMergeNodeGlobal  = self.mBufferMergeNode
     reservedNum = [int(self.mBPathHistoryLower[agentIdx][0]), int(self.mBPathHistoryLower[agentJdx][0])]
     
     pathOne = self.mShortestPathsNames[agentIdx]
@@ -145,60 +145,37 @@ def mtGetMergingNodes(self: 'mtConflictResolver', agentIdx, agentJdx):
                             motionOne[firstCollisionAgentTwoIndex[0]],  # Exit of agent one  [1]
                             motionTwo[firstCollisionAgentTwoIndex[1]],  # Entry of agent two [2]
                             motionTwo[firstCollisionAgentOneIndex[1]]]  # Exit of agent two  [3]
-    
-    
+
     # Check if combined footprint is continuous
     if (combinedFootPrint[1] + combinedFootPrint[3] in self.mFootPrintViolatedLib or 
-        combinedFootPrint[3] + combinedFootPrint[1] in self.mFootPrintViolatedLib):
+        combinedFootPrint[1] + combinedFootPrint[3] in self.mFootPrintViolatedLib):
 
-            entryIndexOne = min(firstCollisionAgentOneIndex[0], firstCollisionAgentTwoIndex[0])
-            entryIndexTwo = min(firstCollisionAgentOneIndex[1], firstCollisionAgentTwoIndex[1])
+        entryIndexOne = min(firstCollisionAgentOneIndex[0], firstCollisionAgentTwoIndex[0])
+        entryIndexTwo = min(firstCollisionAgentOneIndex[1], firstCollisionAgentTwoIndex[1])
 
-            nodesOne = [motionOne[firstCollisionAgentOneIndex[0]][0], motionOne[firstCollisionAgentTwoIndex[0]][0]] 
-            nodesTwo = [motionTwo[firstCollisionAgentOneIndex[1]][0], motionTwo[firstCollisionAgentTwoIndex[1]][0]]
+        nodeOne = motionOne[entryIndexOne][0]
+        nodeTwo = motionTwo[entryIndexTwo][0]
 
-            nodeOne = motionOne[entryIndexOne][0]
-            nodeTwo = motionTwo[entryIndexTwo][0]
+        nodeOneIndex, nodeTwoIndex = pathOne.index(nodeOne), pathTwo.index(nodeTwo)  
+
+        if ((firstCollisionAgentOneIndex[0] <= firstCollisionAgentTwoIndex[0] and 
+            firstCollisionAgentOneIndex[1] > firstCollisionAgentTwoIndex[1]) or 
+            (firstCollisionAgentOneIndex[0] > firstCollisionAgentTwoIndex[0] and 
+            firstCollisionAgentOneIndex[1] <= firstCollisionAgentTwoIndex[1])):
             
-            # Do this if anyone's goal is present in the combined footprint
-            agentOneGoalInCF, agentTwoGoalInCF = pathOne[-1] in nodesOne, pathTwo[-1] in nodesTwo
-            agentOneStartInCF, agentTwoStartInCF = pathOne[0] in nodesOne, pathTwo[0] in nodesTwo
-
-            nodeOneIndex, nodeTwoIndex = pathOne.index(nodeOne), pathTwo.index(nodeTwo)  
-            if agentOneGoalInCF or agentTwoGoalInCF:
-                # account for buffer and use if necessary
-                if nodeOneIndex + 1 > reservedNum[0]:
-                    nodeOneIndex = max(nodeOneIndex - bufferMergeNodeGoal, reservedNum[0])
-                if nodeTwoIndex + 1 > reservedNum[1]:
-                    nodeTwoIndex = max(nodeTwoIndex - bufferMergeNodeGoal, reservedNum[1])
-
+            # account for buffer and use if necessary                
+            if nodeOneIndex + 1 > reservedNum[0]:
+                nodeOneIndex = max(nodeOneIndex - bufferMergeNodeGlobal, reservedNum[0])
+            if nodeTwoIndex + 1 > reservedNum[1]:
+                nodeTwoIndex = max(nodeTwoIndex - bufferMergeNodeGlobal, reservedNum[1])
+                
             nodeOne = pathOne[nodeOneIndex]
             nodeTwo = pathTwo[nodeTwoIndex]
-            
-            if agentOneGoalInCF and agentTwoGoalInCF:
-                return nodeOne, nodeTwo, -1
-            elif agentOneGoalInCF:
-                return nodeOne, nodeTwo, 0
-            elif agentTwoGoalInCF:
-                return nodeOne, nodeTwo, 1
 
-            if ((firstCollisionAgentOneIndex[0] <= firstCollisionAgentTwoIndex[0] and 
-                firstCollisionAgentOneIndex[1] > firstCollisionAgentTwoIndex[1]) or 
-                (firstCollisionAgentOneIndex[0] > firstCollisionAgentTwoIndex[0] and 
-                firstCollisionAgentOneIndex[1] <= firstCollisionAgentTwoIndex[1])):
-                
-                # account for buffer and use if necessary                
-                if nodeOneIndex + 1 > reservedNum[0]:
-                    nodeOneIndex = max(nodeOneIndex - bufferMergeNodeGlobal, reservedNum[0])
-                if nodeTwoIndex + 1 > reservedNum[1]:
-                    nodeTwoIndex = max(nodeTwoIndex - bufferMergeNodeGlobal, reservedNum[1])
-                    
-                nodeOne = pathOne[nodeOneIndex]
-                nodeTwo = pathTwo[nodeTwoIndex]
-
-                return nodeOne, nodeTwo, -1
+            return nodeOne, nodeTwo, -1
             
     return [], [], -100
     
+
     
 

@@ -7,21 +7,23 @@ from typing import ClassVar as _ClassVar, Iterable as _Iterable, Mapping as _Map
 
 DESCRIPTOR: _descriptor.FileDescriptor
 
-class shortestPaths(_message.Message):
-    __slots__ = ("agentPaths", "numReservation", "maxReservation", "id", "replanned", "currentYaw")
+class reservationInfo(_message.Message):
+    __slots__ = ("agentPaths", "minReservation", "maxReservation", "id", "currentYaw", "agentOrientations", "agentType")
     AGENTPATHS_FIELD_NUMBER: _ClassVar[int]
-    NUMRESERVATION_FIELD_NUMBER: _ClassVar[int]
+    MINRESERVATION_FIELD_NUMBER: _ClassVar[int]
     MAXRESERVATION_FIELD_NUMBER: _ClassVar[int]
     ID_FIELD_NUMBER: _ClassVar[int]
-    REPLANNED_FIELD_NUMBER: _ClassVar[int]
     CURRENTYAW_FIELD_NUMBER: _ClassVar[int]
+    AGENTORIENTATIONS_FIELD_NUMBER: _ClassVar[int]
+    AGENTTYPE_FIELD_NUMBER: _ClassVar[int]
     agentPaths: _containers.RepeatedCompositeFieldContainer[_path_pb2.nodeNames]
-    numReservation: _containers.RepeatedScalarFieldContainer[int]
+    minReservation: _containers.RepeatedScalarFieldContainer[int]
     maxReservation: _containers.RepeatedScalarFieldContainer[int]
     id: _containers.RepeatedScalarFieldContainer[int]
-    replanned: _containers.RepeatedScalarFieldContainer[bool]
-    currentYaw: _containers.RepeatedScalarFieldContainer[int]
-    def __init__(self, agentPaths: _Optional[_Iterable[_Union[_path_pb2.nodeNames, _Mapping]]] = ..., numReservation: _Optional[_Iterable[int]] = ..., maxReservation: _Optional[_Iterable[int]] = ..., id: _Optional[_Iterable[int]] = ..., replanned: _Optional[_Iterable[bool]] = ..., currentYaw: _Optional[_Iterable[int]] = ...) -> None: ...
+    currentYaw: _containers.RepeatedScalarFieldContainer[float]
+    agentOrientations: _containers.RepeatedCompositeFieldContainer[_path_pb2.orientationPath]
+    agentType: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, agentPaths: _Optional[_Iterable[_Union[_path_pb2.nodeNames, _Mapping]]] = ..., minReservation: _Optional[_Iterable[int]] = ..., maxReservation: _Optional[_Iterable[int]] = ..., id: _Optional[_Iterable[int]] = ..., currentYaw: _Optional[_Iterable[float]] = ..., agentOrientations: _Optional[_Iterable[_Union[_path_pb2.orientationPath, _Mapping]]] = ..., agentType: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class numReservedNodes(_message.Message):
     __slots__ = ("numReservation", "id", "deadlockPairs")

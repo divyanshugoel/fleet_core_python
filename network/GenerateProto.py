@@ -29,9 +29,10 @@ def compile_proto(proto_name):
 
 if __name__ == "__main__":
     proto_files = [
+        "common/node.proto",
+        "common/path.proto",
         "task/task.proto",
         "communication/pyta.proto",
-        "common/pose.proto",
         "common/deadlock.proto",
         "communication/pycr.proto"
     ]

@@ -19,7 +19,7 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
         # Get path of agent 'i'
         shortestPathName = []
         nodeMotionPathName = []
-        edgeMotionPathName = []
+        
         # Store agent start in dictionary
         if inputIsString:
             self.mAgentStartDict[path[0]] = i
@@ -28,6 +28,7 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
             self.mAgentStartDict[path[0].mName] = i
             self.mAgentGoalDict[path[-1].mName] = i
         
+        rotationFound = False
         # Iterate over nodes of agent 'i''s path
         for j, node in enumerate(path):
             if inputIsString:
@@ -45,26 +46,29 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
              # Store where node of agent i is indexed 
             self.mAgentNodeIndexDict[i, name] = int(np.sum(self.mNumDecisionVariablesPerAgent[:i]) + j)        
 
-            for k in self.mOrientationsPath[i][j]:
-                if j <= self.mFootPrintLookAhead:
-                    self.mNodeMotionDict.setdefault((name, name, k), []).append(i)
-                nodeMotionPathName.append((name, name, k))
-                edgeMotionPathName.append((name, name, k))
+            if rotationFound and self.mUseReserveNextBeforeRotation:
+                if j < self.mRNRLookAhead and j >= self.mBPathHistoryLower[i][0]:
+                    if inputIsString:
+                        prevName = path[j - 1]
+                    else:
+                        prevName = path[j - 1].mName
+                    self.mForceSequenceNodes[name, prevName, i] = True
             
-            # Add edge motions
-            if j <= len(path) - 2:
-                if inputIsString:
-                    nextName = path[j+1]
-                else:
-                    nextName = path[j+1].mName
-                edgeMotionPathName.append((name, nextName, "N"))
-
-                self.mMergeNodesDict.setdefault(nextName, []).append(name)
+            # Store footprints at each node
+            for idk, yaw in enumerate(self.mOrientationsPath[i][j]):
+                if j <= max(self.mFootPrintLookAhead, self.mBPathHistoryUpper[i][0]):
+                    self.mNodeMotionDict.setdefault((name, self.mListOfAgentTypes[i], yaw), []).append(i)
+                nodeMotionPathName.append((name, self.mListOfAgentTypes[i], yaw))              
+            
+            if "Rotation" in self.mOrientationsPath[i][j]:
+                rotationFound = True
+            else:
+                rotationFound = False
+                
 
         # Finally, store the list of node names
         self.mNodeMotionPathsNames.append(nodeMotionPathName)
         self.mShortestPathsNames.append(shortestPathName)
-        self.mEdgeMotionPathsNames.append(edgeMotionPathName)
 
         # Save agent 'i''s path length
         self.mNumDecisionVariablesPerAgent.append(int(len(path)))

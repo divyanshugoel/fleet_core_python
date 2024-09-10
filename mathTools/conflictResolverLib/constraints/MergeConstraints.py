@@ -55,7 +55,7 @@ def mtBuildMergeConstraints(self: 'mtConflictResolver'):
                 indiciesToZero.append(rowIndex)
 
             if opposing == -1:
-                # print("Agent {} Node {} [?] vs Agent {} Node {} [?]".format(agentEntryPoint, self.mListOfAgentIds[i], agentCompetitorEntryPoint, self.mListOfAgentIds[j]))
+                # print("Agent {}, {} Node {} [?] vs Agent {}, {} Node {} [?]".format(self.mListOfAgentIds[i], self.mListOfAgentTypes[i], agentEntryPoint, self.mListOfAgentIds[j], self.mListOfAgentTypes[j], agentCompetitorEntryPoint))
                 tempRow[self.mAgentNodeIndexDict[i, agentEntryPoint]] = 1
                 tempRow[self.mAgentNodeIndexDict[j, agentCompetitorEntryPoint]] = 1
 

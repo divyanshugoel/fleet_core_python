@@ -4,3 +4,5 @@ data/
 
 # Python compiled files.
 *pyc
+footPrintLib.json
+cache.json

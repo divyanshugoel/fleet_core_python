@@ -7,8 +7,9 @@ import copy
 class ffAgent:
     """Agent class contains relevant agent information and status methods
     """
-    def __init__(self, id, behaviourFlow, waitDurationList):
+    def __init__(self, id, agentType, behaviourFlow, waitDurationList):
         self.mId = id
+        self.mType = agentType
         for behaviour in behaviourFlow:
             if behaviour != "cherry" and behaviour != "pick" and behaviour != "drop" and behaviour != "wait" and behaviour != "hospital":
                 raise Exception("Behaviour ", behaviour, " is invalid")
