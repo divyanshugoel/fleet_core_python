@@ -19,21 +19,23 @@ def ffReserveNodes(self: 'ffFleet'):
     
     for agent in self.mAgentsInScenario:
         self.mPathHistoryLower[agent.mId] = max(1, self.mReservedPathIndices[agent.mId])    
-
+        
     # Create conflict resolver instance
     self.mConflictResolver = mtConflictResolver(verbose=self.mVerbose, 
                                                 decayWeight=self.mParams["decayWeight"],
                                                 useMergeConstraints=self.mParams["useMergeConstraints"],
                                                 useBidirectionalConstraints=self.mParams["useBidirectionalConstraints"],
                                                 useFootPrintConstraints=self.mParams["useFootPrintConstraints"],
+                                                useReserveNextBeforeRotation=self.mParams["useReserveNextBeforeRotation"],
                                                 bufferMergeNode=self.mParams["bufferMergeNode"],
                                                 footPrintLookAhead=self.mParams["footPrintLookAhead"],
                                                 useBlockBeforeGoal=self.mParams["useBlockBeforeGoal"],
-                                                goalReassigner=self.mParams["useGoalReassigner"],
+                                                goalReassigner=False,
                                                 shortestPaths=self.mGlobalShortestPathInfo, 
                                                 pathHistoryLower=self.mPathHistoryLower,
                                                 pathHistoryUpper=self.mPathHistoryUpper, 
-                                                agentIds = self.mListOfAgentIds,
+                                                agentIds=self.mListOfAgentIds,
+                                                agentTypes=self.mListOfAgentTypes,
                                                 footPrintViolatedDict = self.mFootPrintViolatedLib,
                                                 agentOrientation=self.mGlobalOrientationPathInfo)
     
@@ -51,7 +53,7 @@ def ffReserveNodes(self: 'ffFleet'):
     if self.mVerbose == 3:
         self.ffPrint("Average build and solve time (ms): " +
                 str(round(sum(self.mOptimizationTime)/len(self.mOptimizationTime), 2)) + 
-            " Standard deviation" + str(round(np.std(self.mOptimizationTime), 4)) +
+            " Standard deviation: " + str(round(np.std(self.mOptimizationTime), 4)) +
             " Status: " + str(self.mConflictResolver.mSolutionFeasible) +
             " NDecision variables: " + str(self.mConflictResolver.mNumDecisionVariables))
     

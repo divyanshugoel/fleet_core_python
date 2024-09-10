@@ -17,7 +17,7 @@ class pyConflictResolverStub(object):
         """
         self.getReservation = channel.unary_unary(
                 '/pycr.pyConflictResolver/getReservation',
-                request_serializer=communication_dot_pycr__pb2.shortestPaths.SerializeToString,
+                request_serializer=communication_dot_pycr__pb2.reservationInfo.SerializeToString,
                 response_deserializer=communication_dot_pycr__pb2.numReservedNodes.FromString,
                 )
 
@@ -38,7 +38,7 @@ def add_pyConflictResolverServicer_to_server(servicer, server):
     rpc_method_handlers = {
             'getReservation': grpc.unary_unary_rpc_method_handler(
                     servicer.getReservation,
-                    request_deserializer=communication_dot_pycr__pb2.shortestPaths.FromString,
+                    request_deserializer=communication_dot_pycr__pb2.reservationInfo.FromString,
                     response_serializer=communication_dot_pycr__pb2.numReservedNodes.SerializeToString,
             ),
     }
@@ -64,7 +64,7 @@ class pyConflictResolver(object):
             timeout=None,
             metadata=None):
         return grpc.experimental.unary_unary(request, target, '/pycr.pyConflictResolver/getReservation',
-            communication_dot_pycr__pb2.shortestPaths.SerializeToString,
+            communication_dot_pycr__pb2.reservationInfo.SerializeToString,
             communication_dot_pycr__pb2.numReservedNodes.FromString,
             options, channel_credentials,
             insecure, call_credentials, compression, wait_for_ready, timeout, metadata)

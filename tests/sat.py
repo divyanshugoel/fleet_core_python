@@ -28,7 +28,7 @@ class SAT():
                                         [radius/np.sqrt(2), -radius/np.sqrt(2)]   # right bottom corner
                                         ]).T
     
-    def rotationMatrix(self, theta):
+    def mtRotationMatrix(self, theta):
         return np.array([[np.cos(theta), -np.sin(theta)], 
                          [np.sin(theta), np.cos(theta)]])
 
@@ -46,11 +46,11 @@ class SAT():
         shape1 = self.mRobotShape + np.array([[0], [0]])
         shape2 = self.mRobotShape + np.array([[-2], [2.0]]) 
 
-        rotation1 = self.rotationMatrix(120*np.pi/180.0)
+        rotation1 = self.mtRotationMatrix(120*np.pi/180.0)
         shape1 = [[-47.89605167, -47.18363034, -47.6528653,  -48.36528663],
  [ 16.64719234,  17.24498482,  17.80419726,  17.20640478]] #rotation1 @ shape1 
 
-        rotation2 = self.rotationMatrix(120*np.pi/180.0)
+        rotation2 = self.mtRotationMatrix(120*np.pi/180.0)
         shape2 = [[-46.85936867, -46.14694734, -46.6161823,  -47.32860363], 
                   [ 15.50252153,  16.10031401,  16.65952645,  16.06173397]]
 #rotation2 @ shape2 

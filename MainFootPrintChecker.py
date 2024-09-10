@@ -19,7 +19,7 @@ if fleet.mIncorporateFootprint:
     fleet.ffrunFootPrintChecker()
 # Initialize Pygame based animator
 puAnimator = puAnimator(width=params["pygameWidth"], height=params["pygameHeight"], dt=params["simulationDt"], delay=params["pygameDelay"], 
-                        numAgents=params["numAgents"], robotDimension=params["robotDimension"], 
+                        numAgents=params["numAgents"], 
                         counterLimits=[0, len(fleet.mFootPrintViolatedLib)-1, 1])
 
 # Main loop

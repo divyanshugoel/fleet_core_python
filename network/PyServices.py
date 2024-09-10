@@ -25,10 +25,11 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mFootPrintLibFile = self.mParams["footPrintLibName"]
         self.mRunFootPrintChecker = self.mParams["runFootPrintChecker"] 
         self.mUseAgentPresentDictInTA = self.mParams["useAgentPresentDictInTA"]
-
+        self.mKnownRobotTypes = self.mParams["robotTypes"]
         self.mAgentStartDict = {}
         
         self.mListOfAgentIds = [] 
+        self.mListOfAgentTypes = []
         self.mConflictResolver: Optional[mtConflictResolver] = None
         
         self.mOptimizationTime = []
@@ -48,7 +49,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.nwInitializeScene()
         self.nwInitializeFootPrintLib()
 
-    from .GetReservation import getReservation
+    from .GetReservation import getReservation, nwBuildReply
     from .AllocateTasks import allocateTasks    
     from .GoalReassignment import reassignGoal
 
@@ -58,18 +59,27 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         else:
             print(Fore.RED + str(time()) + "\t" + "[PyServicer]: " + text)
     
+    def nwResetVariables(self):
+        self.mPathHistoryLower = []
+        self.mPathHistoryUpper = []
+        self.mListOfAgentIds = []
+        self.mGlobalShortestPathNames = []
+        self.mGlobalOrientationPathInfo = []
+        self.mDeadlockPairs = {}
+        self.mReassignedGoalDict = {}
+        self.mListOfRobotYaw = []
+        self.mAgentStartDict = {}
+        
     def nwInitializeScene(self):
         self.mScene = scScenario(mapFilePath=self.mMapFilePath)
         self.mScene.scPopulateGraphDataStructures()
-        self.mPathFunctionality = mtPathPlanner(self.mScene, self.mParams["yawRotationTolerance"], self.mVerbose)
     
     def nwInitializeFootPrintLib(self):
         if self.mIncorporateFootprint:
             if self.mRunFootPrintChecker:
                 self.mFootPrintViolateChecker = mtFootPrintViolateCheck(
                                                 graph=self.mScene.mGraph,
-                                                robotDimension=self.mParams["robotDimension"],
-                                                robotSafety=self.mParams["robotSafety"])
+                                                params=self.mParams)
 
                 # Run checker
                 self.mfootPrintLibVis = self.mFootPrintViolateChecker.mtRunShapelyChecker()

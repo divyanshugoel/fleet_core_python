@@ -4,6 +4,7 @@ from time import time
 from copy import deepcopy
 from mip import Model, CBC, xsum, minimize, BINARY, OptimizationStatus
 import numpy as np
+import math
 if TYPE_CHECKING:
     from mathTools.PathPlanning import mtPathPlanner
 
@@ -103,14 +104,14 @@ def mtGetOrientationPath(self: 'mtPathPlanner', robotYaw, shortestPath):
 
         if idn + 1 < len(shortestPath):
             nextNode = shortestPath[idn + 1]
-            outgoingYaw = int(round(np.rad2deg(np.arctan2(nextNode.mY - currNode.mY, nextNode.mX - currNode.mX)), 2))
+            outgoingYaw = int(math.floor(np.rad2deg(np.arctan2(nextNode.mY - currNode.mY, nextNode.mX - currNode.mX))))
             possibleYaws = np.asarray(self.mGraph.mNodeAdjacencyDict[currNode.mName]["outgoing"]["yaw"])
             closestYawIndex = np.argmin(abs(possibleYaws - outgoingYaw))
             outgoingYaw = possibleYaws[closestYawIndex]
 
         if idn != 0:
             prevNode = shortestPath[idn - 1]
-            incomingYaw = int(round(np.rad2deg(np.arctan2(currNode.mY - prevNode.mY, currNode.mX - prevNode.mX)), 2))
+            incomingYaw = int(math.floor(np.rad2deg(np.arctan2(currNode.mY - prevNode.mY, currNode.mX - prevNode.mX))))
             possibleYaws = np.asarray(self.mGraph.mNodeAdjacencyDict[currNode.mName]["incoming"]["yaw"])
             closestYawIndex = np.argmin(abs(possibleYaws - incomingYaw))
             incomingYaw = possibleYaws[closestYawIndex]
@@ -120,22 +121,24 @@ def mtGetOrientationPath(self: 'mtPathPlanner', robotYaw, shortestPath):
         tempOrient = set()
         if incomingYaw != None:
             if idn == 0:
-                if len(shortestPath) == 1: 
-                    possibleYaws = np.asarray(self.mGraph.mNodeAdjacencyDict[currNode.mName]["incoming"]["yaw"])
-                    closestYawIndex = np.argmin(abs(possibleYaws - robotYaw))
-                    incomingYaw = possibleYaws[closestYawIndex]
-                    tempOrient.add(incomingYaw)
+                possibleYaws = np.asarray(self.mGraph.mNodeAdjacencyDict[currNode.mName]["incoming"]["yaw"])
+                closestYawIndex = np.argmin(abs(possibleYaws - robotYaw))
+                incomingYaw = possibleYaws[closestYawIndex]
+                tempOrient.add(str(incomingYaw))
             else:
-                tempOrient.add(incomingYaw)
+                tempOrient.add(str(incomingYaw))
 
         if outgoingYaw != None:
-            tempOrient.add(outgoingYaw)
+            tempOrient.add(str(outgoingYaw))
             
         if outgoingYaw != None and incomingYaw != None:
+            if outgoingYaw < 0:
+                outgoingYaw += 360
+            if incomingYaw < 0:
+                incomingYaw += 360
             yawDiff = abs(outgoingYaw - incomingYaw)
-            yawDiff = (yawDiff + 180) % 360 - 180
-            if abs(yawDiff) > self.mYawRotationTolerance:
-                tempOrient.add("R")
+            if yawDiff > self.mYawRotationTolerance:
+                tempOrient.add("Rotation")
 
         orientationPath.append(list(tempOrient))
     return orientationPath

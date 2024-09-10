@@ -1,4 +1,4 @@
-verbose: 0        # 0 = nothing, 1 = simulation time, 2 = shortest path planner, 3 = conflict resolver, 4 = cyclic deadlock detector
+verbose: 3        # 0 = nothing, 1 = simulation time, 2 = shortest path planner, 3 = conflict resolver, 4 = cyclic deadlock detector
 saveSimulationTime: 100.0 
 saveSimulationData: True
 replaySimulation: False   # 0 = nothing, 1 = replay saved displayed data or replay from instance (not available for now)
@@ -7,22 +7,20 @@ replayFileName: "[Instance]Veloce2024-08-27 03:54.pickle" # paste the filename h
 # footprint library parameters
 footPrintLibName: "footPrintLib"
 runFootPrintChecker: False
-yawRotationTolerance: 45
+yawRotationTolerance: 5
 footPrintLookAhead: 10
-bufferMergeNode: [2, 0]
+bufferMergeNode: 0
 
 # agent parameters
-numAgents: 2
-waitDuration: [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
-behaviourFlow: ["cherry", "pick"] #["pick", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait"]
+numAgents: 12
 
 # reservation
 useBlockBeforeGoal: False   
 useBidirectionalConstraints: False
 useMergeConstraints: True
 useFootPrintConstraints: True
+useReserveNextBeforeRotation: [False, 3]
 
-useGoalReassigner: False # not available
 maximumReservationNodes: 8
 decayWeight: 0.5
 optimalPathLength: 40
@@ -35,13 +33,49 @@ pygameHeight: 1000        # visualization height
 pygameDelay: -0.049      # visualization delay (-ve value will increase FPS, +ve will decrease FPS)
 
 # robot parameters
-stopWhenCollided: False # not available
-robotPercentDistance: 50
-robotMaxLinVel: 1.8
-robotMaxAngVel: 0.8
-robotDimension: [1.9, 1.17]        # length breadth
-robotSafety: [1.5, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
-robotGoalTolerance: [0.1, 5.0] # distance tolerance, theta tolerance
+robotTypes: ["VELOCE", "ZIPPY", "LINE"]
+
+VELOCE:
+  robotMaxLinVel: 1.0
+  robotMaxAngVel: 0.8
+  robotRadius: -100                 # if -100 then it will take diagonal/2
+  robotDimension: [1.9, 1.17]       # length breadth
+  robotSafety: [1.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+  robotPercentDistance: 50
+  robotGoalTolerance: [0.1, 5.0] # distance tolerance, theta tolerance
+  waitDuration: [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
+  behaviourFlow: ["pick", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait"]
+ZIPPY:
+  robotMaxLinVel: 1.8
+  robotMaxAngVel: 0.8
+  robotRadius: -100                 # # if -100 then it will take diagonal/2
+  robotDimension: [0.8, 0.8]        # length breadth
+  robotSafety: [0.1, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+  robotPercentDistance: 50
+  robotGoalTolerance: [0.1, 5.0] # distance tolerance, theta tolerance
+  waitDuration: [0.1, 0.1, 0.1]
+  behaviourFlow: ["pick", "wait", "drop"]
+AMR2500:
+  robotMaxLinVel: 1.8
+  robotMaxAngVel: 0.8
+  robotRadius: -100                 # # if -100 then it will take diagonal/2
+  robotDimension: [3.0, 1.5]        # length breadth
+  robotSafety: [1.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+  robotPercentDistance: 50
+  robotGoalTolerance: [0.1, 5.0] # distance tolerance, theta tolerance
+  waitDuration: [0.1, 0.1, 0.1]
+  behaviourFlow: ["pick", "wait", "drop"]
+LINE:
+  robotMaxLinVel: 1.8
+  robotMaxAngVel: 0.8
+  robotRadius: -100                 # # if -100 then it will take diagonal/2
+  robotDimension: [1.0, 0.3]        # length breadth
+  robotSafety: [0.1, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+  robotPercentDistance: 50
+  robotGoalTolerance: [0.1, 5.0] # distance tolerance, theta tolerance
+  waitDuration: [0.1, 0.1, 0.1]
+  behaviourFlow: ["pick", "wait", "drop"]
+
 
 # scenario parameters
 simulationDt: 0.05 
@@ -49,7 +83,7 @@ simulationMaxTime: 200000000
 uniqueAssignment: False
 
 # scene/map parameters
-mapName: "Veloce"
+mapName: "Veloce_big_test"
 
 customBiTest: 
   startNodeTypeName: ["none", []] 
@@ -70,13 +104,13 @@ lenskartAMRModified:
   cherryGoalNodes: [OUTBOUND_052_narrowMove,
                     OUTBOUND_021_narrowMove]
 
-Veloce: 
+Veloce_big_test: 
   startNodeTypeName: ["none", [""]] 
   dropNodeTypeName: ["drop", [""]] 
   pickNodeTypeName: ["pick", [""]] 
   waitNodeTypeName: ["wait", [""]]
-  cherryStartNodes: ['N432', 'N80', 'N760']
-  cherryGoalNodes: ['N428', 'N777', 'N36']
+  cherryStartNodes: ['N329', 'N341']
+  cherryGoalNodes: ['N54', 'N54']
 
 OneAisle: 
   startNodeTypeName: ["none", [""]] 

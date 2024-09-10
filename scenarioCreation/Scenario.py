@@ -68,11 +68,13 @@ class scScenario:
                 break
 
             candidateNode = random.choice(self.mListOfNoneNodes)
-            
+            if len(self.mGraph.mNodeAdjacencyDict[candidateNode.mName]["outgoing"]["listOfNodeNames"]) == 0 or \
+                    len(self.mGraph.mNodeAdjacencyDict[candidateNode.mName]["incoming"]["listOfNodeNames"]) == 0:
+                continue
             # Check if the candidate node is at least 'r' distance from all selected nodes
             if all(distance(candidateNode, existingNode) >= r for existingNode in selectedNodes):
                 selectedNodes.append(candidateNode)
-        
+
         self.mAgentsInitPos = [node.mName for node in selectedNodes]
             
     def scPopulateGraphDataStructures(self):

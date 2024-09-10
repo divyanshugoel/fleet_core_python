@@ -102,7 +102,7 @@ def mPopulateNodeAdjacencyDictionary(self: 'mtGraph'):
                 if (nodeI.mName, nodeJ.mName) in self.mEdgeExistDict:
                     self.mNodeAdjacencyDict[nodeI.mName]["outgoing"]["listOfNodeNames"].append(
                         nodeJ.mName)
-                    yaw = int(round(np.rad2deg(np.arctan2(nodeJ.mY - nodeI.mY, nodeJ.mX - nodeI.mX)), 2))
+                    yaw = int(math.floor(np.rad2deg(np.arctan2(nodeJ.mY - nodeI.mY, nodeJ.mX - nodeI.mX))))
                     self.mNodeAdjacencyDict[nodeI.mName]["outgoing"]["yaw"].append(yaw)
                     self.mNodeAdjacencyDict[nodeI.mName]["outgoing"]["cost"].append(np.round(
                         math.dist([nodeI.mX,nodeI.mY], [nodeJ.mX,nodeJ.mY]), 2))
@@ -110,7 +110,7 @@ def mPopulateNodeAdjacencyDictionary(self: 'mtGraph'):
                 if (nodeJ.mName, nodeI.mName) in self.mEdgeExistDict:
                     self.mNodeAdjacencyDict[nodeI.mName]["incoming"]["listOfNodeNames"].append(
                         nodeJ.mName)
-                    yaw = int(round(np.rad2deg(np.arctan2(nodeI.mY - nodeJ.mY, nodeI.mX - nodeJ.mX)), 2))
+                    yaw = int(math.floor(np.rad2deg(np.arctan2(nodeI.mY - nodeJ.mY, nodeI.mX - nodeJ.mX))))
                     self.mNodeAdjacencyDict[nodeI.mName]["incoming"]["yaw"].append(yaw)
                     self.mNodeAdjacencyDict[nodeI.mName]["incoming"]["cost"].append(
                         np.round(math.dist([nodeJ.mX,nodeJ.mY], [nodeI.mX,nodeI.mY]), 2))

@@ -7,6 +7,7 @@ from mathTools.PathPlanning import mtPathPlanner
 from mathTools.TaskScheduler import mtTaskScheduler
 from mathTools.FootPrintViolateCheck import mtFootPrintViolateCheck
 from time import time
+import random
 import ast
 import json
 if TYPE_CHECKING:
@@ -35,25 +36,25 @@ def ffInitializeScenario(self: 'ffFleet'):
     self.mScene.scPopulateNodeTypes()
 
     # Either generate randomized start position or take it from the user when agents > 0
-    if self.mNumAgentsInScenario:
-        if "cherry" in self.mParams["behaviourFlow"]:
+    # if self.mNumAgentsInScenario:
+    #     if "cherry" in self.mParams["behaviourFlow"]:
 
-            # Store user start-goals and check their validity    
-            goalNodes = self.mParams[self.mMapName]["cherryGoalNodes"]
-            startNodes = self.mParams[self.mMapName]["cherryStartNodes"]
+    #         # Store user start-goals and check their validity    
+    #         goalNodes = self.mParams[self.mMapName]["cherryGoalNodes"]
+    #         startNodes = self.mParams[self.mMapName]["cherryStartNodes"]
 
-            if len(goalNodes) < self.mNumAgentsInScenario:
-                raise Exception("Not enough goals provided")
-            if len(startNodes) < self.mNumAgentsInScenario:
-                raise Exception("Not enough start provided")
+    #         if len(goalNodes) < self.mNumAgentsInScenario:
+    #             raise Exception("Not enough goals provided")
+    #         if len(startNodes) < self.mNumAgentsInScenario:
+    #             raise Exception("Not enough start provided")
             
-            for (startNode, goalNode) in zip(startNodes, goalNodes):
-                startNodeIndex = self.mScene.mGraph.mNodeExistDict[startNode]
-                goalNodeIndex = self.mScene.mGraph.mNodeExistDict[goalNode]
-                self.mCherryStartNodes.append(self.mScene.mGraph.mNodeObjectList[startNodeIndex])
-                self.mCherryGoalNodes.append(self.mScene.mGraph.mNodeObjectList[goalNodeIndex])
-        else:
-            self.mScene.scAssignRandomizedStart()
+    #         for (startNode, goalNode) in zip(startNodes, goalNodes):
+    #             startNodeIndex = self.mScene.mGraph.mNodeExistDict[startNode]
+    #             goalNodeIndex = self.mScene.mGraph.mNodeExistDict[goalNode]
+    #             self.mCherryStartNodes.append(self.mScene.mGraph.mNodeObjectList[startNodeIndex])
+    #             self.mCherryGoalNodes.append(self.mScene.mGraph.mNodeObjectList[goalNodeIndex])
+    #     else:
+    self.mScene.scAssignRandomizedStart()
 
 def ffInitializePlanner(self: 'ffFleet'):
     """Create path planner instance
@@ -88,15 +89,16 @@ def ffInitializeTheAgents(self: 'ffFleet'):
 
     # Create number of agent times Agent instances
     for i in range(self.mNumAgentsInScenario):
-        self.mAgentsInScenario.append(ffAgent(id=i, 
-                                                behaviourFlow=self.mParams["behaviourFlow"],
-                                                waitDurationList=self.mParams["waitDuration"]))
+        agentType = random.choice(self.mRobotTypes)
+        self.mAgentsInScenario.append(ffAgent(id=i, agentType=agentType,
+                                                behaviourFlow=self.mParams[agentType]["behaviourFlow"],
+                                                waitDurationList=self.mParams[agentType]["waitDuration"]))
         self.mListOfAgentIds.append(i)
 
     # Assign manual goals if behaviourFlow starts with "cherry"
     for idx, agent in enumerate(self.mAgentsInScenario):
         
-        if "cherry" == self.mParams["behaviourFlow"][0]:
+        if "cherry" == self.mParams[agent.mType]["behaviourFlow"][0]:
             mStartNode = self.mCherryStartNodes[idx]
         else:    
             startNodeIndex = \
@@ -117,14 +119,17 @@ def ffInitializeTheRobots(self: 'ffFleet'):
     
     # For every agent instance, we make robot instance
     for agent in self.mAgentsInScenario:
+        robotType = agent.mType
+        self.mListOfAgentTypes.append(agent.mType)
         self.mRobotsInField.append(ruRobot(id=agent.mId, 
-                                           dimension=self.mParams["robotDimension"], 
-                                           safety=self.mParams["robotSafety"], 
-                                            maxLinVel=self.mParams["robotMaxLinVel"], 
-                                            maxAngVel=self.mParams["robotMaxAngVel"], 
-                                            goalTolerance=self.mParams["robotGoalTolerance"], 
+                                           robotType=robotType,
+                                           dimension=self.mParams[robotType]["robotDimension"], 
+                                           safety=self.mParams[robotType]["robotSafety"], 
+                                            maxLinVel=self.mParams[robotType]["robotMaxLinVel"], 
+                                            maxAngVel=self.mParams[robotType]["robotMaxAngVel"], 
+                                            goalTolerance=self.mParams[robotType]["robotGoalTolerance"], 
                                             dt=self.mParams["simulationDt"], 
-                                            percentDistance=self.mParams["robotPercentDistance"]))
+                                            percentDistance=self.mParams[robotType]["robotPercentDistance"]))
         
     # Initialize robot start and goal nodes
     for (agent, robot) in zip(self.mAgentsInScenario, self.mRobotsInField):
@@ -137,8 +142,7 @@ def ffrunFootPrintChecker(self: 'ffFleet'):
     """
     self.mFootPrintViolateChecker = mtFootPrintViolateCheck(
                                     graph=self.mScene.mGraph,
-                                    robotDimension=self.mParams["robotDimension"],
-                                    robotSafety=self.mParams["robotSafety"])
+                                    params=self.mParams)
     startTime = time()
     if self.mRunFootPrintChecker:
         # Run checker
@@ -155,4 +159,5 @@ def ffrunFootPrintChecker(self: 'ffFleet'):
             # Store them in a frozenset
             self.mFootPrintViolatedLib = frozenset(convertedKeys)
             self.ffPrint("Footprint lib read and load success" + str(round(time() - startTime, 2)) + "s")
+    
    
