@@ -64,7 +64,13 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
                 rotationFound = True
             else:
                 rotationFound = False
-                
+            
+            # Store the path of the agents as a graph.
+            if j > 0:
+                if inputIsString:
+                    self.mPathNodeGraph.setdefault(path[j], []).append(path[j - 1])
+                else:
+                    self.mPathNodeGraph.setdefault(path[j].mName, []).append(path[j - 1].mName)
 
         # Finally, store the list of node names
         self.mNodeMotionPathsNames.append(nodeMotionPathName)

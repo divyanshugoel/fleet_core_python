@@ -114,15 +114,9 @@ def mtFirstCollision(self: 'mtConflictResolver', motionOne, motionTwo):
     return indices
 
 def mtGetMergingNodes(self: 'mtConflictResolver', agentIdx, agentJdx):
-    """Perform intersection of two shortest path and obtain footprint violate segments
-
-    Args:
-        pathOne (list): shortest path (names only) of agent one
-        pathTwo (list): shortest path (names only) of agent two
-
-    Returns:
-        set: node names
-    """ 
+    
+    forwardMerging = False 
+    headonMerging = False
     bufferMergeNodeGlobal  = self.mBufferMergeNode
     reservedNum = [int(self.mBPathHistoryLower[agentIdx][0]), int(self.mBPathHistoryLower[agentJdx][0])]
     
@@ -145,10 +139,19 @@ def mtGetMergingNodes(self: 'mtConflictResolver', agentIdx, agentJdx):
                             motionOne[firstCollisionAgentTwoIndex[0]],  # Exit of agent one  [1]
                             motionTwo[firstCollisionAgentTwoIndex[1]],  # Entry of agent two [2]
                             motionTwo[firstCollisionAgentOneIndex[1]]]  # Exit of agent two  [3]
+    headonMerging = (combinedFootPrint[1] + combinedFootPrint[3] in self.mFootPrintViolatedLib or 
+                        combinedFootPrint[3] + combinedFootPrint[1] in self.mFootPrintViolatedLib) 
+    forwardMerging = False
+    # if any(
+    #     node in set(pathTwo) and 
+    #     not self.mtAlreadyReserved(node, agentIdx) and 
+    #     not self.mtAlreadyReserved(node, agentJdx)
+    #     for node in pathOne
+    # ):
+    #     forwardMerging = True
 
     # Check if combined footprint is continuous
-    if (combinedFootPrint[1] + combinedFootPrint[3] in self.mFootPrintViolatedLib or 
-        combinedFootPrint[1] + combinedFootPrint[3] in self.mFootPrintViolatedLib):
+    if (headonMerging or forwardMerging):
 
         entryIndexOne = min(firstCollisionAgentOneIndex[0], firstCollisionAgentTwoIndex[0])
         entryIndexTwo = min(firstCollisionAgentOneIndex[1], firstCollisionAgentTwoIndex[1])

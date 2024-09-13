@@ -4,7 +4,7 @@ import numpy as np
 class ruRobot:
     """Robot class contains relevant robot information, move and status methods 
     """
-    def __init__(self, id, robotType, dimension, safety, maxLinVel, maxAngVel, goalTolerance, dt, percentDistance):
+    def __init__(self, id, robotType, dimension, safety, maxLinVel=0, maxAngVel=0, goalTolerance=[0,0], dt=0, percentDistance=0):
         self.mId = id
         self.mType = robotType
         [self.mALength, self.mBLength] = dimension
@@ -110,7 +110,7 @@ class ruRobot:
 
         self.ruCheckRobotReached()
 
-    def ruInitializePos(self, startNode):
+    def ruInitializePos(self, startNode, theta = 0):
         """Initialize robot path, start node and goal node
 
         Args:
@@ -120,7 +120,7 @@ class ruRobot:
         self.mGoalNode = startNode
         self.mX = startNode.mX
         self.mY = startNode.mY
-        self.mTheta = 0.0
+        self.mTheta = theta
 
     def ruWrapToPi(self, angle):
         """Wrap angle [-pi, pi]

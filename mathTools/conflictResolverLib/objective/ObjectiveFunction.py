@@ -33,7 +33,7 @@ def mtBuildObjectiveFunction(self: 'mtConflictResolver'):
                     elif len(agentCompetitorPath) > len(agentPath):
                         linCostAgentTemp[j][-2] = -1000
                         linCostAgentTemp[j][-1] = -1000     
-            
+                    
     # stack all costs
     for i in range(self.mNumAgents):
         linCostAgent = linCostAgentTemp[i]
@@ -42,6 +42,12 @@ def mtBuildObjectiveFunction(self: 'mtConflictResolver'):
         else:
             self.mLinCost = np.vstack((self.mLinCost, linCostAgent))    
     
+    # keep a high weight of merging nodes
+    if self.mMergeNodeWeight > 0:
+        for node, childs in self.mPathNodeGraph.items():
+            if len(childs) >= 2:
+                self.mLinCost[list(map(int, self.mUniquePathNodeDict[node]))] = self.mMergeNodeWeight
+
     tEnd = time()
     if self.mVerbose == 3:
         self.mtPrint(f"Objective function build time: {round((tEnd-tStart) * 1000, 2)} ms")

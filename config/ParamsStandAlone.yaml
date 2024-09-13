@@ -6,13 +6,13 @@ replayFileName: "[Instance]Veloce2024-08-27 03:54.pickle" # paste the filename h
 
 # footprint library parameters
 footPrintLibName: "footPrintLib"
-runFootPrintChecker: False
+runFootPrintChecker: True
 yawRotationTolerance: 5
 footPrintLookAhead: 10
 bufferMergeNode: 0
 
 # agent parameters
-numAgents: 12
+numAgents: 2
 
 # reservation
 useBlockBeforeGoal: False   
@@ -23,6 +23,7 @@ useReserveNextBeforeRotation: [False, 3]
 
 maximumReservationNodes: 8
 decayWeight: 0.5
+mergeNodeWeight: 500
 optimalPathLength: 40
 pathPlanner: "nodeBased" 
 
@@ -33,49 +34,18 @@ pygameHeight: 1000        # visualization height
 pygameDelay: -0.049      # visualization delay (-ve value will increase FPS, +ve will decrease FPS)
 
 # robot parameters
-robotTypes: ["VELOCE", "ZIPPY", "LINE"]
+robotTypes: ["VELOCE"]
 
 VELOCE:
   robotMaxLinVel: 1.0
   robotMaxAngVel: 0.8
   robotRadius: -100                 # if -100 then it will take diagonal/2
   robotDimension: [1.9, 1.17]       # length breadth
-  robotSafety: [1.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+  robotSafety: [1.0, 0.2, 0.2, 0.2] # front (+x), rear (-x), left (+y), right (-y)
   robotPercentDistance: 50
   robotGoalTolerance: [0.1, 5.0] # distance tolerance, theta tolerance
   waitDuration: [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
   behaviourFlow: ["pick", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait"]
-ZIPPY:
-  robotMaxLinVel: 1.8
-  robotMaxAngVel: 0.8
-  robotRadius: -100                 # # if -100 then it will take diagonal/2
-  robotDimension: [0.8, 0.8]        # length breadth
-  robotSafety: [0.1, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
-  robotPercentDistance: 50
-  robotGoalTolerance: [0.1, 5.0] # distance tolerance, theta tolerance
-  waitDuration: [0.1, 0.1, 0.1]
-  behaviourFlow: ["pick", "wait", "drop"]
-AMR2500:
-  robotMaxLinVel: 1.8
-  robotMaxAngVel: 0.8
-  robotRadius: -100                 # # if -100 then it will take diagonal/2
-  robotDimension: [3.0, 1.5]        # length breadth
-  robotSafety: [1.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
-  robotPercentDistance: 50
-  robotGoalTolerance: [0.1, 5.0] # distance tolerance, theta tolerance
-  waitDuration: [0.1, 0.1, 0.1]
-  behaviourFlow: ["pick", "wait", "drop"]
-LINE:
-  robotMaxLinVel: 1.8
-  robotMaxAngVel: 0.8
-  robotRadius: -100                 # # if -100 then it will take diagonal/2
-  robotDimension: [1.0, 0.3]        # length breadth
-  robotSafety: [0.1, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
-  robotPercentDistance: 50
-  robotGoalTolerance: [0.1, 5.0] # distance tolerance, theta tolerance
-  waitDuration: [0.1, 0.1, 0.1]
-  behaviourFlow: ["pick", "wait", "drop"]
-
 
 # scenario parameters
 simulationDt: 0.05 
@@ -83,7 +53,7 @@ simulationMaxTime: 200000000
 uniqueAssignment: False
 
 # scene/map parameters
-mapName: "Veloce_big_test"
+mapName: "adidas_alias2"
 
 customBiTest: 
   startNodeTypeName: ["none", []] 
@@ -104,7 +74,7 @@ lenskartAMRModified:
   cherryGoalNodes: [OUTBOUND_052_narrowMove,
                     OUTBOUND_021_narrowMove]
 
-Veloce_big_test: 
+adidas_alias2: 
   startNodeTypeName: ["none", [""]] 
   dropNodeTypeName: ["drop", [""]] 
   pickNodeTypeName: ["pick", [""]] 

@@ -30,15 +30,15 @@ def mtPopulateNodeAndEdges(self: 'mtGraph'):
             self.mMaxMapY = float(tempNode[tempName]["position"]["y"])
 
         self.mNodeObjectList.append(
-            mtNode(tempNode["name"], tempNode[tempName]["position"]["x"], 
-                    tempNode[tempName]["position"]["y"], tempNode["type"], tempNodeIndex))
+            mtNode(tempNode["name"], float(tempNode[tempName]["position"]["x"]), 
+                    float(tempNode[tempName]["position"]["y"]), tempNode["type"], tempNodeIndex))
 
         self.mNodeExistDict[tempNode["name"]] = tempNodeIndex
 
         if tempPoints.size == 0:
-            tempPoints = np.array([tempNode[tempName]["position"]["x"], tempNode[tempName]["position"]["y"]])
+            tempPoints = np.array([float(tempNode[tempName]["position"]["x"]), float(tempNode[tempName]["position"]["y"])])
         else:
-            tempPoints = np.vstack((tempPoints, np.array([tempNode[tempName]["position"]["x"], tempNode[tempName]["position"]["y"]])))
+            tempPoints = np.vstack((tempPoints, np.array([float(tempNode[tempName]["position"]["x"]), float(tempNode[tempName]["position"]["y"])])))
     
     # NOTE WE CANNOT CHANGE THE NODEOBJECTLIST OTHERWISE WE NEED TO BUILD THE KD-TREE AGAIN
     self.mNodeQuadTree = KDTree(tempPoints)
