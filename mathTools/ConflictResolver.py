@@ -7,18 +7,22 @@ from colorama import Fore
 class mtConflictResolver:
     """Class ConflictResolution contains integer programming based algorithm 
     """
-    def __init__(self, verbose, decayWeight, useMergeConstraints, useBidirectionalConstraints, useFootPrintConstraints, 
-                 useReserveNextBeforeRotation, bufferMergeNode, footPrintLookAhead, useBlockBeforeGoal, goalReassigner, shortestPaths,
+    def __init__(self, params, shortestPaths,
                  pathHistoryLower, pathHistoryUpper, agentIds, agentTypes, footPrintViolatedDict={}, agentOrientation=[]):
-        self.mVerbose = verbose
-        self.mDecayWeight = decayWeight
-        self.mBufferMergeNode = bufferMergeNode
-        self.mUseBlockBeforeGoal = useBlockBeforeGoal 
-        self.mFootPrintLookAhead = footPrintLookAhead
-        self.mUseMergeConstraints = useMergeConstraints
-        self.mUseBidirectionalConstraints = useBidirectionalConstraints
-        self.mUseFootprintConstraints = useFootPrintConstraints
-        self.mUseGoalReassigner = goalReassigner
+        self.mParams = params
+
+        self.mVerbose = self.mParams["verbose"]
+        self.mDecayWeight = self.mParams["decayWeight"]
+        self.mMergeNodeWeight = self.mParams["mergeNodeWeight"]
+        self.mUseMergeConstraints = self.mParams["useMergeConstraints"]
+        self.mUseBidirectionalConstraints = self.mParams["useBidirectionalConstraints"]
+        self.mUseFootprintConstraints = self.mParams["useFootPrintConstraints"]
+        self.mUseReserveNextBeforeRotation, self.mRNRLookAhead = self.mParams["useReserveNextBeforeRotation"]
+        self.mBufferMergeNode = self.mParams["bufferMergeNode"]
+        self.mFootPrintLookAhead = self.mParams["footPrintLookAhead"]
+        self.mUseBlockBeforeGoal = self.mParams["useBlockBeforeGoal"]
+        self.mUseGoalReassigner = False
+
         self.mShortestPaths = shortestPaths
         self.mBPathHistoryLower = pathHistoryLower
         self.mBPathHistoryUpper = pathHistoryUpper
@@ -26,7 +30,6 @@ class mtConflictResolver:
         self.mListOfAgentTypes = agentTypes
         self.mFootPrintViolatedLib = footPrintViolatedDict
         self.mOrientationsPath = agentOrientation
-        self.mUseReserveNextBeforeRotation, self.mRNRLookAhead = useReserveNextBeforeRotation
         
         self.mNumAgents = 0
         self.mNumDecisionVariables = 0
@@ -57,6 +60,7 @@ class mtConflictResolver:
         self.mAFootPrintConstraints = np.array([])
         self.mBFootPrintConstraints = np.array([])
         
+        self.mPathNodeGraph = {}
         self.mForceSequenceNodes = {}
         self.mUniquePathNodeDict = {}
         self.mNodeMotionDict = {}

@@ -1,5 +1,6 @@
 # Copyright 2022 Addverb Technologies.
 import sys
+import os
 sys.dont_write_bytecode = True
 import yaml
 import copy
@@ -126,9 +127,7 @@ while animator.mAnimating:
                 print(Fore.MAGENTA + str(time()) + "\t" + "[Simulator]: End of replay!")
                             
     # Animate simulation
-    animator.puAnimate(scene=scene, robots=robotsInField, agents=agentsInScenario, commonFlowDict=commonFlowDict, 
-                         groupPriorityDict=groupPriorityDict, totalDrops=totalDrops, simTime=simTime, 
-                         latchActivationDict=latchActivationDict, cyclicNodes=cyclicNodes)
+    animator.puAnimate(scene=scene, robots=robotsInField, agents=agentsInScenario, totalDrops=totalDrops, simTime=simTime, cyclicNodes=cyclicNodes)
 # Save simulation data if wanted
 if saveDataSimulation:
     if not replaySimulation or instanceReplay:
@@ -137,6 +136,7 @@ if saveDataSimulation:
         saveSimulation = input(Fore.MAGENTA + str(time()) + "\t" + "[Simulator]: Do you want to save simulation? (Y/N): ")
         if saveSimulation in ("Y", "y"):
             saveDataSimulation.append(fleet.mScene)
+            os.makedirs('data', exist_ok=True)
             with open("data/[Simulated]" + params["mapName"] + str(datetime.datetime.now().strftime('%Y-%m-%d %H:%M')) + ".pickle", 'wb') as file:
                 pickle.dump(saveDataSimulation, file) 
 

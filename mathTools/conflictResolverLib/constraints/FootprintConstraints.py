@@ -13,7 +13,7 @@ def mtBuildFootPrintConstraints(self: 'mtConflictResolver'):
     """
     tStart = time()
     
-    constraints = []
+    constraints_set = set()
     for motionPair in itertools.combinations(self.mNodeMotionDict.keys(), 2):
         if (motionPair[0] + motionPair[1] not in self.mFootPrintViolatedLib and
             motionPair[1] + motionPair[0] not in self.mFootPrintViolatedLib):
@@ -40,7 +40,7 @@ def mtBuildFootPrintConstraints(self: 'mtConflictResolver'):
                 if alreadyReservedCount >= 2:
                     break
             if alreadyReservedCount < 2:
-                constraints.append(tempRowOne)
+                constraints_set.add(tuple(tempRowOne))
 
         for i in agentJList:
             alreadyReservedCount = int(self.mtAlreadyReserved(nodeJName, i))
@@ -53,18 +53,15 @@ def mtBuildFootPrintConstraints(self: 'mtConflictResolver'):
                 if alreadyReservedCount >= 2:
                     break
             if alreadyReservedCount < 2:
-                constraints.append(tempRowOne)
+                constraints_set.add(tuple(tempRowOne))
 
-    if constraints:
-        self.mAFootPrintConstraints = np.vstack(constraints)
+    if constraints_set:
+        # Convert the set of tuples back to a NumPy array
+        constraints = np.array(list(constraints_set))
+        self.mAFootPrintConstraints = constraints
         self.mBFootPrintConstraints = np.ones((len(constraints), 1))
-        success = True
-    else:
-        self.mAFootPrintConstraints = np.empty((0, self.mNumDecisionVariables))
-        self.mBFootPrintConstraints = np.empty((0, 1))
-        success = False
 
     tEnd = time()
     if self.mVerbose == 3:
         self.mtPrint(f"Footprint constraints build time: {round((tEnd-tStart) * 1000, 2)} ms, Size: {np.shape(self.mAFootPrintConstraints)}")
-    return success
+    return len(self.mAFootPrintConstraints)

@@ -1,6 +1,7 @@
 /.vscode/
 pythonInterface/data
 data/
+logs/
 
 # Python compiled files.
 *pyc

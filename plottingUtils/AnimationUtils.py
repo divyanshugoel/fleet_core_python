@@ -1,18 +1,20 @@
 # Copyright 2022 Addverb Technologies.
 import random
 import pygame
+import copy
+import json
 import numpy as np
 from time import time
 from colorama import Fore
-import copy
-
+from fleetFunctionalities.Fleet import ffAgent
+from robotUtilities.Robot import ruRobot
 class puAnimator:
     """Class animator contains plottings methods
     """
     def __init__(self, width, height, dt, delay, numAgents, counterLimits):
         self.mAnimating = True
         self.mPause = False
-        self.mShowCompetitorTable = False
+        self.mShowAgentId = True
         self.mShowNodeNames = False
         self.mWidth = width
         self.mHeight = height
@@ -125,7 +127,7 @@ class puAnimator:
         textCoreRect.center = (pos[0], pos[1])
         self.mScreen.blit(textCore, textCoreRect)
 
-    def puFleetInfo(self, commonFlowDict, groupPriorityDict, latchActivationDict, mfootPrintLibVis):
+    def puFleetInfo(self,  mfootPrintLibVis):
         if len(mfootPrintLibVis) != 0:
             if len(self.mFPkeys) == 0:
                 self.mFPkeys = list(mfootPrintLibVis.keys())
@@ -147,15 +149,17 @@ class puAnimator:
                     pygame.draw.polygon(self.mScreen, pygame.Color("red"), violatedPosPygameUnit[3], 2)   
                 
     def puUI(self):
-        """Interactive buttons
-        """
-        # self.puTextPlot("Pause", self.mPauseButton, [pygame.Color("white"), pygame.Color("red")]) 
-        # self.puTextPlot("Resume", self.mResumeButton, [pygame.Color("white"), pygame.Color("green")]) 
         self.puTextPlot("Agents alive: " + str(self.mNumAgents), [self.mWidth/2, 20], [pygame.Color("gray"), pygame.Color("white")])
-        self.puTextPlot("Wall Time: " + self.puDisplayElapsedTime(), [self.mWidth/2+200, 20], [pygame.Color("dark green"), pygame.Color("white")])
-        self.puTextPlot("Sim Time: " + str(round(self.mSimTime, 2)), [self.mWidth/2+200, 80], [pygame.Color("dark green"), pygame.Color("white")])
-        self.puTextPlot("Drops: " + str(self.mTotalDrops), [self.mWidth/2+160, 40], [pygame.Color("red"), pygame.Color("white")])
-        self.puTextPlot("Throughput: " + str(round(self.mTotalDrops / (self.mSimTime/3600 + 1e-6),2)), [self.mWidth/2+190, 60], [pygame.Color("red"), pygame.Color("white")])
+        if self.mPause:
+            self.puTextPlot("Animation Paused", [self.mWidth/2+200, 20], [pygame.Color("white"), pygame.Color("red")])
+        else:
+            self.puTextPlot("Animation Running", [self.mWidth/2+200, 20], [pygame.Color("white"), pygame.Color("green")])
+
+        self.puTextPlot("Reset View: HOME_KEY | Pause: SPACEBAR | Go back/forward: LEFT_KEY/RIGHT_KEY | Increase/decrease replay fps: UP_KEY/DOWN_KEY | Show Node Names: TAB_KEY", 
+                        [900, self.mHeight-20], [pygame.Color("black"), pygame.Color("white")])
+        self.puTextPlot("Wall Time: " + self.puDisplayElapsedTime(), [self.mWidth/2+10, 40], [pygame.Color("gray"), pygame.Color("white")])
+        self.puTextPlot("Sim Time/Frame: " + str(round(self.mSimTime, 2)), [self.mWidth/2-5, 60], [pygame.Color("gray"), pygame.Color("white")])
+        self.puTextPlot("Fastforward increment : " + str(round(self.mCounterStep, 2)), [self.mWidth/2-5, 80], [pygame.Color("gray"), pygame.Color("white")])
 
     def puDisplayNodeNames(self, scene):
         if self.mShowNodeNames:
@@ -251,7 +255,24 @@ class puAnimator:
     def mtRotationMatrix(self, theta):
         return np.array([[np.cos(theta), -np.sin(theta)], 
                          [np.sin(theta), np.cos(theta)]])
-    def puRobotsAgentsPlot(self, robots, agents, commonFlowDict):
+    
+    def puDrawLine(self, fromNode, toNode, color, thickness):
+        pygame.draw.line(self.mScreen, color, (self.puToPygameX(fromNode.mX), self.puToPygameY(fromNode.mY)), 
+                            (self.puToPygameX(toNode.mX), self.puToPygameY(toNode.mY)), self.puToPygameUnit(thickness))
+        
+    def puDrawRectangle(self, center, length, breadth, yaw, color, notFill):
+        surface = pygame.Surface((self.puToPygameUnit(length), 
+                                      self.puToPygameUnit(breadth)), 
+                                      pygame.SRCALPHA)
+        pygame.draw.rect(surface, color, (0, 0, self.puToPygameUnit(length), self.puToPygameUnit(breadth)), int(notFill))
+        if notFill is False:
+            pygame.draw.rect(surface, pygame.Color("black"), (0, 0, self.puToPygameUnit(length), self.puToPygameUnit(breadth)), 1)
+        rotatedSurface = pygame.transform.rotate(surface, np.degrees(yaw))
+        rotatedRect = rotatedSurface.get_rect()
+        rotatedRect.center = (self.puToPygameX(center[0]), self.puToPygameY(center[1]))
+        self.mScreen.blit(rotatedSurface, rotatedRect.topleft)
+
+    def puRobotsAgentsPlot(self, robots, agents):
         """Display robot, robot's reserved path, robot's entire path
 
         Args:
@@ -259,80 +280,66 @@ class puAnimator:
             agents (list): agents in scenario
         """
         for (robot, agent) in zip(robots, agents):
+            # Draw reserved path
             for i in range(0, len(robot.mShortestPath)-1):
-                fromNode = robot.mShortestPath[i]
-                toNode = robot.mShortestPath[i+1]
-                pygame.draw.line(self.mScreen, self.mColors[robot.mId], (self.puToPygameX(fromNode.mX), self.puToPygameY(fromNode.mY)), 
-                                 (self.puToPygameX(toNode.mX), self.puToPygameY(toNode.mY)), self.puToPygameUnit(0.1))
+                self.puDrawLine(robot.mShortestPath[i], robot.mShortestPath[i+1], self.mColors[robot.mId], 0.1)
 
             distToCursor = np.sqrt((self.mMouseX - self.puToPygameX(robot.mX))**2 + (self.mMouseY - self.puToPygameY(robot.mY))**2)
             if distToCursor <= self.puToPygameUnit(0.5):
-                self.puTextPlot("Robot type = " + str(robot.mType) + "Robot id = " + str(robot.mId)+ " Behaviour = " + agent.mBehaviourState, 
+                self.puTextPlot("Type = " + str(robot.mType) + " Id = " + str(robot.mId)+ " Behaviour = " + agent.mBehaviourState, 
                                 [int(3*self.mWidth/4), int(self.mHeight/4)+50], [pygame.Color("gray"), pygame.Color("white")])
                 
+                # Draw agent's shortest path
                 for i in range(0, len(agent.mShortestPath)-1):
-                    fromNode = agent.mShortestPath[i]
-                    toNode = agent.mShortestPath[i+1]
-                    pygame.draw.line(self.mScreen, self.mColors[agent.mId], (self.puToPygameX(fromNode.mX), self.puToPygameY(fromNode.mY)), 
-                                     (self.puToPygameX(toNode.mX), self.puToPygameY(toNode.mY)), self.puToPygameUnit(0.1))
+                    self.puDrawLine(agent.mShortestPath[i], agent.mShortestPath[i+1], self.mColors[agent.mId], 0.1)
     
                 for i in range(0, len(agent.mOrientationPath)):
-                    
                     node = agent.mShortestPath[i]
-                    
                     for k in range(0, len(agent.mOrientationPath[i])):
                         if agent.mOrientationPath[i][k] != "Rotation":
-                            surface = pygame.Surface((self.puToPygameUnit(robot.mALength + 0*robot.mFrontSafety + 0*robot.mRearSafety), 
-                                      self.puToPygameUnit(robot.mBLength + 0*robot.mLeftSafety + 0*robot.mRightSafety)), 
-                                      pygame.SRCALPHA)
-                            pygame.draw.rect(surface, self.mColors[robot.mId], (0, 0, self.puToPygameUnit(robot.mALength + 0*robot.mFrontSafety + 0*robot.mRearSafety), 
-                                                                                self.puToPygameUnit(robot.mBLength + 0*robot.mLeftSafety + 0*robot.mRightSafety)), 1)
-                            footprintRotation = float(agent.mOrientationPath[i][k])
-                            rotatedSurface = pygame.transform.rotate(surface, footprintRotation)
-                            rotatedRect = rotatedSurface.get_rect()
-                            rotatedRect.center = (self.puToPygameX(node.mX + 0*(robot.mRearSafety - robot.mFrontSafety)/2), self.puToPygameY(node.mY + 0*(robot.mRightSafety - robot.mLeftSafety)/2))
-                            self.mScreen.blit(rotatedSurface, rotatedRect.topleft)
+                            footprintRotation = np.deg2rad(float(agent.mOrientationPath[i][k]))
+                            offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontSafety-0.5*robot.mRearSafety], 
+                                                                               [-0.5*robot.mLeftSafety+0.5*robot.mRightSafety]])
+                            self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontSafety+robot.mRearSafety, 
+                                 robot.mBLength+robot.mLeftSafety+robot.mRightSafety, footprintRotation, self.mColors[robot.mId], True)
                         else:
                             radius = radius = np.sqrt(robot.mALength**2 + robot.mBLength**2)/ 2
                             pygame.draw.circle(self.mScreen, self.mColors[robot.mId], (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
                                self.puToPygameUnit(radius), 1)
+                        self.puTextPlot(str(agent.mOrientationPath[i]), [self.puToPygameX(node.mX), self.puToPygameY(node.mY)], [pygame.Color("black"), pygame.Color("white")], 10)
                             
-        for (robot, agent) in zip(robots, agents):
             # Draw robot rectangle with orientation
-            surface = pygame.Surface((self.puToPygameUnit(robot.mALength + 0*robot.mFrontSafety + 0*robot.mRearSafety), 
-                                      self.puToPygameUnit(robot.mBLength + 0*robot.mLeftSafety + 0*robot.mRightSafety)), 
-                                      pygame.SRCALPHA)
-            pygame.draw.rect(surface, self.mColors[robot.mId], (0, 0, self.puToPygameUnit(robot.mALength), self.puToPygameUnit(robot.mBLength)), 0)
-            pygame.draw.rect(surface, pygame.Color("black"), (0, 0, self.puToPygameUnit(robot.mALength), self.puToPygameUnit(robot.mBLength)), 1)
-            rotatedSurface = pygame.transform.rotate(surface, np.degrees(robot.mTheta))
-            rotatedRect = rotatedSurface.get_rect()
-            rotatedRect.center = (self.puToPygameX(robot.mX), self.puToPygameY(robot.mY))
-            self.mScreen.blit(rotatedSurface, rotatedRect.topleft)
+            self.puDrawRectangle([robot.mX, robot.mY], robot.mALength, robot.mBLength, robot.mTheta, self.mColors[robot.mId], False)
             
+            # Draw robot's rectangle with safety
+            offsetX, offsetY = self.mtRotationMatrix(robot.mTheta) @ np.array([[0.5*robot.mFrontSafety-0.5*robot.mRearSafety], 
+                                                                               [-0.5*robot.mLeftSafety+0.5*robot.mRightSafety]])
+            self.puDrawRectangle([robot.mX + offsetX, robot.mY + offsetY], robot.mALength+robot.mFrontSafety+robot.mRearSafety, 
+                                 robot.mBLength+robot.mLeftSafety+robot.mRightSafety, robot.mTheta, pygame.Color("black"), True)
+
             # Draw a circle for heading
             headX, headY = np.array([[robot.mX], [robot.mY]]) + self.mtRotationMatrix(robot.mTheta) @ np.array([[robot.mALength/2], 
-                                     [0]]) 
+                                    [0]]) 
             pygame.draw.circle(self.mScreen, pygame.Color("red"), (self.puToPygameX(headX[0]), self.puToPygameY(headY[0])), 
-                               self.puToPygameUnit(0.1), self.puToPygameUnit(0.1))
+                            self.puToPygameUnit(0.1), self.puToPygameUnit(0.1))
 
             if "dropping" in (agent.mBehaviourState, agent.mPreviousBehaviourState) :
                 pygame.draw.circle(self.mScreen, pygame.Color("white"), (self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)), 
-                                   self.puToPygameUnit(0.3), self.puToPygameUnit(0.3))
+                                self.puToPygameUnit(0.3), self.puToPygameUnit(0.3))
                 pygame.draw.circle(self.mScreen, pygame.Color("red"), (self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)), 
-                                   self.puToPygameUnit(0.28), self.puToPygameUnit(0.28))
+                                self.puToPygameUnit(0.28), self.puToPygameUnit(0.28))
             
             if agent.mBehaviourState == "subgoal":
                 self.puTextPlot("HOLD", [self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)], 
                                 [pygame.Color("black"), pygame.Color("white")], 8)
 
-            if self.mShowCompetitorTable:
-                self.puTextPlot(str(robot.mId) + "" + str(agent.mCompetitor), [self.puToPygameX(robot.mX + 0.3), self.puToPygameY(robot.mY + 0.2)], 
-                                [pygame.Color("black"), pygame.Color("white")], 12)
+           
+            self.puTextPlot(str(robot.mId), [self.puToPygameX(robot.mX + 0.3), self.puToPygameY(robot.mY + 0.2)], 
+                            [pygame.Color("black"), pygame.Color("white")], 12)
 
         
                  
-    def puAnimate(self, scene, robots, agents, commonFlowDict, groupPriorityDict, latchActivationDict, totalDrops, simTime, 
-                  mfootPrintLibVis=[], cyclicNodes=[]):
+    def puAnimate(self, scene, robots, agents, totalDrops=-100, simTime=-100, mfootPrintLibVis=[], cyclicNodes=[]):
         """Main entry of displaying simulation
 
         Args:
@@ -379,15 +386,19 @@ class puAnimator:
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_SPACE:
                         self.mPause = not self.mPause
-                    if event.key == pygame.K_c:
-                        self.mShowCompetitorTable = not self.mShowCompetitorTable
                     if event.key == pygame.K_TAB:
                         self.mShowNodeNames = not self.mShowNodeNames
                     if event.key == pygame.K_HOME:
                         self.mOffestMapX = 0
                         self.mOffestMapY = self.mHeight
                         self.mScaleUser = 0.0
-                
+                    if event.key == pygame.K_UP:
+                        self.mCounterStep += 5
+                        self.mCounterStep = min(50, self.mCounterStep)
+                    if event.key == pygame.K_DOWN:
+                        self.mCounterStep -= 5
+                        self.mCounterStep = max(1, self.mCounterStep)
+
             keysPressed = pygame.key.get_pressed()
             if keysPressed[pygame.K_LEFT]:
                 self.mCounterUser -= self.mCounterStep
@@ -404,18 +415,52 @@ class puAnimator:
             self.mScreen.fill('white')    
             self.puMapPlot(scene)
             self.puUI()
-            self.puFleetInfo(commonFlowDict, groupPriorityDict, latchActivationDict, mfootPrintLibVis)
+            self.puFleetInfo(mfootPrintLibVis)
             if self.mNumAgents:
-                self.puRobotsAgentsPlot(robots, agents, commonFlowDict)
+                self.puRobotsAgentsPlot(robots, agents)
             self.puDisplayNodeNames(scene)   
             pygame.display.flip()
             self.mClock.tick(self.mFps)
             # pygame.event.pump()
             
-            
-
         if not self.mAnimating:
             pygame.quit()
+
+    def pyAnimateGrpcLogs(self, params, scene, reservationRequestObj, reservationReplyObj):
+        graph = scene.mGraph
+        
+        requestObj, replyObj = reservationRequestObj[self.mCounterUser], reservationReplyObj[self.mCounterUser]
+        robotsInField = []
+        agentsInScenario = []
+        request = json.loads(requestObj)
+        reply = json.loads(replyObj)
+        
+        listOfAgentIds = request["id"]
+        listOfRobotYaw = request["currentYaw"]
+        globalShortestPath = [[graph.mNodeObjectList[graph.mNodeExistDict[name]] for name in agentPath["name"]] for agentPath in request["agentPaths"]]
+        globalOrientationPathInfo = [[[str(int(value)) if value != -100 else 'Rotation' for value in nodeYaw["value"]] for nodeYaw in orientationPath["nodeYaws"]] for orientationPath in request["agentOrientations"]]
+        listOfAgentTypes = request["agentType"]
+        reservationIndex = reply["numReservation"] 
+        
+        self.mNumAgents = len(listOfAgentIds)
+
+
+        for i in range(len(listOfAgentIds)):
+            agent = ffAgent(listOfAgentIds[i], listOfAgentTypes[i])
+            robot = ruRobot(listOfAgentIds[i], listOfAgentTypes[i], 
+                            params[listOfAgentTypes[i]]["robotDimension"],
+                            params[listOfAgentTypes[i]]["robotSafety"])
+            agent.mShortestPath = globalShortestPath[i]
+            agent.mOrientationPath = globalOrientationPathInfo[i]
+            agent.ffInitializePos(agent.mShortestPath[0])
+
+            robot.mShortestPath = globalShortestPath[i][:reservationIndex[i]]
+            robot.ruInitializePos(robot.mShortestPath[0], np.deg2rad(listOfRobotYaw[i]))
+
+            agentsInScenario.append(agent)
+            robotsInField.append(robot)
+            
+        self.puAnimate(scene, robotsInField, agentsInScenario, -100, self.mCounterUser)
 
 
             

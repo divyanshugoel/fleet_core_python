@@ -36,9 +36,6 @@ while puAnimator.mAnimating:
     # Animate simulation
     puAnimator.puAnimate(scene, robotsInField, 
                                 agentsInScenario, 
-                                commonFlowDict, 
-                                groupPriorityDict, 
-                                latchActivationDict,
                                 0,
                                 0,
                                 footPrintViolatedVis)

@@ -7,7 +7,7 @@ import copy
 class ffAgent:
     """Agent class contains relevant agent information and status methods
     """
-    def __init__(self, id, agentType, behaviourFlow, waitDurationList):
+    def __init__(self, id, agentType, behaviourFlow=[], waitDurationList=[]):
         self.mId = id
         self.mType = agentType
         for behaviour in behaviourFlow:
@@ -15,7 +15,7 @@ class ffAgent:
                 raise Exception("Behaviour ", behaviour, " is invalid")
         self.mBehaviourFlow = copy.deepcopy(behaviourFlow)
         self.mWaitDurationList = copy.deepcopy(waitDurationList)
-        self.mWaitDuration = waitDurationList[0]
+        self.mWaitDuration = waitDurationList[0] if len(waitDurationList) else 0
 
         self.mInitializedStatus = 'uninitialized'
         self.mBehaviourState = "idle"

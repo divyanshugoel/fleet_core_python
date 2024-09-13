@@ -21,16 +21,7 @@ def ffReserveNodes(self: 'ffFleet'):
         self.mPathHistoryLower[agent.mId] = max(1, self.mReservedPathIndices[agent.mId])    
         
     # Create conflict resolver instance
-    self.mConflictResolver = mtConflictResolver(verbose=self.mVerbose, 
-                                                decayWeight=self.mParams["decayWeight"],
-                                                useMergeConstraints=self.mParams["useMergeConstraints"],
-                                                useBidirectionalConstraints=self.mParams["useBidirectionalConstraints"],
-                                                useFootPrintConstraints=self.mParams["useFootPrintConstraints"],
-                                                useReserveNextBeforeRotation=self.mParams["useReserveNextBeforeRotation"],
-                                                bufferMergeNode=self.mParams["bufferMergeNode"],
-                                                footPrintLookAhead=self.mParams["footPrintLookAhead"],
-                                                useBlockBeforeGoal=self.mParams["useBlockBeforeGoal"],
-                                                goalReassigner=False,
+    self.mConflictResolver = mtConflictResolver(params=self.mParams,
                                                 shortestPaths=self.mGlobalShortestPathInfo, 
                                                 pathHistoryLower=self.mPathHistoryLower,
                                                 pathHistoryUpper=self.mPathHistoryUpper, 
