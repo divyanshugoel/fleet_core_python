@@ -1,9 +1,10 @@
 # Copyright 2024 Addverb Technologies.
+import logging.handlers
 import os
 import sys
 import ast
 import json
-import atexit
+import logging
 import datetime
 import pickle
 cr = os.getcwd() + "/network"
@@ -13,7 +14,6 @@ from typing import Optional, List
 from .communication import pycr_pb2_grpc
 from .communication import pyta_pb2_grpc
 from scenarioCreation.Scenario import scScenario
-from mathTools.PathPlanning import mtPathPlanner
 from mathTools.ConflictResolver import mtConflictResolver 
 from mathTools.FootPrintViolateCheck import mtFootPrintViolateCheck
 from colorama import Fore
@@ -30,6 +30,8 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mRunFootPrintChecker = self.mParams["runFootPrintChecker"] 
         self.mUseAgentPresentDictInTA = self.mParams["useAgentPresentDictInTA"]
         self.mKnownRobotTypes = self.mParams["robotTypes"]
+        self.mPrintConsole = self.mParams["printConsole"]
+        self.mLogData = self.mParams["logData"]
         self.mAgentStartDict = {}
         
         self.mListOfAgentIds = [] 
@@ -52,23 +54,45 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mAgentPresentDict = {}
         self.mAgentPresentDictCleared = False
 
-        self.mStartTimeStamp = str(datetime.datetime.now().strftime('%Y-%m-%d %H:%M'))
-
+        self.mRequestReplyLogger = None
+        self.mTerminalLogger = None
+        self.mRequestTimeStamp = None
+        self.mStartTimeStamp = datetime.datetime.now().isoformat(timespec='seconds').replace('T', ' ')
+        os.makedirs('logs', exist_ok=True)
+        os.makedirs('logs/' + self.mStartTimeStamp)
+        self.nwSetupLoggers()
         self.nwInitializeScene()
         self.nwInitializeFootPrintLib()
-        self.nwSaveScene()
+        self.nwSaveParams()
+
+        if not self.mLogData:
+            self.nwPrint("Logging data is off!", "", True, True)
 
     from .GetReservation import getReservation, nwBuildReply, nwProcessReceivedData
     from .AllocateTasks import allocateTasks    
     from .GoalReassignment import reassignGoal
-
-    def nwPrint(self, text, critical = False):
-        if not critical:
-            print(Fore.LIGHTBLUE_EX + str(time()) + "\t" + "[PyServicer]: " + text)
-        else:
-            print(Fore.RED + str(time()) + "\t" + "[PyServicer]: " + text)
     
+    def nwPrint(self, text, timeStamp="", overridePrint = False, critical = False):
+        """Print and/or log 
+
+        Args:
+            text (str): _description_
+            overridePrint (bool, optional): Override terminal print. Defaults to False.
+            critical (bool, optional): Changes print color to red. Defaults to False.
+        """
+        if timeStamp == "":
+            timeStamp = datetime.datetime.now().isoformat(timespec='milliseconds').replace('T', ' ')
+        textToShow = timeStamp + "\t" + "[PyServicer]: " + text
+        if self.mPrintConsole or overridePrint:
+            if not critical:
+                print(Fore.LIGHTBLUE_EX + textToShow)
+            else:
+                print(Fore.RED + textToShow)
+        self.mTerminalLogger.info(textToShow)
+
     def nwResetVariables(self):
+        """Reset variables
+        """
         self.mPathHistoryLower = []
         self.mPathHistoryUpper = []
         self.mListOfAgentIds = []
@@ -78,12 +102,16 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mReassignedGoalDict = {}
         self.mListOfRobotYaw = []
         self.mAgentStartDict = {}
-        
+
     def nwInitializeScene(self):
+        """Initialize scene
+        """
         self.mScene = scScenario(mapFilePath=self.mMapFilePath)
         self.mScene.scPopulateGraphDataStructures()
     
     def nwInitializeFootPrintLib(self):
+        """Initialize footprint library
+        """
         startTime = time()
         if self.mIncorporateFootprint:
             if self.mRunFootPrintChecker:
@@ -104,24 +132,44 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
                     self.mFootPrintViolatedLib = frozenset(convertedKeys)
                     self.nwPrint("Footprint library read and load success (s): "+ str(round(time() - startTime, 2)))
 
-    def nwSaveScene(self):
-        os.makedirs('logs', exist_ok=True)
-        self.nwPrint("Please wait. Saving the scene just for once!", True)
-        with open("logs/[Scene]" + self.mStartTimeStamp + ".pickle", 'wb') as file:
-            pickle.dump([self.mParams, self.mScene], file) 
-        self.nwPrint("Scene saved!")
+    
+    def nwSaveParams(self):
+        """Save Params.
+        """
+        self.nwPrint("Please wait. Saving the params just for once!", "", True)
+        with open('logs/'+ self.mStartTimeStamp + '/Params_' + self.mStartTimeStamp + ".pickle", 'wb') as file:
+            pickle.dump(self.mParams, file) 
+        self.nwPrint("Params saved!")
 
-    async def nwAsyncLogRequest(self, logData):
-        """Asynchronously logs the provided data to a file."""
-        os.makedirs('logs', exist_ok=True)
-        requestJson = MessageToJson(logData, including_default_value_fields=True)
-        with open('logs/[ReservationRequest]' + self.mStartTimeStamp + '.json', 'a') as f:
-            f.write(json.dumps(requestJson) + "\n")
+    def nwSetupLoggers(self):
+        """Setup loggers
+        """
+        maxSizeBytes = self.mParams["maximumLogSize"]*1024*1024 # 50 MB
+        maxFiles = self.mParams["maximumLogFiles"]
+        # Set up RotatingFileHandler for request/reply
+        requestLogFile = 'logs/'+ self.mStartTimeStamp + '/Reservation_' + self.mStartTimeStamp + '.json'
+        self.mRequestReplyLogger = logging.getLogger("RequestLogger")
+        handler = logging.handlers.RotatingFileHandler(requestLogFile, maxBytes=maxSizeBytes, backupCount=maxFiles)
+        handler.setFormatter(logging.Formatter('%(message)s'))  # Define log format if needed
+        self.mRequestReplyLogger.addHandler(handler)
+        self.mRequestReplyLogger.setLevel(logging.INFO)
+
+        # Set up RotatingFileHandler for terminal prints
+        terminalLogFile = 'logs/'+ self.mStartTimeStamp + '/gRPC_' + self.mStartTimeStamp + '.log'
+        self.mTerminalLogger = logging.getLogger("TerminalLogger")
+        handler = logging.handlers.RotatingFileHandler(terminalLogFile, maxBytes=maxSizeBytes, backupCount=maxFiles)
+        handler.setFormatter(logging.Formatter('%(message)s'))  # Define log format if needed
+        self.mTerminalLogger.addHandler(handler)
+        self.mTerminalLogger.setLevel(logging.INFO)
         
-    async def nwAsyncLogReply(self, logData):
+    async def nwAsyncLogRequestReply(self, request, reply):
         """Asynchronously logs the provided reply data to a file."""
-        os.makedirs('logs', exist_ok=True)
-        replyJson = MessageToJson(logData, including_default_value_fields=True)
-        with open('logs/[ReservationReply]' + self.mStartTimeStamp + '.json', 'a') as f:
-            f.write(json.dumps(replyJson) + "\n")
+        requestJson = MessageToJson(request, including_default_value_fields=True)
+        replyJson = MessageToJson(reply, including_default_value_fields=True)
+        combinedJson = {
+            'request': json.loads(requestJson),     # Convert JSON string to dictionary
+            'reply': json.loads(replyJson),         # Convert JSON string to dictionary
+            'timestamp': self.mRequestTimeStamp
+        }
+        self.mRequestReplyLogger.info(json.dumps(combinedJson))
 

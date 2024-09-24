@@ -1,9 +1,9 @@
 # Copyright 2024 Addverb Technologies.
 from typing import TYPE_CHECKING
 import numpy as np
-import os
+import datetime
 import asyncio
-from time import time
+import time
 from mathTools.ConflictResolver import mtConflictResolver
 from .common import deadlock_pb2 
 from .communication import pycr_pb2
@@ -11,40 +11,43 @@ if TYPE_CHECKING:
     from network.PyServices import nwPyServicer
 
 def getReservation(self: 'nwPyServicer', cppRequest, context):
-    termSize = os.get_terminal_size()
-    print('_' * termSize.columns)
-    startTime = time()
+    startTime = time.time()
+    self.mRequestTimeStamp = datetime.datetime.now().isoformat(timespec='milliseconds').replace('T', ' ')
     self.nwResetVariables()
-    self.nwPrint("Received Reservation request")
+    self.nwPrint("Received Reservation request", self.mRequestTimeStamp)
     
     # Process the received data and return reply early if not valid
-    self.nwProcessReceivedData(cppRequest)
-    self.nwPrint("Data processing and logging successful!")
+    invalidInput = self.nwProcessReceivedData(cppRequest)
+    self.nwPrint("Data processing complete!", self.mRequestTimeStamp)
 
-    # Create conflict resolver instance
-    self.mConflictResolver = mtConflictResolver(params=self.mParams,
-                                            shortestPaths=self.mGlobalShortestPathNames, 
-                                            pathHistoryLower=self.mPathHistoryLower,
-                                            pathHistoryUpper=self.mPathHistoryUpper, 
-                                            agentIds = self.mListOfAgentIds,
-                                            agentTypes=self.mListOfAgentTypes,
-                                            footPrintViolatedDict = self.mFootPrintViolatedLib,
-                                            agentOrientation=self.mGlobalOrientationPathInfo)
-    # Call conflict resolver
-    self.mReservedPathIndices, self.mDeadlockPairs = self.mConflictResolver.mtBuildAndSolveProblem()
+    if not invalidInput:
+        # Create conflict resolver instance
+        self.mConflictResolver = mtConflictResolver(params=self.mParams,
+                                                shortestPaths=self.mGlobalShortestPathNames, 
+                                                pathHistoryLower=self.mPathHistoryLower,
+                                                pathHistoryUpper=self.mPathHistoryUpper, 
+                                                agentIds = self.mListOfAgentIds,
+                                                agentTypes=self.mListOfAgentTypes,
+                                                footPrintViolatedDict = self.mFootPrintViolatedLib,
+                                                agentOrientation=self.mGlobalOrientationPathInfo)
+        # Call conflict resolver
+        self.mReservedPathIndices, self.mDeadlockPairs = self.mConflictResolver.mtBuildAndSolveProblem()
     
     # Build cpp reply
-    reply = self.nwBuildReply()
+    reply = self.nwBuildReply(invalidInput)
 
-    self.mTotalTimeArr.append(int(1000*(time()-startTime)))
+    self.mTotalTimeArr.append(int(1000*(time.time()-startTime)))
     if len(self.mTotalTimeArr) > 1000:
         self.mTotalTimeArr.pop(0)
         
     # Print optimization stat
-    if self.mVerbose == 2:
-        self.nwPrint("Total cpp request process time (ms): " +
-                str(round(sum(self.mTotalTimeArr)/len(self.mTotalTimeArr), 2)))
-    self.nwPrint("Reservation request processed and logging reply.")
+    self.nwPrint("Total cpp request process time (ms): " +
+            str(round(sum(self.mTotalTimeArr)/len(self.mTotalTimeArr), 2)), self.mRequestTimeStamp)
+    self.nwPrint("Reservation request processed and logging reply.", self.mRequestTimeStamp)
+    
+    # Log request and reply
+    if self.mLogData:
+        asyncio.run(self.nwAsyncLogRequestReply(cppRequest, reply))
     return reply
 
 def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
@@ -59,17 +62,17 @@ def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
 
     for receivedTypes in set(self.mListOfAgentTypes):
         if receivedTypes not in self.mKnownRobotTypes:
-            self.nwPrint("Unknown agent/robot type sent!!", True)
-            return self.nwBuildReply(True)
+            self.nwPrint("Unknown agent/robot type sent!!", self.mRequestTimeStamp, False, True)
+            return True
     
     i = 0
     for path, orientationPath in zip(self.mGlobalShortestPathNames, self.mGlobalOrientationPathInfo):
         if len(path) != len(orientationPath):
-            self.nwPrint("Dimension mismatch agent path and orientation path " + str(self.mListOfAgentIds[i]), True)
-            return self.nwBuildReply(True)
+            self.nwPrint("Dimension mismatch agent path and orientation path " + str(self.mListOfAgentIds[i]), self.mRequestTimeStamp, True, True)
+            return True
         if len(path) == 0 or len(orientationPath) == 0:
-            self.nwPrint("Path length zero: Agent " + str(self.mListOfAgentIds[i]), True)
-            return self.nwBuildReply(True)
+            self.nwPrint("Path length zero: Agent " + str(self.mListOfAgentIds[i]), self.mRequestTimeStamp, True, True)
+            return True
         i += 1
     
 
@@ -77,7 +80,9 @@ def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
         # Check if the start node is in mAgentStartDict and print a warning if necessary
         if agentPath.name[0] in self.mAgentStartDict:
             if len(self.mAgentStartDict[agentPath.name[0]]) > 1:
-                self.nwPrint("Multiple agents have the same start node. Here are the ids: " + str(self.mAgentStartDict[agentPath.name[0]]))
+                self.nwPrint("Multiple agents have the same start node. Here are the ids: " + str(self.mAgentStartDict[agentPath.name[0]]), 
+                             self.mRequestTimeStamp, True, True)
+                return True
 
         # Append the id to the mAgentStartDict
         self.mAgentStartDict.setdefault(agentPath.name[0], []).append(id)
@@ -86,18 +91,17 @@ def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
         if self.mAgentPresentDictCleared:
             self.mAgentPresentDict[agentPath.name[0]] = id
             self.mAgentPresentDict[agentPath.name[-1]] = id
-        
-
+    
     self.mPathHistoryLower = np.asarray(self.mPathHistoryLower).reshape(-1, 1)
     self.mPathHistoryUpper = np.asarray(self.mPathHistoryUpper).reshape(-1, 1)
-    asyncio.run(self.nwAsyncLogRequest(cppRequest))
+    return False
 
 def nwBuildReply(self: 'nwPyServicer', returnPreviousSolution=False):
     # Append optimization time of conflict resolver
     if self.mConflictResolver.mSolutionFeasible != "infeasible" and returnPreviousSolution is False:
-        self.nwPrint("Solving the optimization problem successful!")
+        self.nwPrint("Solving the optimization problem successful!", self.mRequestTimeStamp)
     else:
-        self.nwPrint("Problem infeasible")
+        self.nwPrint("Problem infeasible or invalid input", self.mRequestTimeStamp, True, True)
         self.mReservedPathIndices = self.mPathHistoryLower
         
     # Rely to request
@@ -114,5 +118,4 @@ def nwBuildReply(self: 'nwPyServicer', returnPreviousSolution=False):
         deadlockPair.subTaskA, deadlockPair.subTaskB = self.reassignGoal(pair, pathList[0], pathList[1])
         reply.deadlockPairs.append(deadlockPair)
 
-    asyncio.run(self.nwAsyncLogReply(reply))
     return reply

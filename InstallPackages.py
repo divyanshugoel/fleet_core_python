@@ -35,7 +35,8 @@ packages = [
     'grpcio-tools',
     'networkx',
     'shapely',
-    'protobuf==4.25.3'
+    'protobuf==4.25.3',
+    'logging==0.5.1.2'
 ]
 
 # Install packages

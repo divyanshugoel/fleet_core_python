@@ -1,60 +1,70 @@
 # Copyright 2024 Addverb Technologies.
 import json
 import pickle
+import zipfile
 import os
 from typing import Optional, List
 from plottingUtils.AnimationUtils import puAnimator
 from scenarioCreation.Scenario import scScenario
+currentDir = os.getcwd()
+fleetCoreDir = currentDir[:currentDir.find("pythonInterface")]
 
-def getLatestFile(logType: str, folder: str = 'logs'):
-    logFiles = [f for f in os.listdir(folder) if logType in f]
-    if not logFiles:
-        raise FileNotFoundError(f"No log files found for {logType} in {folder}.")
-    logFiles.sort(key=lambda f: os.path.getmtime(os.path.join(folder, f)), reverse=True)
-    return logFiles[0]
-
-def readMultipleJsonObjects(filename):
+def readMultipleJsonObjects(file):
     jsonObjects = []
+    content = file.read().decode('utf-8')
+        
+    # Split the content into individual JSON objects (assuming each object is on a new line)
+    jsonStrings = content.strip().split('\n')
     
-    with open(filename, 'r') as f:
-        # Read the entire content of the file
-        content = f.read()
-        
-        # Split the content into individual JSON objects based on a delimiter (assuming each object is on a new line)
-        jsonStrings = content.strip().split('\n')
-        
-        for jsonStr in jsonStrings:
-            try:
-                jsonObj = json.loads(jsonStr)
-                jsonObjects.append(jsonObj)
-            except json.JSONDecodeError as e:
-                print(f"Error decoding JSON: {e}")
+    for jsonStr in jsonStrings:
+        try:
+            jsonObj = json.loads(jsonStr)
+            jsonObjects.append(jsonObj)
+        except json.JSONDecodeError as e:
+            print(f"Error decoding JSON: {e}")
     
     return jsonObjects
 
 if __name__ == "__main__":
-    # Read user parameters
-    logFileTimeStamp = str(input("Enter the timestamp of the log file (leave blank for latest): "))
-    if logFileTimeStamp == "":
-        logFileTimeStamp = getLatestFile('[ReservationRequest]').split(']')[-1].split('.')[0]
+    # Prompt user for the zip file path
+    zipFilePath = "logs/" + input("Enter the zip file name: ") + ".zip"
+    
+    # Extract and load files from the zip
+    with zipfile.ZipFile(zipFilePath, 'r') as zip:
+        # Find the required files in the zip
+        paramsFile = next(f for f in zip.namelist() if 'Params_' in f and f.endswith('.pickle'))
+        reservationRequestFiles = [f for f in zip.namelist() if 'Reservation_' in f]
+         
+        # Load the pickle file (Scene data)
+        with zip.open(paramsFile) as file:
+            params = pickle.load(file)
 
-    with open('logs/[Scene]' + logFileTimeStamp + '.pickle', 'rb') as f:
-        pickleData = pickle.load(f)
-        params = pickleData[0]
-        scene: Optional[scScenario] = pickleData[1]
+        # Map file path
+        mapName = params["mapFilePath"].split("/")[-1]
+ 
+        # Build the scene
+        print("[Replayer] Building the scene.")
+        scene = scScenario(mapFilePath=fleetCoreDir+"/assets/scene/"+mapName)
+        print("[Replayer] Map file found in /assets/scene.")
+        scene.scPopulateGraphDataStructures()
 
-    reservationRequestObj = readMultipleJsonObjects('logs/[ReservationRequest]' + logFileTimeStamp + '.json')
-    reservationReplyObj = readMultipleJsonObjects('logs/[ReservationReply]' + logFileTimeStamp + '.json')
-
+        # Load the ReservationRequest JSON data
+        print("[Replayer] Reading the gRPC logs.")
+        reservationRequestObj = []
+        for i in range(len(reservationRequestFiles) - 1, -1, -1):
+            if i == 0:
+                fileName = reservationRequestFiles[0].split(".")[0] + ".json"
+            else:
+                fileName = reservationRequestFiles[0].split(".")[0] + ".json." + str(i)    
+            reservationRequestObj.extend(readMultipleJsonObjects(zip.open(fileName)))
+    
+    # Initialize the animator
+    print("[Replayer] Starting animation.")
     animator = puAnimator(width=2000, height=1000, 
                                 dt=0.05, delay=0, 
                                 numAgents=10000, 
-                                counterLimits=[0, min(len(reservationRequestObj)-1, len(reservationReplyObj)-1), 5])
+                                counterLimits=[0, len(reservationRequestObj)-1, 5])
+    
+    # Run the animation loop
     while animator.mAnimating:
-        animator.pyAnimateGrpcLogs(params, scene, reservationRequestObj, reservationReplyObj)
-
-
-
-
-        
-
+        animator.pyAnimateGrpcLogs(params, scene, reservationRequestObj)
