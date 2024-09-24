@@ -2,6 +2,32 @@
 
 This python-based repository allows fast protoyping and deployment of fleet management algorithms.
 
+### Install Dependencies
+```
+python3 InstallPackages.py
+```
+
+### Running
+* For gRPC server, modify parameters in `ParamsReserveServicer.yaml` and run
+    ```
+    python3 MainGrpcServer.py
+    ```
+    The terminal should say:
+    ![alt text](<images/Screenshot from 2024-09-24 12-56-55.png>)
+* To replay gRPC logs, zip any folder from `logs`, then run
+    ```
+    python3 MainGrpcReplayer.py
+    ```
+    and provide the zip file name. Make sure the zipped file is in the `logs` folder.
+
+* For standalone simulation, modify paramters in `ParamsStandAlone.yaml` and run
+    ```
+    python3 MainStandAlone.py
+    ```
+    To run the standalone simulation replay, modify the parameters in `ParamsStandAlone.yaml`
+    ![alt text](<images/Screenshot from 2024-09-24 13-01-27.png>)
+    For standalone instance replay, just replace "[Simulated]" with "[Instance]" in `replayFileName`.
+
 ### Modules:
 * ```config```: contains files where user parameters are populated 
 * ```network```: contains grpc related files to communicate with cpp-py microservice
@@ -11,36 +37,6 @@ This python-based repository allows fast protoyping and deployment of fleet mana
 * ```plottingUtils```: contains pygame based animator
 * ```robotUtilities```: contains robot definition
 * ```scenarioCreation```: contains scenario creator that populates node graph, pick locations, drop locations, etc. 
-
-### Dependencies
-* pygame
-* cvxpy
-* matplolib
-* numpy
-* scipy
-* mip
-* sklearn
-* pylint
-* grpc
-* grpcio
-* grpcio-tools
-
-### Running
-```
-python3 MainStandAlone.py
-```
-
-Options:
-* Press "SPACE_BAR" to pause the simulation
-* Press "C" to toggle competitor-agent informatiom
-* When replay-simulation, use "LEFT_ARROW" and "RIGHT_ARROW" to replay back and forward quickly
-
-<!-- ### Autogenerate gRPC code
-* Run this in `network` folder. Note that the proto files should be present in fleet_core 
-    ```
-    python3 -m grpc_tools.protoc -I../../fleet_core/protocol/proto --python_out=. --pyi_out=. --grpc_python_out=. ../../fleet_core/protocol/proto/communication/pycr.proto 
-    ``` -->
-
 
 ### VScode extensions
 * autoDocstring - Python Docstring Gene
@@ -105,15 +101,3 @@ Options:
     ```
     pylint --rcfile=.pylintrc mathTools/ConflictResolution.py
     ``` 
-
-### To-do list
-* After goal reassignment and completion, restore agent behaviour. [done]
-* Add different wait-times for each behaviour [done]
-* Add throughput calculation [done]
-
-### To-do list (Not so important)
-* Fix code- around `percentDistance`. Code cannot take more than ```60```
-* Python code cleaning and file separation
-    * AnimatorLib
-* Algorithm documentation
-* Write a new collision check 

@@ -1,8 +1,8 @@
 verbose: 3        # 0 = nothing, 1 = simulation time, 2 = shortest path planner, 3 = conflict resolver, 4 = cyclic deadlock detector
 saveSimulationTime: 100.0 
 saveSimulationData: True
-replaySimulation: False   # 0 = nothing, 1 = replay saved displayed data or replay from instance (not available for now)
-replayFileName: "[Instance]Veloce2024-08-27 03:54.pickle" # paste the filename here
+replaySimulation: False   # 0 = nothing, 1 = replay saved displayed data or replay from instance 
+replayFileName: "[Simulated]Veloce2024-08-27 03:54.pickle" # paste the filename here
 
 # footprint library parameters
 footPrintLibName: "footPrintLib"

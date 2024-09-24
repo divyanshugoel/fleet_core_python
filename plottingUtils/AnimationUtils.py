@@ -158,7 +158,7 @@ class puAnimator:
         self.puTextPlot("Reset View: HOME_KEY | Pause: SPACEBAR | Go back/forward: LEFT_KEY/RIGHT_KEY | Increase/decrease replay fps: UP_KEY/DOWN_KEY | Show Node Names: TAB_KEY", 
                         [900, self.mHeight-20], [pygame.Color("black"), pygame.Color("white")])
         self.puTextPlot("Wall Time: " + self.puDisplayElapsedTime(), [self.mWidth/2+10, 40], [pygame.Color("gray"), pygame.Color("white")])
-        self.puTextPlot("Sim Time/Frame: " + str(round(self.mSimTime, 2)), [self.mWidth/2-5, 60], [pygame.Color("gray"), pygame.Color("white")])
+        self.puTextPlot("Sim Time/Frame: " + str(self.mSimTime), [self.mWidth/2-5, 60], [pygame.Color("gray"), pygame.Color("white")])
         self.puTextPlot("Fastforward increment : " + str(round(self.mCounterStep, 2)), [self.mWidth/2-5, 80], [pygame.Color("gray"), pygame.Color("white")])
 
     def puDisplayNodeNames(self, scene):
@@ -426,22 +426,23 @@ class puAnimator:
         if not self.mAnimating:
             pygame.quit()
 
-    def pyAnimateGrpcLogs(self, params, scene, reservationRequestObj, reservationReplyObj):
+    def pyAnimateGrpcLogs(self, params, scene, reservationObj):
         graph = scene.mGraph
         
-        requestObj, replyObj = reservationRequestObj[self.mCounterUser], reservationReplyObj[self.mCounterUser]
+        rObj = reservationObj[self.mCounterUser]
         robotsInField = []
         agentsInScenario = []
-        request = json.loads(requestObj)
-        reply = json.loads(replyObj)
-        
+    
+        request = rObj["request"]
+        reply = rObj["reply"]
+
         listOfAgentIds = request["id"]
         listOfRobotYaw = request["currentYaw"]
         globalShortestPath = [[graph.mNodeObjectList[graph.mNodeExistDict[name]] for name in agentPath["name"]] for agentPath in request["agentPaths"]]
         globalOrientationPathInfo = [[[str(int(value)) if value != -100 else 'Rotation' for value in nodeYaw["value"]] for nodeYaw in orientationPath["nodeYaws"]] for orientationPath in request["agentOrientations"]]
         listOfAgentTypes = request["agentType"]
         reservationIndex = reply["numReservation"] 
-        
+        timestamp = rObj["timestamp"]
         self.mNumAgents = len(listOfAgentIds)
 
 
@@ -460,7 +461,7 @@ class puAnimator:
             agentsInScenario.append(agent)
             robotsInField.append(robot)
             
-        self.puAnimate(scene, robotsInField, agentsInScenario, -100, self.mCounterUser)
+        self.puAnimate(scene, robotsInField, agentsInScenario, -100, timestamp)
 
 
             

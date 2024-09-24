@@ -16,7 +16,7 @@ def serve():
     pyta_pb2_grpc.add_pyTaskAllocatorServicer_to_server(pyServicer, server)
     server.add_insecure_port("0.0.0.0:" + port)
     server.start()
-    pyServicer.nwPrint("Server started, listening on " + port)
+    pyServicer.nwPrint("Server started, listening on " + port, "", True)
     server.wait_for_termination()
 
 if __name__ == "__main__":
