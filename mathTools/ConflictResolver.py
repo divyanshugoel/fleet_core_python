@@ -76,7 +76,7 @@ class mtConflictResolver:
     from .conflictResolverLib.constraints.BidirectionalConstraints import mtBuildBidirectionalConstraints
     from .conflictResolverLib.constraints.InitialConditions import mtBuildInitialBoundaryConstraints
     from .conflictResolverLib.constraints.CollisionAvoidance import mtBuildCollisionAvoidanceConstraints
-    from .conflictResolverLib.utils.priority.GetScenarioNodes import mtGetCommonPath, mtGetOpposingPath, mtGetMergingNodes, mtFirstCollision
+    from .conflictResolverLib.utils.priority.GetScenarioNodes import mtGetCommonPath, mtGetOpposingPath, mtGetMergingNodes, mtGetMergingNodesNew, mtFirstCollision
     from .conflictResolverLib.BuildAndSolve import mtBuildAndSolveProblem
     from .conflictResolverLib.InitializeVariables import mtInitializeSolver
     from .conflictResolverLib.constraints.CyclicDeadlockAvoidance import mtBuildCyclicDeadlockAvoidanceConstraints

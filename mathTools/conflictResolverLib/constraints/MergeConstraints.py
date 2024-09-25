@@ -23,7 +23,7 @@ def mtBuildMergeConstraints(self: 'mtConflictResolver'):
                 continue
             
             agentEntryPoint, agentCompetitorEntryPoint, opposing = \
-                self.mtGetMergingNodes(i, j)
+                self.mtGetMergingNodesNew(i, j)
             
             if opposing == -100:
                 continue

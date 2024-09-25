@@ -180,5 +180,106 @@ def mtGetMergingNodes(self: 'mtConflictResolver', agentIdx, agentJdx):
     return [], [], -100
     
 
-    
+def mtGetMergingNodesNew(self: 'mtConflictResolver', agentIdx, agentJdx):
+    """Perform marge conflict check
 
+    Args:
+        pathOne (list): shortest path (names only) of agent one
+        pathTwo (list): shortest path (names only) of agent two
+
+    Returns:
+        set: node names
+    """ 
+
+    pathOne = self.mShortestPathsNames[agentIdx]
+    pathTwo = self.mShortestPathsNames[agentJdx]
+
+    startMergeIndexIWrtOne = -1
+    startMergeIndexJWrtOne = -1
+
+    for i in range(len(pathOne)):
+        if pathOne[i] in pathTwo:
+            startMergeIndexIWrtOne = i
+            startMergeIndexJWrtOne = pathTwo.index(pathOne[i])
+            break
+
+    if startMergeIndexIWrtOne == -1 or startMergeIndexJWrtOne ==  -1:
+        return [], [], -100
+    
+    if startMergeIndexIWrtOne == len(pathOne) -1 or startMergeIndexJWrtOne == len(pathTwo) -1:
+        return [], [], -100
+
+    startMergeIndexIWrtTwo = -1
+    startMergeIndexJWrtTwo = -1
+
+    for j in range(len(pathTwo)):
+        if pathTwo[j] in pathOne:
+            startMergeIndexJWrtTwo = j
+            startMergeIndexIWrtTwo = pathOne.index(pathTwo[j])
+            break
+    
+    if startMergeIndexIWrtOne != startMergeIndexIWrtTwo or startMergeIndexJWrtOne != startMergeIndexJWrtTwo:
+        return [], [], -100
+
+    startMergeIndexI = startMergeIndexIWrtOne
+    startMergeIndexJ = startMergeIndexJWrtOne
+
+    yawAtMergeI = []
+    for idk, yaw in enumerate(self.mOrientationsPath[agentIdx][startMergeIndexI]):
+        yawAtMergeI.append(yaw)
+
+    yawAtMergeJ = []
+    for idk, yaw in enumerate(self.mOrientationsPath[agentJdx][startMergeIndexJ]):
+        yawAtMergeJ.append(yaw)
+
+
+    entryNodeI = -1
+    entryNodeJ = -1
+
+    
+    for indexI in range(startMergeIndexI-1,max(0,startMergeIndexI -7),-1):
+        conflicting = True
+        for idk, yawI in enumerate(self.mOrientationsPath[agentIdx][indexI]):
+            conflictingYawCount = 0    
+            for yawJ in yawAtMergeJ:
+                footPrintI = (pathOne[indexI], self.mListOfAgentTypes[agentIdx], yawI)
+                footPrintJ = (pathTwo[startMergeIndexJ], self.mListOfAgentTypes[agentJdx], yawJ)
+                if (footPrintI + footPrintJ in self.mFootPrintViolatedLib or
+                    footPrintJ + footPrintI in self.mFootPrintViolatedLib):
+                    conflictingYawCount += 1
+                    break
+            if conflictingYawCount != 0:
+                conflicting = True
+            else:
+                conflicting = False
+                break
+        if(conflicting == False):
+            entryNodeI = pathOne[indexI]
+            break
+
+
+    for indexJ in range(startMergeIndexJ-1,max(0,startMergeIndexJ-7),-1):
+        conflicting = True
+        for idk, yawJ in enumerate(self.mOrientationsPath[agentJdx][indexJ]):
+            conflictingYawCount = 0
+            for yawI in yawAtMergeI:
+                footPrintI = (pathOne[startMergeIndexI], self.mListOfAgentTypes[agentIdx], yawI)
+                footPrintJ = (pathTwo[indexJ], self.mListOfAgentTypes[agentJdx], yawJ)
+                if (footPrintI + footPrintJ in self.mFootPrintViolatedLib or
+                    footPrintJ + footPrintI in self.mFootPrintViolatedLib):
+                    conflictingYawCount += 1
+                    break
+            if conflictingYawCount != 0:
+                conflicting = True
+            else:
+                conflicting = False
+                break
+        if(conflicting == False):
+            entryNodeJ = pathTwo[indexJ]
+            break
+
+
+    if entryNodeI != -1 and entryNodeJ != -1:
+        return entryNodeI, entryNodeJ, -1 
+        
+    return [], [], -100
