@@ -12,8 +12,8 @@ python3 InstallPackages.py
     ```
     python3 MainGrpcServer.py
     ```
-    The terminal should say:
-    ![alt text](<images/Screenshot from 2024-09-24 12-56-55.png>)
+    The terminal should say "Server started".
+
 * To replay gRPC logs, zip any folder from `logs`, then run
     ```
     python3 MainGrpcReplayer.py
@@ -24,9 +24,7 @@ python3 InstallPackages.py
     ```
     python3 MainStandAlone.py
     ```
-    To run the standalone simulation replay, modify the parameters in `ParamsStandAlone.yaml`
-    ![alt text](<images/Screenshot from 2024-09-24 13-01-27.png>)
-    For standalone instance replay, just replace "[Simulated]" with "[Instance]" in `replayFileName`.
+    To run the standalone simulation replay, modify the parameters `replayFileName` and `replaySimulation` in `ParamsStandAlone.yaml`.
 
 ### Modules:
 * ```config```: contains files where user parameters are populated 

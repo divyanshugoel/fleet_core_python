@@ -280,9 +280,12 @@ class puAnimator:
             agents (list): agents in scenario
         """
         for (robot, agent) in zip(robots, agents):
+            # Draw robot rectangle with orientation
+            self.puDrawRectangle([robot.mX, robot.mY], robot.mALength, robot.mBLength, robot.mTheta, self.mColors[robot.mId], False)
+
             # Draw reserved path
             for i in range(0, len(robot.mShortestPath)-1):
-                self.puDrawLine(robot.mShortestPath[i], robot.mShortestPath[i+1], self.mColors[robot.mId], 0.1)
+                self.puDrawLine(robot.mShortestPath[i], robot.mShortestPath[i+1], self.mColors[robot.mId], 0.2)
 
             distToCursor = np.sqrt((self.mMouseX - self.puToPygameX(robot.mX))**2 + (self.mMouseY - self.puToPygameY(robot.mY))**2)
             if distToCursor <= self.puToPygameUnit(0.5):
@@ -291,10 +294,18 @@ class puAnimator:
                 
                 # Draw agent's shortest path
                 for i in range(0, len(agent.mShortestPath)-1):
-                    self.puDrawLine(agent.mShortestPath[i], agent.mShortestPath[i+1], self.mColors[agent.mId], 0.1)
+                    node = agent.mShortestPath[i]
+                    self.puDrawLine(agent.mShortestPath[i], agent.mShortestPath[i+1], self.mColors[agent.mId], 0.2)
+                    pygame.draw.circle(self.mScreen, pygame.Color("white"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                                   self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
+                    pygame.draw.circle(self.mScreen, pygame.Color("black"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                                   self.puToPygameUnit(0.2), 1)
     
                 for i in range(0, len(agent.mOrientationPath)):
                     node = agent.mShortestPath[i]
+                    copyOrientatioNode = copy.deepcopy(agent.mOrientationPath[i])
+                    if "Rotation" in copyOrientatioNode:
+                        copyOrientatioNode.remove("Rotation")
                     for k in range(0, len(agent.mOrientationPath[i])):
                         if agent.mOrientationPath[i][k] != "Rotation":
                             footprintRotation = np.deg2rad(float(agent.mOrientationPath[i][k]))
@@ -306,16 +317,14 @@ class puAnimator:
                             radius = radius = np.sqrt(robot.mALength**2 + robot.mBLength**2)/ 2
                             pygame.draw.circle(self.mScreen, self.mColors[robot.mId], (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
                                self.puToPygameUnit(radius), 1)
-                        self.puTextPlot(str(agent.mOrientationPath[i]), [self.puToPygameX(node.mX), self.puToPygameY(node.mY)], [pygame.Color("black"), pygame.Color("white")], 10)
+                        self.puTextPlot(str(copyOrientatioNode), [self.puToPygameX(node.mX), self.puToPygameY(node.mY)], [pygame.Color("black"), pygame.Color("white")], 10)
                             
-            # Draw robot rectangle with orientation
-            self.puDrawRectangle([robot.mX, robot.mY], robot.mALength, robot.mBLength, robot.mTheta, self.mColors[robot.mId], False)
             
             # Draw robot's rectangle with safety
-            offsetX, offsetY = self.mtRotationMatrix(robot.mTheta) @ np.array([[0.5*robot.mFrontSafety-0.5*robot.mRearSafety], 
-                                                                               [-0.5*robot.mLeftSafety+0.5*robot.mRightSafety]])
-            self.puDrawRectangle([robot.mX + offsetX, robot.mY + offsetY], robot.mALength+robot.mFrontSafety+robot.mRearSafety, 
-                                 robot.mBLength+robot.mLeftSafety+robot.mRightSafety, robot.mTheta, pygame.Color("black"), True)
+            # offsetX, offsetY = self.mtRotationMatrix(robot.mTheta) @ np.array([[0.5*robot.mFrontSafety-0.5*robot.mRearSafety], 
+            #                                                                    [-0.5*robot.mLeftSafety+0.5*robot.mRightSafety]])
+            # self.puDrawRectangle([robot.mX + offsetX, robot.mY + offsetY], robot.mALength+robot.mFrontSafety+robot.mRearSafety, 
+            #                      robot.mBLength+robot.mLeftSafety+robot.mRightSafety, robot.mTheta, pygame.Color("black"), True)
 
             # Draw a circle for heading
             headX, headY = np.array([[robot.mX], [robot.mY]]) + self.mtRotationMatrix(robot.mTheta) @ np.array([[robot.mALength/2], 
