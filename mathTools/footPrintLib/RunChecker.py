@@ -19,21 +19,26 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
     robotShapes = {}
     for robotIdx, robotType in enumerate(self.mRobotTypes):
         for nodeName in self.mNodeExistDict:
-            keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, "Rotation"])
+            keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, "Rotation", "Normal"])
 
             outgoingYaws = self.mGraph.mNodeAdjacencyDict[nodeName]["outgoing"]["yaw"]
             for outYaw in outgoingYaws:
-                keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(outYaw)])
+                keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(outYaw), "Normal"])
+                keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(outYaw), "Extended"])
 
             incomingYaws = self.mGraph.mNodeAdjacencyDict[nodeName]["incoming"]["yaw"]
             for inYaw in incomingYaws:
-                keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(inYaw)])
+                keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(inYaw), "Normal"])
+                keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(outYaw), "Extended"])
+                
         robotDimension = self.mParams[robotType]["robotDimension"]
         robotSafety = self.mParams[robotType]["robotSafety"]
+        robotExtendedSafety = self.mParams[robotType]["robotExtendedSafety"]
         robotRadius = self.mParams[robotType]["robotRadius"]
         robotShapes[robotType] = {}
         robotShapes[robotType]["Rotation"] = self.mtMakeRotatingShape(robotDimension, robotRadius)
         robotShapes[robotType]["Rectangular"] = self.mtMakeRectangularFootPrint(robotDimension, robotSafety)
+        robotShapes[robotType]["RectangularExtended"] = self.mtMakeRectangularFootPrint(robotDimension, robotExtendedSafety)
 
     # Take a motion and check if neighbouring motions are violating or not
     checks = 0
@@ -56,12 +61,18 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                 if motionPair[0][2] == "Rotation":
                     shapeNode = robotShapes[motionPair[0][1]]["Rotation"]
                 else:
-                    shapeNode = robotShapes[motionPair[0][1]]["Rectangular"]
+                    if motionPair[0][3] == "Normal":
+                        shapeNode = robotShapes[motionPair[0][1]]["Rectangular"]
+                    else:
+                        shapeNode = robotShapes[motionPair[0][1]]["RectangularExtended"]
 
                 if motionPair[1][2] == "Rotation":
                     shapeNeighbourNode = robotShapes[motionPair[1][1]]["Rotation"]
                 else:
-                    shapeNeighbourNode = robotShapes[motionPair[1][1]]["Rectangular"]
+                    if motionPair[1][3] == "Normal":
+                        shapeNeighbourNode = robotShapes[motionPair[1][1]]["Rectangular"]
+                    else:
+                        shapeNeighbourNode = robotShapes[motionPair[1][1]]["RectangularExtended"]
 
                 overlappingPos = self.mtShapelySeparable(motionPair[0], shapeNode, motionPair[1], shapeNeighbourNode)
                 self.mFootPrintCheckedDict[motionPairCombinedTuple] = True

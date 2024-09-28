@@ -13,37 +13,42 @@ def mtBuildBidirectionalConstraints(self: 'mtConflictResolver'):
     """
     tStart = time()
 
-    constraints = []
-    rowIndex = 0
-    
+    constraints = []    
     for i in range(self.mNumAgents):
         for j in range(self.mNumAgents):
             
             if i == j:
                 continue
 
+            # Get each agent's path
             agentPath = self.mShortestPathsNames[i]
             agentCompetitorPath = self.mShortestPathsNames[j]
          
+            # Get common nodes and whether the agents are coming towards each other
             commonFlow, opposing = self.mtGetOpposingPath(agentPath, agentCompetitorPath)
+            
+            # Continue if they are not opposing
             if opposing == -100:
                 continue
 
+            # Obtain the entry nodes of each agent
             agentEntryPoint = commonFlow[0]
             agentCompetitorEntryPoint = commonFlow[-1]
 
+            # Check if they have already reserved those nodes
             agentAlreadyReserved = self.mtAlreadyReserved(agentEntryPoint, i)
             agentCompetitorAlreadyReserved = self.mtAlreadyReserved(agentCompetitorEntryPoint, j)
             
+            # Continue if both have reserved the nodes already
             if agentAlreadyReserved and agentCompetitorAlreadyReserved:
                 continue
             
+            # Otherwise add constraints
             tempRow = np.zeros(self.mNumDecisionVariables)                
             tempRow[self.mAgentNodeIndexDict[i, agentEntryPoint]] = 1
             tempRow[self.mAgentNodeIndexDict[j, agentCompetitorEntryPoint]] = 1
             
             constraints.append(tempRow)
-            rowIndex += 1
 
     if constraints:
         self.mABidirectionalConstraints = np.vstack(constraints)

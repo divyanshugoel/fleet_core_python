@@ -17,9 +17,11 @@ def ffReserveNodes(self: 'ffFleet'):
     self.mPathHistoryLower = np.zeros([self.mNumAgentsInScenario, 1])
     self.mPathHistoryUpper = np.ones([self.mNumAgentsInScenario, 1]) * self.mMaxNumPathHistory
     
+    useExtendedSafetyAtEnd = []
     for agent in self.mAgentsInScenario:
         self.mPathHistoryLower[agent.mId] = max(1, self.mReservedPathIndices[agent.mId])    
-        
+        useExtendedSafetyAtEnd.append(self.mParams["useExtendedSafetyAtEnd"])
+
     # Create conflict resolver instance
     self.mConflictResolver = mtConflictResolver(params=self.mParams,
                                                 shortestPaths=self.mGlobalShortestPathInfo, 
@@ -28,7 +30,8 @@ def ffReserveNodes(self: 'ffFleet'):
                                                 agentIds=self.mListOfAgentIds,
                                                 agentTypes=self.mListOfAgentTypes,
                                                 footPrintViolatedDict = self.mFootPrintViolatedLib,
-                                                agentOrientation=self.mGlobalOrientationPathInfo)
+                                                agentOrientation=self.mGlobalOrientationPathInfo,
+                                                useExtendedSafetyAtEnd=useExtendedSafetyAtEnd)
     
     # Call conflict resolver
     tempReservedPathIndices, self.mDeadlockPairs = self.mConflictResolver.mtBuildAndSolveProblem()

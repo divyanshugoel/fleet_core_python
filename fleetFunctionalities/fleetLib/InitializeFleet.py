@@ -90,7 +90,7 @@ def ffInitializeTheAgents(self: 'ffFleet'):
     # Create number of agent times Agent instances
     for i in range(self.mNumAgentsInScenario):
         agentType = random.choice(self.mRobotTypes)
-        self.mAgentsInScenario.append(ffAgent(id=i, agentType=agentType,
+        self.mAgentsInScenario.append(ffAgent(id=i, agentType=agentType, useExtendedSafetyAtEnd=self.mParams["useExtendedSafetyAtEnd"],
                                                 behaviourFlow=self.mParams[agentType]["behaviourFlow"],
                                                 waitDurationList=self.mParams[agentType]["waitDuration"]))
         self.mListOfAgentIds.append(i)
@@ -125,6 +125,7 @@ def ffInitializeTheRobots(self: 'ffFleet'):
                                            robotType=robotType,
                                            dimension=self.mParams[robotType]["robotDimension"], 
                                            safety=self.mParams[robotType]["robotSafety"], 
+                                           extendedSafety=self.mParams[robotType]["robotExtendedSafety"],
                                             maxLinVel=self.mParams[robotType]["robotMaxLinVel"], 
                                             maxAngVel=self.mParams[robotType]["robotMaxAngVel"], 
                                             goalTolerance=self.mParams[robotType]["robotGoalTolerance"], 

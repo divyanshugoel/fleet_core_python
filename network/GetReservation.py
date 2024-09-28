@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import datetime
 import asyncio
+import grpc
 import time
 from mathTools.ConflictResolver import mtConflictResolver
 from .common import deadlock_pb2 
@@ -12,9 +13,9 @@ if TYPE_CHECKING:
 
 def getReservation(self: 'nwPyServicer', cppRequest, context):
     startTime = time.time()
-    self.mRequestTimeStamp = datetime.datetime.now().isoformat(timespec='milliseconds').replace('T', ' ')
+    self.mRequestTimeStamp = datetime.datetime.now().isoformat(timespec='milliseconds').replace('T', ' ').replace(':', '_')
     self.nwResetVariables()
-    self.nwPrint("Received Reservation request", self.mRequestTimeStamp)
+    self.nwPrint(">>>>> Received Reservation request", self.mRequestTimeStamp)
     
     # Process the received data and return reply early if not valid
     invalidInput = self.nwProcessReceivedData(cppRequest)
@@ -29,7 +30,8 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
                                                 agentIds = self.mListOfAgentIds,
                                                 agentTypes=self.mListOfAgentTypes,
                                                 footPrintViolatedDict = self.mFootPrintViolatedLib,
-                                                agentOrientation=self.mGlobalOrientationPathInfo)
+                                                agentOrientation=self.mGlobalOrientationPathInfo,
+                                                useExtendedSafetyAtEnd=self.mUseExtendedSafetyAtEnd)
         # Call conflict resolver
         self.mReservedPathIndices, self.mDeadlockPairs = self.mConflictResolver.mtBuildAndSolveProblem()
     
@@ -40,14 +42,20 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
     if len(self.mTotalTimeArr) > 1000:
         self.mTotalTimeArr.pop(0)
         
+    # Return nothing if context is inactive
+    if not context.is_active():
+        self.nwPrint("Context is inactive. Returned None.", self.mRequestTimeStamp, True, True)
+        context.abort(grpc.StatusCode.DEADLINE_EXCEEDED, "Deadline exceeded. Aborting.")
+        return 
+    
     # Print optimization stat
     self.nwPrint("Total cpp request process time (ms): " +
             str(round(sum(self.mTotalTimeArr)/len(self.mTotalTimeArr), 2)), self.mRequestTimeStamp)
-    self.nwPrint("Reservation request processed and logging reply.", self.mRequestTimeStamp)
     
     # Log request and reply
     if self.mLogData:
         asyncio.run(self.nwAsyncLogRequestReply(cppRequest, reply))
+    self.nwPrint("<<<<< Reservation request processed and logging reply.", self.mRequestTimeStamp)
     return reply
 
 def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
@@ -59,6 +67,7 @@ def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
     self.mPathHistoryUpper = [min(maxReservation, len(agentPath.name)) for maxReservation, agentPath in zip(cppRequest.maxReservation, cppRequest.agentPaths)]
     self.mPathHistoryLower = [min(minReservation, len(agentPath.name)) for minReservation, agentPath in zip(cppRequest.minReservation, cppRequest.agentPaths)]
     self.mListOfAgentTypes = cppRequest.agentType
+    self.mUseExtendedSafetyAtEnd = cppRequest.useExtendedSafetyAtEnd
 
     for receivedTypes in set(self.mListOfAgentTypes):
         if receivedTypes not in self.mKnownRobotTypes:
@@ -72,6 +81,9 @@ def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
             return True
         if len(path) == 0 or len(orientationPath) == 0:
             self.nwPrint("Path length zero: Agent " + str(self.mListOfAgentIds[i]), self.mRequestTimeStamp, True, True)
+            return True
+        if len(path) != len(set(path)):
+            self.nwPrint("Duplicate elements in path: Agent " + str(self.mListOfAgentIds[i]), self.mRequestTimeStamp, True, True)
             return True
         i += 1
     
@@ -106,9 +118,10 @@ def nwBuildReply(self: 'nwPyServicer', returnPreviousSolution=False):
         
     # Rely to request
     reply = pycr_pb2.numReservedNodes()  
-    for id, sol in zip(self.mListOfAgentIds, self.mReservedPathIndices):
+    for id, sol, agentPath in zip(self.mListOfAgentIds, self.mReservedPathIndices, self.mGlobalShortestPathNames):
         reply.numReservation.append(int(sol))
         reply.id.append(id)
+        reply.startNodeNames.append(agentPath[0])
     
     # Give alternative goals for deadlock resolution
     for pair, pathList in self.mDeadlockPairs.items():

@@ -10,6 +10,7 @@ runFootPrintChecker: True
 yawRotationTolerance: 5
 footPrintLookAhead: 10
 bufferMergeNode: 0
+useExtendedSafetyAtEnd: True
 
 # agent parameters
 numAgents: 2
