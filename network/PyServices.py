@@ -43,6 +43,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mTotalTimeArr = []
         self.mGlobalShortestPathNames = []
         self.mGlobalOrientationPathInfo = []
+        self.mUseExtendedSafetyAtEnd = []
         
         self.mListOfRobotYaw = []
         self.mReservedPathIndices = []
@@ -57,7 +58,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mRequestReplyLogger = None
         self.mTerminalLogger = None
         self.mRequestTimeStamp = None
-        self.mStartTimeStamp = datetime.datetime.now().isoformat(timespec='seconds').replace('T', ' ')
+        self.mStartTimeStamp = datetime.datetime.now().isoformat(timespec='seconds').replace('T', ' ').replace(':', '_')
         os.makedirs('logs', exist_ok=True)
         os.makedirs('logs/' + self.mStartTimeStamp)
         self.nwSetupLoggers()

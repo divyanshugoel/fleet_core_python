@@ -18,8 +18,6 @@ class puAnimator:
         self.mShowNodeNames = False
         self.mWidth = width
         self.mHeight = height
-        self.mPauseButton = [int(width/2) + 100, int(height/10)]
-        self.mResumeButton = [int(width/2), int(height/10)]
         self.mTextFontSize = 16
         self.mCharHeight = self.mTextFontSize
         self.mCharWidth = self.mTextFontSize * 0.6
@@ -187,6 +185,7 @@ class puAnimator:
             if distToCursor <= self.puToPygameUnit(0.2):
                 self.puTextPlot("Node name = " + node.mName, [int(3*self.mWidth/4), int(self.mHeight/4)], [pygame.Color("gray"), pygame.Color("white")])
                 self.puTextPlot("Node type = " + node.mType, [int(3*self.mWidth/4), int(self.mHeight/4)+25], [pygame.Color("gray"), pygame.Color("white")])
+                self.puTextPlot("Node position = " + str(round(node.mX,2)) + ",  " + str(round(node.mY,2)), [int(3*self.mWidth/4), int(self.mHeight/4)+25], [pygame.Color("gray"), pygame.Color("white")])
 
             if scene.mPickNodeType in node.mType and all(n in node.mName for n in scene.mPickNodeName):
                 pygame.draw.circle(self.mScreen, pygame.Color("green"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
@@ -272,6 +271,24 @@ class puAnimator:
         rotatedRect.center = (self.puToPygameX(center[0]), self.puToPygameY(center[1]))
         self.mScreen.blit(rotatedSurface, rotatedRect.topleft)
 
+    def puDrawCross(self, color, node):
+        # Length of the cross arms
+        crossLength = self.puToPygameUnit(1)
+        
+        # Coordinates for the center of the cross
+        centerX = self.puToPygameX(node.mX)
+        centerY = self.puToPygameY(node.mY)
+        
+        # Draw horizontal line of the cross
+        pygame.draw.line(self.mScreen, pygame.Color(color), 
+                        (centerX - crossLength*np.cos(np.pi/4), centerY - crossLength*np.sin(np.pi/4)), 
+                        (centerX + crossLength*np.cos(np.pi/4), centerY + crossLength*np.sin(np.pi/4)), 2)
+
+        # Draw vertical line of the cross
+        pygame.draw.line(self.mScreen, pygame.Color(color), 
+                        (centerX - crossLength*np.cos(np.pi/4), centerY + crossLength*np.sin(np.pi/4)), 
+                        (centerX + crossLength*np.cos(np.pi/4), centerY - crossLength*np.sin(np.pi/4)), 2)
+
     def puRobotsAgentsPlot(self, robots, agents):
         """Display robot, robot's reserved path, robot's entire path
 
@@ -289,15 +306,19 @@ class puAnimator:
 
             distToCursor = np.sqrt((self.mMouseX - self.puToPygameX(robot.mX))**2 + (self.mMouseY - self.puToPygameY(robot.mY))**2)
             if distToCursor <= self.puToPygameUnit(0.5):
-                self.puTextPlot("Type = " + str(robot.mType) + " Id = " + str(robot.mId)+ " Behaviour = " + agent.mBehaviourState, 
+                self.puTextPlot("Type = " + str(robot.mType) + " Goal = " + agent.mShortestPath[-1].mName, 
                                 [int(3*self.mWidth/4), int(self.mHeight/4)+50], [pygame.Color("gray"), pygame.Color("white")])
                 
                 # Draw agent's shortest path
-                for i in range(0, len(agent.mShortestPath)-1):
+                for i in range(0, len(agent.mShortestPath) - 1):
                     node = agent.mShortestPath[i]
-                    self.puDrawLine(agent.mShortestPath[i], agent.mShortestPath[i+1], self.mColors[agent.mId], 0.2)
+                    nextNode = agent.mShortestPath[i+1]
+                    self.puDrawLine(node, nextNode, self.mColors[agent.mId], 0.2)
+                    if i == len(agent.mShortestPath) - 2:
+                        self.puDrawCross(pygame.Color("red"), nextNode)
+                    
                     pygame.draw.circle(self.mScreen, pygame.Color("white"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
-                                   self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
+                                self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
                     pygame.draw.circle(self.mScreen, pygame.Color("black"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
                                    self.puToPygameUnit(0.2), 1)
     
@@ -309,10 +330,16 @@ class puAnimator:
                     for k in range(0, len(agent.mOrientationPath[i])):
                         if agent.mOrientationPath[i][k] != "Rotation":
                             footprintRotation = np.deg2rad(float(agent.mOrientationPath[i][k]))
-                            offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontSafety-0.5*robot.mRearSafety], 
+                            if agent.mUseExtendedSafetyAtEnd and i == len(agent.mOrientationPath) - 1:
+                                offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontExtendedSafety-0.5*robot.mRearExtendedSafety], 
+                                                                               [-0.5*robot.mLeftExtendedSafety+0.5*robot.mRightExtendedSafety]])
+                                self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontExtendedSafety+robot.mRearExtendedSafety, 
+                                    robot.mBLength+robot.mLeftExtendedSafety+robot.mRightExtendedSafety, footprintRotation, self.mColors[robot.mId], True)
+                            else:
+                                offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontSafety-0.5*robot.mRearSafety], 
                                                                                [-0.5*robot.mLeftSafety+0.5*robot.mRightSafety]])
-                            self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontSafety+robot.mRearSafety, 
-                                 robot.mBLength+robot.mLeftSafety+robot.mRightSafety, footprintRotation, self.mColors[robot.mId], True)
+                                self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontSafety+robot.mRearSafety, 
+                                    robot.mBLength+robot.mLeftSafety+robot.mRightSafety, footprintRotation, self.mColors[robot.mId], True)
                         else:
                             radius = radius = np.sqrt(robot.mALength**2 + robot.mBLength**2)/ 2
                             pygame.draw.circle(self.mScreen, self.mColors[robot.mId], (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
@@ -371,13 +398,6 @@ class puAnimator:
                     if event.button == 1:
                         self.mMouseX, self.mMouseY = pygame.mouse.get_pos()
                         self.mMousePressed = True
-                        distToPause = np.sqrt(((self.mMouseX - self.mPauseButton[0]))**2 + ((self.mMouseY - self.mPauseButton[1]))**2)
-                        if distToPause <= self.puToPygameUnit(0.5):
-                            self.mPause = True
-
-                        distToResume = np.sqrt(((self.mMouseX - self.mResumeButton[0]))**2 + ((self.mMouseY - self.mResumeButton[1]))**2)
-                        if distToResume <= self.puToPygameUnit(0.5):
-                            self.mPause = False
 
                     elif event.button == 4:
                         self.mScaleUser += 0.05
@@ -447,19 +467,25 @@ class puAnimator:
 
         listOfAgentIds = request["id"]
         listOfRobotYaw = request["currentYaw"]
+        useExtendedSafetyAtEnd = [False] * len(listOfAgentIds)
+        if "useExtendedSafetyAtEnd" in request:
+            useExtendedSafetyAtEnd = request["useExtendedSafetyAtEnd"]
+
         globalShortestPath = [[graph.mNodeObjectList[graph.mNodeExistDict[name]] for name in agentPath["name"]] for agentPath in request["agentPaths"]]
         globalOrientationPathInfo = [[[str(int(value)) if value != -100 else 'Rotation' for value in nodeYaw["value"]] for nodeYaw in orientationPath["nodeYaws"]] for orientationPath in request["agentOrientations"]]
         listOfAgentTypes = request["agentType"]
         reservationIndex = reply["numReservation"] 
-        timestamp = rObj["timestamp"]
+        timestamp = str(rObj["timestamp"]).replace('_', ':')
         self.mNumAgents = len(listOfAgentIds)
-
+        
 
         for i in range(len(listOfAgentIds)):
-            agent = ffAgent(listOfAgentIds[i], listOfAgentTypes[i])
+            agent = ffAgent(listOfAgentIds[i], listOfAgentTypes[i], False)#useExtendedSafetyAtEnd[i])
             robot = ruRobot(listOfAgentIds[i], listOfAgentTypes[i], 
                             params[listOfAgentTypes[i]]["robotDimension"],
-                            params[listOfAgentTypes[i]]["robotSafety"])
+                            params[listOfAgentTypes[i]]["robotSafety"],
+                            params[listOfAgentTypes[i]]["robotSafety"])#params[listOfAgentTypes[i]]["robotExtendedSafety"])
+            
             agent.mShortestPath = globalShortestPath[i]
             agent.mOrientationPath = globalOrientationPathInfo[i]
             agent.ffInitializePos(agent.mShortestPath[0])

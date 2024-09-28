@@ -8,7 +8,7 @@ from typing import ClassVar as _ClassVar, Iterable as _Iterable, Mapping as _Map
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class reservationInfo(_message.Message):
-    __slots__ = ("agentPaths", "minReservation", "maxReservation", "id", "currentYaw", "agentOrientations", "agentType")
+    __slots__ = ("agentPaths", "minReservation", "maxReservation", "id", "currentYaw", "agentOrientations", "agentType", "useExtendedSafetyAtEnd")
     AGENTPATHS_FIELD_NUMBER: _ClassVar[int]
     MINRESERVATION_FIELD_NUMBER: _ClassVar[int]
     MAXRESERVATION_FIELD_NUMBER: _ClassVar[int]
@@ -16,6 +16,7 @@ class reservationInfo(_message.Message):
     CURRENTYAW_FIELD_NUMBER: _ClassVar[int]
     AGENTORIENTATIONS_FIELD_NUMBER: _ClassVar[int]
     AGENTTYPE_FIELD_NUMBER: _ClassVar[int]
+    USEEXTENDEDSAFETYATEND_FIELD_NUMBER: _ClassVar[int]
     agentPaths: _containers.RepeatedCompositeFieldContainer[_path_pb2.nodeNames]
     minReservation: _containers.RepeatedScalarFieldContainer[int]
     maxReservation: _containers.RepeatedScalarFieldContainer[int]
@@ -23,14 +24,17 @@ class reservationInfo(_message.Message):
     currentYaw: _containers.RepeatedScalarFieldContainer[float]
     agentOrientations: _containers.RepeatedCompositeFieldContainer[_path_pb2.orientationPath]
     agentType: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, agentPaths: _Optional[_Iterable[_Union[_path_pb2.nodeNames, _Mapping]]] = ..., minReservation: _Optional[_Iterable[int]] = ..., maxReservation: _Optional[_Iterable[int]] = ..., id: _Optional[_Iterable[int]] = ..., currentYaw: _Optional[_Iterable[float]] = ..., agentOrientations: _Optional[_Iterable[_Union[_path_pb2.orientationPath, _Mapping]]] = ..., agentType: _Optional[_Iterable[str]] = ...) -> None: ...
+    useExtendedSafetyAtEnd: _containers.RepeatedScalarFieldContainer[bool]
+    def __init__(self, agentPaths: _Optional[_Iterable[_Union[_path_pb2.nodeNames, _Mapping]]] = ..., minReservation: _Optional[_Iterable[int]] = ..., maxReservation: _Optional[_Iterable[int]] = ..., id: _Optional[_Iterable[int]] = ..., currentYaw: _Optional[_Iterable[float]] = ..., agentOrientations: _Optional[_Iterable[_Union[_path_pb2.orientationPath, _Mapping]]] = ..., agentType: _Optional[_Iterable[str]] = ..., useExtendedSafetyAtEnd: _Optional[_Iterable[bool]] = ...) -> None: ...
 
 class numReservedNodes(_message.Message):
-    __slots__ = ("numReservation", "id", "deadlockPairs")
+    __slots__ = ("numReservation", "startNodeNames", "id", "deadlockPairs")
     NUMRESERVATION_FIELD_NUMBER: _ClassVar[int]
+    STARTNODENAMES_FIELD_NUMBER: _ClassVar[int]
     ID_FIELD_NUMBER: _ClassVar[int]
     DEADLOCKPAIRS_FIELD_NUMBER: _ClassVar[int]
     numReservation: _containers.RepeatedScalarFieldContainer[int]
+    startNodeNames: _containers.RepeatedScalarFieldContainer[str]
     id: _containers.RepeatedScalarFieldContainer[int]
     deadlockPairs: _containers.RepeatedCompositeFieldContainer[_deadlock_pb2.agentPair]
-    def __init__(self, numReservation: _Optional[_Iterable[int]] = ..., id: _Optional[_Iterable[int]] = ..., deadlockPairs: _Optional[_Iterable[_Union[_deadlock_pb2.agentPair, _Mapping]]] = ...) -> None: ...
+    def __init__(self, numReservation: _Optional[_Iterable[int]] = ..., startNodeNames: _Optional[_Iterable[str]] = ..., id: _Optional[_Iterable[int]] = ..., deadlockPairs: _Optional[_Iterable[_Union[_deadlock_pb2.agentPair, _Mapping]]] = ...) -> None: ...

@@ -19,6 +19,7 @@ def mtBuildInitialBoundaryConstraints(self: 'mtConflictResolver'):
     # Pre-allocate mAInitialBoundary as a zero matrix with the appropriate size
     self.mAInitialBoundary = np.zeros((self.mNumAgents, self.mNumDecisionVariables))
 
+    # Aptly set the element corresponding to the first node of each agent
     nAgents = 0
     for i in range(self.mNumAgents):
         self.mAInitialBoundary[i, nAgents] = 1

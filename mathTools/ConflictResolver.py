@@ -8,7 +8,7 @@ class mtConflictResolver:
     """Class ConflictResolution contains integer programming based algorithm 
     """
     def __init__(self, params, shortestPaths,
-                 pathHistoryLower, pathHistoryUpper, agentIds, agentTypes, footPrintViolatedDict={}, agentOrientation=[]):
+                 pathHistoryLower, pathHistoryUpper, agentIds, agentTypes, footPrintViolatedDict={}, agentOrientation=[], useExtendedSafetyAtEnd=[]):
         self.mParams = params
 
         self.mVerbose = self.mParams["verbose"]
@@ -30,6 +30,7 @@ class mtConflictResolver:
         self.mListOfAgentTypes = agentTypes
         self.mFootPrintViolatedLib = footPrintViolatedDict
         self.mOrientationsPath = agentOrientation
+        self.mUseExtendedSafetyAtEnd = useExtendedSafetyAtEnd
         
         self.mNumAgents = 0
         self.mNumDecisionVariables = 0
