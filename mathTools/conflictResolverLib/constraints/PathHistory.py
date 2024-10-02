@@ -20,6 +20,9 @@ def mtBuildPathHistoryConstraints(self: 'mtConflictResolver'):
     # Build the block diagonal matrix once
     self.mAPathHistory = sp.linalg.block_diag(*blocks)
 
+    if len(self.mAPathHistory[0]) != self.mNumDecisionVariables:
+        zerosBlock = np.zeros([len(self.mAPathHistory), self.mNumDecisionVariables - len(self.mAPathHistory[0])])
+        self.mAPathHistory = np.hstack((self.mAPathHistory, zerosBlock))
     tEnd = time()
     if self.mVerbose == 3:
         self.mtPrint(f"Path history constraints build time: {round((tEnd-tStart) * 1000, 2)} ms, Size: {np.shape(self.mAPathHistory)}")

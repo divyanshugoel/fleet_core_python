@@ -13,7 +13,6 @@ if TYPE_CHECKING:
 def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
     """Initialize variables and run footprint
     """
-    tStart = time()
     # Populate motion dictionary
     keysAtNode = {}
     robotShapes = {}
@@ -29,7 +28,7 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
             incomingYaws = self.mGraph.mNodeAdjacencyDict[nodeName]["incoming"]["yaw"]
             for inYaw in incomingYaws:
                 keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(inYaw), "Normal"])
-                keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(outYaw), "Extended"])
+                keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(inYaw), "Extended"])
                 
         robotDimension = self.mParams[robotType]["robotDimension"]
         robotSafety = self.mParams[robotType]["robotSafety"]
@@ -61,7 +60,7 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                 if motionPair[0][2] == "Rotation":
                     shapeNode = robotShapes[motionPair[0][1]]["Rotation"]
                 else:
-                    if motionPair[0][3] == "Normal":
+                    if motionPair[0][3] == "Normal" or motionPair[0][0] in self.mParams["nodesWithOnlyNormalSafety"]:
                         shapeNode = robotShapes[motionPair[0][1]]["Rectangular"]
                     else:
                         shapeNode = robotShapes[motionPair[0][1]]["RectangularExtended"]
@@ -69,7 +68,7 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                 if motionPair[1][2] == "Rotation":
                     shapeNeighbourNode = robotShapes[motionPair[1][1]]["Rotation"]
                 else:
-                    if motionPair[1][3] == "Normal":
+                    if motionPair[1][3] == "Normal" or motionPair[1][0] in self.mParams["nodesWithOnlyNormalSafety"]:
                         shapeNeighbourNode = robotShapes[motionPair[1][1]]["Rectangular"]
                     else:
                         shapeNeighbourNode = robotShapes[motionPair[1][1]]["RectangularExtended"]

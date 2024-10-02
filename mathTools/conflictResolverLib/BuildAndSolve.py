@@ -14,12 +14,14 @@ def mtBuildAndSolveProblem(self: 'mtConflictResolver'):
     """
 
     tStartBS = time()
-    initSuccess = self.mtInitializeSolver()        
+    initSuccess = self.mtInitializeSolver()    
+    
+    # Sequence, path history, collision avoidance, initial boundary constraints    
     buildSeqSuccess = self.mtBuildSequenceConstraints()
     buildPathHisSuccess = self.mtBuildPathHistoryConstraints()
     buildCollAvoidSuccess = self.mtBuildCollisionAvoidanceConstraints()
     buildBoundarySuccess = self.mtBuildInitialBoundaryConstraints() 
-   
+
     matricesA = []
     vectorsB = []
 
@@ -28,25 +30,35 @@ def mtBuildAndSolveProblem(self: 'mtConflictResolver'):
     matricesA.append((-1) * self.mAPathHistory)
     matricesA.append(self.mAPathHistory)
     matricesA.append(self.mACollisionAvoidance)
-
+    
     vectorsB.append((-1) * self.mBSequence)
     vectorsB.append((-1) * self.mBInitialBoundary)
     vectorsB.append((-1) * self.mBPathHistoryLower)
     vectorsB.append(self.mBPathHistoryUpper)
     vectorsB.append(self.mBCollisionAvoidance)
 
+    # Critical zone constraints
+    if self.mUseCriticalZoneConstraints:
+        buildCriticalZoneSuccess = self.mtBuildCriticalZoneConstraints()
+        if buildCriticalZoneSuccess:
+            matricesA.append(self.mACriticalZoneConstraints)
+            vectorsB.append(self.mBCriticalZoneConstraints)
+
+    # Bidirectional constraints
     if self.mUseBidirectionalConstraints:
         buildBidirectionalSuccess = self.mtBuildBidirectionalConstraints()
         if buildBidirectionalSuccess:
             matricesA.append(self.mABidirectionalConstraints)
             vectorsB.append(self.mBBidirectionalConstraints)
 
+    # Footprint constraints
     if self.mUseFootprintConstraints:
         buildFootprintSuccess = self.mtBuildFootPrintConstraints()
         if buildFootprintSuccess:
             matricesA.append(self.mAFootPrintConstraints)
             vectorsB.append(self.mBFootPrintConstraints)
 
+    # Merge constraints
     if self.mUseMergeConstraints:
         buildMergeConstraints = self.mtBuildMergeConstraints()
         if buildMergeConstraints:
@@ -58,7 +70,7 @@ def mtBuildAndSolveProblem(self: 'mtConflictResolver'):
 
     buildObjSuccess = self.mtBuildObjectiveFunction()
     c = self.mLinCost
-    x = cp.Variable((self.mNumAgentNodeDecisionVariables, 1), boolean = True)
+    x = cp.Variable((self.mNumDecisionVariables, 1), boolean = True)
 
     tStart = time()
     try:
