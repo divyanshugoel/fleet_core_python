@@ -3,12 +3,13 @@
 class mtGraph:
     """Graph definition
     """
-    def __init__(self, nodeData, edgeData):
+    def __init__(self, nodeData, edgeData, zoneData = {}):
         self.mMinMapX, self.mMaxMapX = [0, 0]
         self.mMinMapY, self.mMaxMapY = [0, 0]
 
         self.mNodeData = nodeData
         self.mEdgeData = edgeData
+        self.mZoneData = zoneData
 
         self.mNodeObjectList = []
         self.mEdgeObjectList = []
@@ -20,9 +21,11 @@ class mtGraph:
         self.mNodeAdjacencyDict = {}
         self.mEdgeAdjacencyDict = {}
 
+        self.mZoneDict = {}
+
         self.mNodeQuadTree = None
     
-    from .nodeGraphLib.BuildGraph import mtPopulateNodeAndEdges, mPopulateEdgeAdjacencyDictionary, mPopulateNodeAdjacencyDictionary
+    from .nodeGraphLib.BuildGraph import mtPopulateNodeAndEdges, mPopulateEdgeAdjacencyDictionary, mPopulateNodeAdjacencyDictionary, mtPopulateZoneDicitonary
     from .nodeGraphLib.Search import mtGetOutOfPath 
 
 

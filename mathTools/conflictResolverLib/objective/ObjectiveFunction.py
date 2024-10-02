@@ -35,12 +35,7 @@ def mtBuildObjectiveFunction(self: 'mtConflictResolver'):
                         linCostAgentTemp[j][-1] = -1000     
                     
     # stack all costs
-    for i in range(self.mNumAgents):
-        linCostAgent = linCostAgentTemp[i]
-        if self.mLinCost.size == 0:
-            self.mLinCost = linCostAgent
-        else:
-            self.mLinCost = np.vstack((self.mLinCost, linCostAgent))    
+    self.mLinCost = np.vstack(linCostAgentTemp)    
     
     # keep a high weight of merging nodes
     if self.mMergeNodeWeight > 0:
@@ -48,7 +43,11 @@ def mtBuildObjectiveFunction(self: 'mtConflictResolver'):
             if len(childs) >= 2:
                 self.mLinCost[list(map(int, self.mUniquePathNodeDict[node]))] = self.mMergeNodeWeight
 
+    # set weights for zone decision variables
+    if len(self.mLinCost) != self.mNumDecisionVariables:
+        self.mLinCost = np.vstack((self.mLinCost, np.ones([self.mNumDecisionVariables - len(self.mLinCost), 1])))
+
     tEnd = time()
     if self.mVerbose == 3:
-        self.mtPrint(f"Objective function build time: {round((tEnd-tStart) * 1000, 2)} ms")
+        self.mtPrint(f"Objective function build time: {round((tEnd-tStart) * 1000, 2)} ms, Size: {np.shape(self.mLinCost)}")
     return True

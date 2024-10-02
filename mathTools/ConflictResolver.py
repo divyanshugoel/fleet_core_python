@@ -1,6 +1,6 @@
 # Copyright 2022 Addverb Technologies.
-import cvxpy as cp
 import numpy as np
+from copy import deepcopy
 from time import time
 from colorama import Fore
 
@@ -8,7 +8,8 @@ class mtConflictResolver:
     """Class ConflictResolution contains integer programming based algorithm 
     """
     def __init__(self, params, shortestPaths,
-                 pathHistoryLower, pathHistoryUpper, agentIds, agentTypes, footPrintViolatedDict={}, agentOrientation=[], useExtendedSafetyAtEnd=[]):
+                 pathHistoryLower, pathHistoryUpper, agentIds, agentTypes, 
+                 footPrintViolatedDict, agentOrientation, useExtendedSafetyAtEnd, zoneDict):
         self.mParams = params
 
         self.mVerbose = self.mParams["verbose"]
@@ -21,6 +22,7 @@ class mtConflictResolver:
         self.mBufferMergeNode = self.mParams["bufferMergeNode"]
         self.mFootPrintLookAhead = self.mParams["footPrintLookAhead"]
         self.mUseBlockBeforeGoal = self.mParams["useBlockBeforeGoal"]
+        self.mUseCriticalZoneConstraints = self.mParams["useCriticalZoneConstraints"]
         self.mUseGoalReassigner = False
 
         self.mShortestPaths = shortestPaths
@@ -31,6 +33,7 @@ class mtConflictResolver:
         self.mFootPrintViolatedLib = footPrintViolatedDict
         self.mOrientationsPath = agentOrientation
         self.mUseExtendedSafetyAtEnd = useExtendedSafetyAtEnd
+        self.mZoneDict = deepcopy(zoneDict)
         
         self.mNumAgents = 0
         self.mNumDecisionVariables = 0
@@ -46,6 +49,9 @@ class mtConflictResolver:
         self.mLinCost = np.array([])
 
         self.mASequence = np.array([])
+        self.mBSequence = np.array([])
+        self.mACriticalZoneConstraints = np.array([])
+        self.mBCriticalZoneConstraints = np.array([])
         self.mBSequence = np.array([])
         self.mAMergeConstraints = np.array([])
         self.mBMergeConstraints = np.array([])
@@ -77,6 +83,7 @@ class mtConflictResolver:
     from .conflictResolverLib.constraints.BidirectionalConstraints import mtBuildBidirectionalConstraints
     from .conflictResolverLib.constraints.InitialConditions import mtBuildInitialBoundaryConstraints
     from .conflictResolverLib.constraints.CollisionAvoidance import mtBuildCollisionAvoidanceConstraints
+    from .conflictResolverLib.constraints.CriticalZoneConstraints import mtBuildCriticalZoneConstraints
     from .conflictResolverLib.utils.priority.GetScenarioNodes import mtGetCommonPath, mtGetOpposingPath, mtGetMergingNodes, mtFirstCollision
     from .conflictResolverLib.BuildAndSolve import mtBuildAndSolveProblem
     from .conflictResolverLib.InitializeVariables import mtInitializeSolver

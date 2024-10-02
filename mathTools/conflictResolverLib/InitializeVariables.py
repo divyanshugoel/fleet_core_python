@@ -19,31 +19,20 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
         # Get path of agent 'i'
         shortestPathName = []
         nodeMotionPathName = []
-        
-        # Store agent start in dictionary
-        if inputIsString:
-            self.mAgentStartDict[path[0]] = i
-            self.mAgentGoalDict[path[-1]] = i
-        else:
-            self.mAgentStartDict[path[0].mName] = i
-            self.mAgentGoalDict[path[-1].mName] = i
-        
+
         rotationFound = False
         # Iterate over nodes of agent 'i''s path
         for j, node in enumerate(path):
-            if inputIsString:
-                name = node
-            else:
-                name = node.mName
-                
+            name = node if inputIsString else node.mName
+    
             # Get node and append its name
             shortestPathName.append(name)
                     
             # Store 'i' to indicate this node is present in agent 'i''s path
             self.mUniquePathNodeDict.setdefault(name, []).append(
                                                 np.sum(self.mNumDecisionVariablesPerAgent[:i]) + j)
-        
-             # Store where node of agent i is indexed 
+            
+            # Store where node of agent i is indexed 
             self.mAgentNodeIndexDict[i, name] = int(np.sum(self.mNumDecisionVariablesPerAgent[:i]) + j)        
 
             if rotationFound and self.mUseReserveNextBeforeRotation:
@@ -64,10 +53,7 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
                     self.mNodeMotionDict.setdefault(motiontKey, []).append(i)
                 nodeMotionPathName.append(motiontKey)              
             
-            if "Rotation" in self.mOrientationsPath[i][j]:
-                rotationFound = True
-            else:
-                rotationFound = False
+            rotationFound = True if "Rotation" in self.mOrientationsPath[i][j] else False
             
             # Store the path of the agents as a graph.
             if j > 0:
@@ -75,6 +61,19 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
                     self.mPathNodeGraph.setdefault(path[j], []).append(path[j - 1])
                 else:
                     self.mPathNodeGraph.setdefault(path[j].mName, []).append(path[j - 1].mName)
+
+            # Check if the node passes through a zone
+            for zoneName in self.mZoneDict:
+                zoneData = self.mZoneDict[zoneName]
+                zoneData.setdefault("agents", [])  
+                           
+                # if agent id already present in the zone continue  
+                if i in zoneData["agents"]:
+                    continue
+                # node passes through the zone, then add the agent
+                if name in zoneData["listOfNodeNames"]:
+                    zoneData["agents"].append(i)
+              
 
         # Finally, store the list of node names
         self.mNodeMotionPathsNames.append(nodeMotionPathName)
@@ -85,9 +84,17 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
 
     self.mNumAgents = len(self.mNumDecisionVariablesPerAgent)
     self.mNumAgentNodeDecisionVariables = np.sum(self.mNumDecisionVariablesPerAgent)
-
     self.mNumDecisionVariables = np.sum(self.mNumDecisionVariablesPerAgent)
 
+    # Assign an index to each zone decision variable of each agent
+    for zoneName in self.mZoneDict:
+        zoneData = self.mZoneDict[zoneName]
+        zoneAgents = zoneData["agents"]
+        zoneData.setdefault("indices", [])
+        if len(zoneAgents) > 1:
+            zoneData["indices"].extend(range(self.mNumDecisionVariables, self.mNumDecisionVariables + len(zoneAgents)))
+        self.mNumDecisionVariables += len(zoneAgents)
+    
     tEnd = time()
     if self.mVerbose == 3:
         self.mtPrint(f"Initialization time: {round((tEnd-tStart) * 1000, 2)} ms")

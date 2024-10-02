@@ -34,8 +34,11 @@ class scScenario:
             with open(mapFilePath, 
                     encoding="utf-8") as mapFile:
                 nodeGraph = json.load(mapFile)
-                
-        self.mGraph = mtGraph(nodeGraph["nodes"], nodeGraph["edges"])
+        
+        nodeData = {} if nodeGraph.get("nodes") is None else nodeGraph["nodes"]  
+        edgeData = {} if nodeGraph.get("edges") is None else nodeGraph["edges"]  
+        zoneData = {} if nodeGraph.get("zones") is None else nodeGraph["zones"]  
+        self.mGraph = mtGraph(nodeData, edgeData, zoneData)
 
         self.mAgentsInitPos = []
 
@@ -83,6 +86,7 @@ class scScenario:
         
         self.mGraph.mtPopulateNodeAndEdges()
         self.mGraph.mPopulateNodeAdjacencyDictionary()
+        self.mGraph.mtPopulateZoneDicitonary()
         # self.mGraph.mPopulateEdgeAdjacencyDictionary()
 
     def scPopulateNodeTypes(self):

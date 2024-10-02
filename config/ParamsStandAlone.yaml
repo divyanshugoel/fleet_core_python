@@ -11,13 +11,16 @@ yawRotationTolerance: 5
 footPrintLookAhead: 10
 bufferMergeNode: 0
 useExtendedSafetyAtEnd: True
+nodesWithOnlyNormalSafety: ["N80"]
 
 # agent parameters
-numAgents: 2
+numAgents: 8
+cherryStartGoal: False
 
 # reservation
 useBlockBeforeGoal: False   
 useBidirectionalConstraints: False
+useCriticalZoneConstraints: True
 useMergeConstraints: True
 useFootPrintConstraints: True
 useReserveNextBeforeRotation: [False, 3]
@@ -38,11 +41,12 @@ pygameDelay: -0.049      # visualization delay (-ve value will increase FPS, +ve
 robotTypes: ["VELOCE"]
 
 VELOCE:
-  robotMaxLinVel: 1.0
+  robotMaxLinVel: 1.5
   robotMaxAngVel: 0.8
   robotRadius: -100                 # if -100 then it will take diagonal/2
   robotDimension: [1.9, 1.17]       # length breadth
-  robotSafety: [1.0, 0.2, 0.2, 0.2] # front (+x), rear (-x), left (+y), right (-y)
+  robotSafety: [1.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+  robotExtendedSafety: [2.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
   robotPercentDistance: 50
   robotGoalTolerance: [0.1, 5.0] # distance tolerance, theta tolerance
   waitDuration: [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
@@ -54,7 +58,7 @@ simulationMaxTime: 200000000
 uniqueAssignment: False
 
 # scene/map parameters
-mapName: "adidas_alias2"
+mapName: "Veloce"
 
 customBiTest: 
   startNodeTypeName: ["none", []] 
@@ -75,13 +79,13 @@ lenskartAMRModified:
   cherryGoalNodes: [OUTBOUND_052_narrowMove,
                     OUTBOUND_021_narrowMove]
 
-adidas_alias2: 
+Veloce: 
   startNodeTypeName: ["none", [""]] 
   dropNodeTypeName: ["drop", [""]] 
   pickNodeTypeName: ["pick", [""]] 
   waitNodeTypeName: ["wait", [""]]
-  cherryStartNodes: ['N329', 'N341']
-  cherryGoalNodes: ['N54', 'N54']
+  cherryStartNodes: ['N587', 'N590']
+  cherryGoalNodes: ['N579', 'N16']
 
 OneAisle: 
   startNodeTypeName: ["none", [""]] 

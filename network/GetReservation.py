@@ -31,7 +31,8 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
                                                 agentTypes=self.mListOfAgentTypes,
                                                 footPrintViolatedDict = self.mFootPrintViolatedLib,
                                                 agentOrientation=self.mGlobalOrientationPathInfo,
-                                                useExtendedSafetyAtEnd=self.mUseExtendedSafetyAtEnd)
+                                                useExtendedSafetyAtEnd=self.mUseExtendedSafetyAtEnd,
+                                                zoneDict=self.mScene.mGraph.mZoneDict)
         # Call conflict resolver
         self.mReservedPathIndices, self.mDeadlockPairs = self.mConflictResolver.mtBuildAndSolveProblem()
     
@@ -73,6 +74,18 @@ def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
         if receivedTypes not in self.mKnownRobotTypes:
             self.nwPrint("Unknown agent/robot type sent!!", self.mRequestTimeStamp, False, True)
             return True
+    
+    tempSet = set()
+    tempSet.add(len(self.mListOfAgentIds))
+    tempSet.add(len(self.mListOfRobotYaw))
+    tempSet.add(len(self.mListOfAgentTypes))
+    tempSet.add(len(self.mUseExtendedSafetyAtEnd))
+    if len(tempSet) > 1:
+        self.nwPrint("Dimension mismatch. Check agent ids, type, yaws, use extended safety ", True, True)
+        return True
+    if list(tempSet)[0] == 0:
+        self.nwPrint("Empty. Check agent ids, type, yaws, use extended safety ", True, True)
+        return True
     
     i = 0
     for path, orientationPath in zip(self.mGlobalShortestPathNames, self.mGlobalOrientationPathInfo):

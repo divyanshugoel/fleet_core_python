@@ -27,6 +27,7 @@ class puAnimator:
         self.mMinMapY = 0
         self.mTotalDrops = 0
         self.mSimTime = 0
+        self.mMinReservation, self.mNumReservation = [], []
 
         self.mMaxMapX = 0
         self.mMaxMapY = 0
@@ -68,6 +69,18 @@ class puAnimator:
         unit = int(unit/(0.038/self.mScale))
         return unit
     
+    def puPygameUnitToOrg(self, pixels):
+        """Convert pixels to meters
+
+        Args:
+            pixels (int): value
+
+        Returns:
+            float: meters
+        """
+        meters = pixels * (0.038 / self.mScale)
+        return meters
+
     def puToPygameX(self, x):
         """Convert x position to pixel considering origin and map offest
 
@@ -79,7 +92,7 @@ class puAnimator:
         """
         x = int((x - self.mMinMapX)/(0.038/self.mScale) + self.mOffestMapX)
         return x
-        
+    
     def puToPygameY(self, y):
         """Convert y position to pixel considering origin and map offest
 
@@ -91,6 +104,32 @@ class puAnimator:
         """
         y = int(self.mOffestMapY - (y - self.mMinMapY)/(0.038/self.mScale))
         return y
+
+    def puPygameXToOrg(self, xPixel):
+        """Convert x pixel position back to the original x position on the map.
+
+        Args:
+            xPixel (int): x position in pixels
+
+        Returns:
+            float: original x position
+        """
+        x = (xPixel - self.mOffestMapX) * (0.038 / self.mScale) + self.mMinMapX
+        return x
+
+
+    def puPygameYToOrg(self, yPixel):
+        """Convert y pixel position back to the original y position on the map.
+
+        Args:
+            yPixel (int): y position in pixels
+
+        Returns:
+            float: original y position
+        """
+        y = (self.mOffestMapY - yPixel) * (0.038 / self.mScale) + self.mMinMapY
+        return y
+
 
     def puGenerateRandomColor(self):
         """Random color generator
@@ -122,7 +161,7 @@ class puAnimator:
         self.mFont = pygame.font.Font('freesansbold.ttf', font)
         textCore = self.mFont.render(text, True, color[0], color[1])
         textCoreRect = textCore.get_rect()
-        textCoreRect.center = (pos[0], pos[1])
+        textCoreRect.center = (self.puToPygameX(pos[0]), self.puToPygameY(pos[1]))
         self.mScreen.blit(textCore, textCoreRect)
 
     def puFleetInfo(self,  mfootPrintLibVis):
@@ -147,22 +186,39 @@ class puAnimator:
                     pygame.draw.polygon(self.mScreen, pygame.Color("red"), violatedPosPygameUnit[3], 2)   
                 
     def puUI(self):
-        self.puTextPlot("Agents alive: " + str(self.mNumAgents), [self.mWidth/2, 20], [pygame.Color("gray"), pygame.Color("white")])
-        if self.mPause:
-            self.puTextPlot("Animation Paused", [self.mWidth/2+200, 20], [pygame.Color("white"), pygame.Color("red")])
-        else:
-            self.puTextPlot("Animation Running", [self.mWidth/2+200, 20], [pygame.Color("white"), pygame.Color("green")])
+        # Convert all text positions using puPygameXToOrg and puPygameYToOrg
+        textPosition = [self.puPygameXToOrg(self.mWidth / 2 - 800), self.puPygameYToOrg(20)]
+        self.puTextPlot("Agents alive: " + str(self.mNumAgents), textPosition, [pygame.Color("chartreuse3"), pygame.Color("white")])
 
-        self.puTextPlot("Reset View: HOME_KEY | Pause: SPACEBAR | Go back/forward: LEFT_KEY/RIGHT_KEY | Increase/decrease replay fps: UP_KEY/DOWN_KEY | Show Node Names: TAB_KEY", 
-                        [900, self.mHeight-20], [pygame.Color("black"), pygame.Color("white")])
-        self.puTextPlot("Wall Time: " + self.puDisplayElapsedTime(), [self.mWidth/2+10, 40], [pygame.Color("gray"), pygame.Color("white")])
-        self.puTextPlot("Sim Time/Frame: " + str(self.mSimTime), [self.mWidth/2-5, 60], [pygame.Color("gray"), pygame.Color("white")])
-        self.puTextPlot("Fastforward increment : " + str(round(self.mCounterStep, 2)), [self.mWidth/2-5, 80], [pygame.Color("gray"), pygame.Color("white")])
+        # Animation paused/running status
+        statusTextPos = [self.puPygameXToOrg(self.mWidth / 2 + 600), self.puPygameYToOrg(20)]
+        if self.mPause:
+            self.puTextPlot("Animation Paused", statusTextPos, [pygame.Color("white"), pygame.Color("red")])
+        else:
+            self.puTextPlot("Animation Running", statusTextPos, [pygame.Color("white"), pygame.Color("green")])
+
+        # Controls info
+        controlsTextPos = [self.puPygameXToOrg(900), self.puPygameYToOrg(self.mHeight - 20)]
+        self.puTextPlot("Reset View: HOME_KEY | Pause: SPACEBAR | Go back/forward: LEFT_KEY/RIGHT_KEY | Increase/decrease frame step: UP_KEY/DOWN_KEY | Show Node Names: TAB_KEY", 
+                        controlsTextPos, [pygame.Color("gray37"), pygame.Color("white")])
+
+        # Wall time
+        wallTimeTextPos = [self.puPygameXToOrg(self.mWidth / 2 - 500), self.puPygameYToOrg(20)]
+        self.puTextPlot("Wall Time: " + self.puDisplayElapsedTime(), wallTimeTextPos, [pygame.Color("gray37"), pygame.Color("white")])
+
+        # Simulation time/frame
+        simTimeTextPos = [self.puPygameXToOrg(self.mWidth / 2 - 80), self.puPygameYToOrg(20)]
+        self.puTextPlot("Sim Time/Frame: " + str(self.mSimTime), simTimeTextPos, [pygame.Color("deepskyblue"), pygame.Color("white")])
+
+        # Fast forward increment
+        fastForwardTextPos = [self.puPygameXToOrg(self.mWidth / 2 + 300), self.puPygameYToOrg(20)]
+        self.puTextPlot("Frame step : " + str(round(self.mCounterStep, 2)), fastForwardTextPos, [pygame.Color("gray37"), pygame.Color("white")])
+
 
     def puDisplayNodeNames(self, scene):
         if self.mShowNodeNames:
             for node in scene.mGraph.mNodeObjectList:            
-                self.puTextPlot(str(node.mName), [self.puToPygameX(node.mX), self.puToPygameY(node.mY)], [pygame.Color("gray"), pygame.Color("white")], 10)
+                self.puTextPlot(str(node.mName), [node.mX, node.mY], [pygame.Color("gray"), pygame.Color("white")], 10)
 
     def puMapPlot(self, scene):
         """Display entire map
@@ -183,9 +239,13 @@ class puAnimator:
             distToCursor = np.sqrt((self.mMouseX - self.puToPygameX(node.mX))**2 + (self.mMouseY - self.puToPygameY(node.mY))**2)
             
             if distToCursor <= self.puToPygameUnit(0.2):
-                self.puTextPlot("Node name = " + node.mName, [int(3*self.mWidth/4), int(self.mHeight/4)], [pygame.Color("gray"), pygame.Color("white")])
-                self.puTextPlot("Node type = " + node.mType, [int(3*self.mWidth/4), int(self.mHeight/4)+25], [pygame.Color("gray"), pygame.Color("white")])
-                self.puTextPlot("Node position = " + str(round(node.mX,2)) + ",  " + str(round(node.mY,2)), [int(3*self.mWidth/4), int(self.mHeight/4)+25], [pygame.Color("gray"), pygame.Color("white")])
+                nodeNamePos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4))]
+                self.puTextPlot("Node name = " + node.mName, nodeNamePos, [pygame.Color("gray"), pygame.Color("white")])
+                nodeTypePos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4)+25)]
+                self.puTextPlot("Node type = " + node.mType, nodeTypePos, [pygame.Color("gray"), pygame.Color("white")])
+                nodePosPos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4)+50)]
+                self.puTextPlot("Node position = (" + str(round(node.mX,2)) + "m,  " + str(round(node.mY,2)) + "m)", 
+                                nodePosPos, [pygame.Color("gray"), pygame.Color("white")])
 
             if scene.mPickNodeType in node.mType and all(n in node.mName for n in scene.mPickNodeName):
                 pygame.draw.circle(self.mScreen, pygame.Color("green"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
@@ -204,7 +264,7 @@ class puAnimator:
                                    self.puToPygameUnit(0.05), self.puToPygameUnit(0.2))
 
             if self.mShowNodeNames:
-                self.puTextPlot(str(node.mName), [self.puToPygameX(node.mX), self.puToPygameY(node.mY)], [pygame.Color("gray"), pygame.Color("white")], 10)
+                self.puTextPlot(str(node.mName), [node.mX, node.mY], [pygame.Color("gray"), pygame.Color("white")], 10)
 
         for edge in scene.mGraph.mEdgeObjectList:
             fromNodeX = self.puToPygameX(edge.mFromNode.mX)
@@ -214,6 +274,14 @@ class puAnimator:
      
             pygame.draw.line(self.mScreen, pygame.Color("gray"), (fromNodeX, fromNodeY), (toNodeX, toNodeY))
             self.puDrawArrow([fromNodeX, fromNodeY], [toNodeX, toNodeY])
+
+        for key in scene.mGraph.mZoneDict:
+            zone = scene.mGraph.mZoneDict[key]
+            for box in zone["boxes"]:
+                center = box["center"]
+                length, breadth = box["length"], box["breadth"]
+                self.puDrawRectangle(center, length, breadth, 0, pygame.Color("yellow"), False, 0.2)
+                self.puTextPlot(key, center, [pygame.Color("gray"), pygame.Color("white")], 12)
         
     def puDrawArrow(self, fromNodePos, toNodePos, color=pygame.Color("black"), width=3):
         fromNodeX, fromNodeY = fromNodePos
@@ -259,10 +327,11 @@ class puAnimator:
         pygame.draw.line(self.mScreen, color, (self.puToPygameX(fromNode.mX), self.puToPygameY(fromNode.mY)), 
                             (self.puToPygameX(toNode.mX), self.puToPygameY(toNode.mY)), self.puToPygameUnit(thickness))
         
-    def puDrawRectangle(self, center, length, breadth, yaw, color, notFill):
+    def puDrawRectangle(self, center, length, breadth, yaw, color, notFill, alpha = 1):
         surface = pygame.Surface((self.puToPygameUnit(length), 
                                       self.puToPygameUnit(breadth)), 
                                       pygame.SRCALPHA)
+        surface.set_alpha(alpha * 255)
         pygame.draw.rect(surface, color, (0, 0, self.puToPygameUnit(length), self.puToPygameUnit(breadth)), int(notFill))
         if notFill is False:
             pygame.draw.rect(surface, pygame.Color("black"), (0, 0, self.puToPygameUnit(length), self.puToPygameUnit(breadth)), 1)
@@ -296,6 +365,7 @@ class puAnimator:
             robots (list): robots in filed
             agents (list): agents in scenario
         """
+        loopIdx = 0
         for (robot, agent) in zip(robots, agents):
             # Draw robot rectangle with orientation
             self.puDrawRectangle([robot.mX, robot.mY], robot.mALength, robot.mBLength, robot.mTheta, self.mColors[robot.mId], False)
@@ -344,7 +414,7 @@ class puAnimator:
                             radius = radius = np.sqrt(robot.mALength**2 + robot.mBLength**2)/ 2
                             pygame.draw.circle(self.mScreen, self.mColors[robot.mId], (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
                                self.puToPygameUnit(radius), 1)
-                        self.puTextPlot(str(copyOrientatioNode), [self.puToPygameX(node.mX), self.puToPygameY(node.mY)], [pygame.Color("black"), pygame.Color("white")], 10)
+                        self.puTextPlot(str(copyOrientatioNode), [node.mX, node.mY], [pygame.Color("black"), pygame.Color("white")], 10)
                             
             
             # Draw robot's rectangle with safety
@@ -366,15 +436,19 @@ class puAnimator:
                                 self.puToPygameUnit(0.28), self.puToPygameUnit(0.28))
             
             if agent.mBehaviourState == "subgoal":
-                self.puTextPlot("HOLD", [self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)], 
+                self.puTextPlot("HOLD", [robot.mX, robot.mY], 
                                 [pygame.Color("black"), pygame.Color("white")], 8)
-
-           
-            self.puTextPlot(str(robot.mId), [self.puToPygameX(robot.mX + 0.3), self.puToPygameY(robot.mY + 0.2)], 
-                            [pygame.Color("black"), pygame.Color("white")], 12)
-
+            
+            self.puTextPlot("id: "+str(agent.mId), [robot.mX + 0.3, robot.mY + 0.2], 
+                                [pygame.Color("black"), pygame.Color("white")], 12)
+            
+            # if len(self.mMinReservation):
+            #     self.puTextPlot("(min,sol): ("+str(self.mMinReservation[loopIdx])+","+str(self.mNumReservation[loopIdx])+")", [robot.mX, robot.mY - 0.2], 
+            #                     [pygame.Color("black"), pygame.Color("white")], 12)
+            loopIdx+=1
+            
+                  
         
-                 
     def puAnimate(self, scene, robots, agents, totalDrops=-100, simTime=-100, mfootPrintLibVis=[], cyclicNodes=[]):
         """Main entry of displaying simulation
 
@@ -475,16 +549,23 @@ class puAnimator:
         globalOrientationPathInfo = [[[str(int(value)) if value != -100 else 'Rotation' for value in nodeYaw["value"]] for nodeYaw in orientationPath["nodeYaws"]] for orientationPath in request["agentOrientations"]]
         listOfAgentTypes = request["agentType"]
         reservationIndex = reply["numReservation"] 
+        minReservation = request["minReservation"]
         timestamp = str(rObj["timestamp"]).replace('_', ':')
         self.mNumAgents = len(listOfAgentIds)
         
+        self.mMinReservation = minReservation
+        self.mNumReservation = reservationIndex
 
         for i in range(len(listOfAgentIds)):
-            agent = ffAgent(listOfAgentIds[i], listOfAgentTypes[i], False)#useExtendedSafetyAtEnd[i])
+            if "nodesWithOnlyNormalSafety" in params:
+                if globalShortestPath[i][-1].mName in params["nodesWithOnlyNormalSafety"]:
+                    useExtendedSafetyAtEnd[i] = False
+
+            agent = ffAgent(listOfAgentIds[i], listOfAgentTypes[i], useExtendedSafetyAtEnd[i])
             robot = ruRobot(listOfAgentIds[i], listOfAgentTypes[i], 
                             params[listOfAgentTypes[i]]["robotDimension"],
                             params[listOfAgentTypes[i]]["robotSafety"],
-                            params[listOfAgentTypes[i]]["robotSafety"])#params[listOfAgentTypes[i]]["robotExtendedSafety"])
+                            params[listOfAgentTypes[i]]["robotExtendedSafety"])
             
             agent.mShortestPath = globalShortestPath[i]
             agent.mOrientationPath = globalOrientationPathInfo[i]
@@ -495,9 +576,9 @@ class puAnimator:
 
             agentsInScenario.append(agent)
             robotsInField.append(robot)
-            
+  
         self.puAnimate(scene, robotsInField, agentsInScenario, -100, timestamp)
-
+        
 
             
 

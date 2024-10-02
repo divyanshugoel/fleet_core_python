@@ -151,6 +151,43 @@ def mPopulateEdgeAdjacencyDictionary(self: 'mtGraph'):
                 self.mEdgeAdjacencyDict[edgeI.mName]["incoming"]["cost"].append(
                     np.fabs(angleI - angleJ))
                 
+def mtPopulateZoneDicitonary(self: 'mtGraph'):
+    """Populate zone dictionary
+    """
+    # Initialize dict
+    for zone in self.mZoneData:
+        # Process only critical zones
+        if zone["type"] == "critical":
+            boxArray = []
 
+            # Get all the boxes
+            for box in zone["boxes"]:
+                tempBoxArray = []
+                nodeNames = []
+
+                for corners in box:
+                    tempBoxArray.append([float(corners["x"]), float(corners["y"]), float(corners["z"])])
+                
+                # Calculate the minimum and maximum points
+                minPoint = np.min(tempBoxArray, axis=0)  # Minimum point (x_min, y_min, z_min)
+                maxPoint = np.max(tempBoxArray, axis=0)  # Maximum point (x_max, y_max, z_max)
+
+                # Calculate the center position as the midpoint between min and max points
+                centerPos = ((minPoint + maxPoint) / 2 )[:2]
+
+                # Calculate the diagonal as the Euclidean distance between the min and max points
+                diagonal = np.linalg.norm(maxPoint - minPoint)
+                searchRadius = 1.2*(diagonal / 2)
+
+                # Get nodes inside the rectangle
+                nearbyNodeIndices = self.mNodeQuadTree.query_ball_point(x=centerPos, r=searchRadius)
+                for idx in nearbyNodeIndices:
+                    nearbyNode = self.mNodeObjectList[idx]
+                    if (nearbyNode.mX >= minPoint[0] and nearbyNode.mX <= maxPoint[0] and 
+                        nearbyNode.mY >= minPoint[1] and nearbyNode.mY <= maxPoint[1]): 
+                        nodeNames.append(nearbyNode.mName)
+
+                boxArray.append({"center": centerPos, "length": maxPoint[0]-minPoint[0], "breadth": maxPoint[1]-minPoint[1]})
+            self.mZoneDict[zone["name"]] = {"boxes":boxArray, "listOfNodeNames":nodeNames}
                 
                 

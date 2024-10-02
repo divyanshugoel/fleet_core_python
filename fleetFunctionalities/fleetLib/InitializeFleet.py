@@ -36,25 +36,25 @@ def ffInitializeScenario(self: 'ffFleet'):
     self.mScene.scPopulateNodeTypes()
 
     # Either generate randomized start position or take it from the user when agents > 0
-    # if self.mNumAgentsInScenario:
-    #     if "cherry" in self.mParams["behaviourFlow"]:
+    if self.mNumAgentsInScenario:
+        if  self.mParams["cherryStartGoal"]:
 
-    #         # Store user start-goals and check their validity    
-    #         goalNodes = self.mParams[self.mMapName]["cherryGoalNodes"]
-    #         startNodes = self.mParams[self.mMapName]["cherryStartNodes"]
+            # Store user start-goals and check their validity    
+            goalNodes = self.mParams[self.mMapName]["cherryGoalNodes"]
+            startNodes = self.mParams[self.mMapName]["cherryStartNodes"]
 
-    #         if len(goalNodes) < self.mNumAgentsInScenario:
-    #             raise Exception("Not enough goals provided")
-    #         if len(startNodes) < self.mNumAgentsInScenario:
-    #             raise Exception("Not enough start provided")
+            if len(goalNodes) < self.mNumAgentsInScenario:
+                raise Exception("Not enough goals provided")
+            if len(startNodes) < self.mNumAgentsInScenario:
+                raise Exception("Not enough start provided")
             
-    #         for (startNode, goalNode) in zip(startNodes, goalNodes):
-    #             startNodeIndex = self.mScene.mGraph.mNodeExistDict[startNode]
-    #             goalNodeIndex = self.mScene.mGraph.mNodeExistDict[goalNode]
-    #             self.mCherryStartNodes.append(self.mScene.mGraph.mNodeObjectList[startNodeIndex])
-    #             self.mCherryGoalNodes.append(self.mScene.mGraph.mNodeObjectList[goalNodeIndex])
-    #     else:
-    self.mScene.scAssignRandomizedStart()
+            for (startNode, goalNode) in zip(startNodes, goalNodes):
+                startNodeIndex = self.mScene.mGraph.mNodeExistDict[startNode]
+                goalNodeIndex = self.mScene.mGraph.mNodeExistDict[goalNode]
+                self.mCherryStartNodes.append(self.mScene.mGraph.mNodeObjectList[startNodeIndex])
+                self.mCherryGoalNodes.append(self.mScene.mGraph.mNodeObjectList[goalNodeIndex])
+        else:
+            self.mScene.scAssignRandomizedStart()
 
 def ffInitializePlanner(self: 'ffFleet'):
     """Create path planner instance
