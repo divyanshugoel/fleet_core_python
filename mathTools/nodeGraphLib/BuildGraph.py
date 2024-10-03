@@ -98,7 +98,6 @@ def mPopulateNodeAdjacencyDictionary(self: 'mtGraph'):
         for nodeJ in self.mNodeObjectList:  
             if nodeI.mName != nodeJ.mName:
                 
-                
                 if (nodeI.mName, nodeJ.mName) in self.mEdgeExistDict:
                     self.mNodeAdjacencyDict[nodeI.mName]["outgoing"]["listOfNodeNames"].append(
                         nodeJ.mName)
@@ -114,6 +113,12 @@ def mPopulateNodeAdjacencyDictionary(self: 'mtGraph'):
                     self.mNodeAdjacencyDict[nodeI.mName]["incoming"]["yaw"].append(yaw)
                     self.mNodeAdjacencyDict[nodeI.mName]["incoming"]["cost"].append(
                         np.round(math.dist([nodeJ.mX,nodeJ.mY], [nodeI.mX,nodeI.mY]), 2))
+
+                    if nodeI.mType == "chargeDock" and nodeJ.mType == "charge":
+                        nodeI.mHasPredock = True
+                    
+                    if (nodeI.mType == "pick" or nodeI.mType == "drop" or nodeI.mType == "bin")  and nodeJ.mType == "predock":
+                        nodeI.mHasPredock = True
 
             self.mDistNodesDict[nodeI.mName, nodeJ.mName] = np.round(math.dist([nodeJ.mX,nodeJ.mY], 
                                                                                [nodeI.mX,nodeI.mY]), 

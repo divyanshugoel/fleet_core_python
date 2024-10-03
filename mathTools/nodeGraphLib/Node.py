@@ -8,5 +8,6 @@ class mtNode:
         self.mY = y
         self.mType = type
         self.mIndex = index
+        self.mHasPredock = False
 
 
