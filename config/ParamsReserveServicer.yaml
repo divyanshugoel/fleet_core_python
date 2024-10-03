@@ -17,7 +17,7 @@ decayWeight: 0.3
 mergeNodeWeight: -100             # if <= 0 merge nodes will be given default weights
 
 # scene/map parameters 
-mapFilePath: "/home/vivek/dev_ws/cpp_ws/veloce/fleet_core/assets/scene/Veloce.map" # Provide absolute path here
+mapFilePath: "/home/vivek/dev_ws/cpp_ws/veloce/fleet_core/assets/scene/Veloce_big_integrated_sim_fixed.map" # Provide absolute path here
 
 # footprint library parameters
 footPrintLibName: "footPrintLib"  # Write the json file name

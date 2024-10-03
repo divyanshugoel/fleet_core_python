@@ -29,9 +29,13 @@ def mtPopulateNodeAndEdges(self: 'mtGraph'):
         if self.mMaxMapY < float(tempNode[tempName]["position"]["y"]):
             self.mMaxMapY = float(tempNode[tempName]["position"]["y"])
 
+        linkedNodeNames = None
+        if "linkedNodes" in tempNode:
+            linkedNodeNames = tempNode["linkedNodes"]
+
         self.mNodeObjectList.append(
             mtNode(tempNode["name"], float(tempNode[tempName]["position"]["x"]), 
-                    float(tempNode[tempName]["position"]["y"]), tempNode["type"], tempNodeIndex))
+                    float(tempNode[tempName]["position"]["y"]), tempNode["type"], tempNodeIndex, linkedNodeNames))
 
         self.mNodeExistDict[tempNode["name"]] = tempNodeIndex
 
@@ -93,6 +97,10 @@ def mPopulateNodeAdjacencyDictionary(self: 'mtGraph'):
                                                                 "cost":[]},
                                                 "outgoing":{"listOfNodeNames":[], "yaw": [],
                                                                 "cost":[]}}
+        linkedNodeName = nodeI.mLinkedNodeName
+        if linkedNodeName is not None:
+            self.mNodeObjectList[self.mNodeExistDict[linkedNodeName]].mHasPredock = True
+
     # Populate dict
     for nodeI in self.mNodeObjectList:
         for nodeJ in self.mNodeObjectList:  
@@ -113,12 +121,6 @@ def mPopulateNodeAdjacencyDictionary(self: 'mtGraph'):
                     self.mNodeAdjacencyDict[nodeI.mName]["incoming"]["yaw"].append(yaw)
                     self.mNodeAdjacencyDict[nodeI.mName]["incoming"]["cost"].append(
                         np.round(math.dist([nodeJ.mX,nodeJ.mY], [nodeI.mX,nodeI.mY]), 2))
-
-                    if nodeI.mType == "chargeDock" and nodeJ.mType == "charge":
-                        nodeI.mHasPredock = True
-                    
-                    if (nodeI.mType == "pick" or nodeI.mType == "drop" or nodeI.mType == "bin")  and nodeJ.mType == "predock":
-                        nodeI.mHasPredock = True
 
             self.mDistNodesDict[nodeI.mName, nodeJ.mName] = np.round(math.dist([nodeJ.mX,nodeJ.mY], 
                                                                                [nodeI.mX,nodeI.mY]), 
