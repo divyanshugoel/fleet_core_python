@@ -1,0 +1,16 @@
+pygame
+cvxpy
+matplotlib
+numpy
+scipy
+mip
+scikit-learn
+pylint
+grpcio
+grpcio-tools
+networkx
+shapely
+protobuf==4.25.3
+colorama
+PyYAML
+PolygonCollision
