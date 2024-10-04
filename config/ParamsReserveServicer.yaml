@@ -21,6 +21,7 @@ mapFilePath: "/home/vivek/dev_ws/cpp_ws/veloce/fleet_core/assets/scene/Veloce_bi
 
 # footprint library parameters
 footPrintLibName: "footPrintLib"  # Write the json file name
+forceFootPrintFileName: "forceFootPrintNodes" 
 footPrintLookAhead: -100            # This value will force change if it is less than maximum reservation nodes (called mLookAheadPoints in c++)
 runFootPrintChecker: True         # Run this whenever the map or dimension changes
 bufferMergeNode: 0                # If merging is detected, then add constraints on (index of mergeNodes - buffer) 

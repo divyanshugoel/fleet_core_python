@@ -11,9 +11,23 @@ def mtBuildFootPrintConstraints(self: 'mtConflictResolver'):
     Returns:
         bool: True or False
     """
+    def writeConstraint(constraints: 'set', agentIList, agentJList, nodeIName, nodeJName):
+        for i in agentIList:
+            alreadyReservedCount = int(self.mtAlreadyReserved(nodeIName, i))
+            tempRowOne = np.zeros(self.mNumDecisionVariables)
+            tempRowOne[self.mAgentNodeIndexDict[i, nodeIName]] = 1
+            for k in agentJList:
+                if k != i:
+                    tempRowOne[self.mAgentNodeIndexDict[k, nodeJName]] = 1
+                    alreadyReservedCount += int(self.mtAlreadyReserved(nodeJName, k))
+                if alreadyReservedCount >= 2:
+                    break
+            if alreadyReservedCount < 2:
+                constraints.add(tuple(tempRowOne))
+
+    # Original footprint constraints
     tStart = time()
-    
-    constraints_set = set()
+    constraintsSet = set()
     for motionPair in itertools.combinations(self.mNodeMotionDict.keys(), 2):
         if (motionPair[0] + motionPair[1] not in self.mFootPrintViolatedLib and
             motionPair[1] + motionPair[0] not in self.mFootPrintViolatedLib):
@@ -29,35 +43,23 @@ def mtBuildFootPrintConstraints(self: 'mtConflictResolver'):
             if agentJList[0] == agentIList[0]:
                 continue
 
-        for i in agentIList:
-            alreadyReservedCount = int(self.mtAlreadyReserved(nodeIName, i))
-            tempRowOne = np.zeros(self.mNumDecisionVariables)
-            tempRowOne[self.mAgentNodeIndexDict[i, nodeIName]] = 1
-            for k in agentJList:
-                if k != i:
-                    tempRowOne[self.mAgentNodeIndexDict[k, nodeJName]] = 1
-                    alreadyReservedCount += int(self.mtAlreadyReserved(nodeJName, k))
-                if alreadyReservedCount >= 2:
-                    break
-            if alreadyReservedCount < 2:
-                constraints_set.add(tuple(tempRowOne))
+        writeConstraint(constraintsSet, agentIList, agentJList, nodeIName, nodeJName)
+        writeConstraint(constraintsSet, agentJList, agentIList, nodeJName, nodeIName)
 
-        for i in agentJList:
-            alreadyReservedCount = int(self.mtAlreadyReserved(nodeJName, i))
-            tempRowOne = np.zeros(self.mNumDecisionVariables)
-            tempRowOne[self.mAgentNodeIndexDict[i, nodeJName]] = 1
-            for k in agentIList:
-                if k != i:
-                    tempRowOne[self.mAgentNodeIndexDict[k, nodeIName]] = 1
-                    alreadyReservedCount += int(self.mtAlreadyReserved(nodeIName, k))
-                if alreadyReservedCount >= 2:
-                    break
-            if alreadyReservedCount < 2:
-                constraints_set.add(tuple(tempRowOne))
+    # Force footprint constraints
+    for nodePair in self.mForceFootPrintNodesSet:
+        nodeIName, nodeJName = nodePair
+        
+        if nodeIName not in self.mUniquePathNodeDict or nodeJName not in self.mUniquePathNodeDict:
+            continue
+        agentIList = np.asarray(self.mUniquePathNodeDict[nodeIName], dtype=int)[:, 1]
+        agentJList = np.asarray(self.mUniquePathNodeDict[nodeJName], dtype=int)[:, 1]
+        writeConstraint(constraintsSet, agentIList, agentJList, nodeIName, nodeJName)
+        writeConstraint(constraintsSet, agentJList, agentIList, nodeJName, nodeIName)
 
-    if constraints_set:
+    if constraintsSet:
         # Convert the set of tuples back to a NumPy array
-        constraints = np.array(list(constraints_set))
+        constraints = np.array(list(constraintsSet))
         self.mAFootPrintConstraints = constraints
         self.mBFootPrintConstraints = np.ones((len(constraints), 1))
 

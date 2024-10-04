@@ -31,6 +31,7 @@ class ffFleet:
         self.mMapName = self.mParams["mapName"]
         self.mPathPlannerName = self.mParams["pathPlanner"]
         self.mFootPrintLibFile = self.mParams["footPrintLibName"]
+        self.mForceFootPrintFile = self.mParams["forceFootPrintFileName"]
         self.mRunFootPrintChecker = self.mParams["runFootPrintChecker"] 
         self.mRobotTypes = self.mParams["robotTypes"]
         
@@ -64,6 +65,7 @@ class ffFleet:
         self.mReservedPathIndices = []
         self.mPathHistoryLower = []
         self.mPathHistoryUpper = []
+        self.mForceFootPrintNodesSet = {}
         self.mReplanHelpDict = {}
         self.mDeadlockPairs = {}
         self.mCommonFlowDict = {}

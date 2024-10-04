@@ -6,6 +6,7 @@ replayFileName: "[Simulated]Veloce2024-08-27 03:54.pickle" # paste the filename 
 
 # footprint library parameters
 footPrintLibName: "footPrintLib"
+forceFootPrintFileName: "forceFootPrintNodes"
 runFootPrintChecker: True
 yawRotationTolerance: 5
 footPrintLookAhead: 10
@@ -49,7 +50,7 @@ VELOCE:
   robotExtendedSafety: [2.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
   robotPercentDistance: 50
   robotGoalTolerance: [0.1, 5.0] # distance tolerance, theta tolerance
-  waitDuration: [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
+  waitDuration: [1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1]
   behaviourFlow: ["pick", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait"]
 
 # scenario parameters
