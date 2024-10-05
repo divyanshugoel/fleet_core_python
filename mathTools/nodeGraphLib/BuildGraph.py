@@ -19,30 +19,33 @@ def mtPopulateNodeAndEdges(self: 'mtGraph'):
     tempPoints = np.array([])
     for tempNodeIndex, tempNode in enumerate(self.mNodeData):
         
-        if self.mMinMapX > float(tempNode[tempName]["position"]["x"]):
-            self.mMinMapX = float(tempNode[tempName]["position"]["x"])
-        if self.mMinMapY > float(tempNode[tempName]["position"]["y"]):
-            self.mMinMapY = float(tempNode[tempName]["position"]["y"])
+        tempX = float(tempNode[tempName]["position"]["x"])
+        tempY = float(tempNode[tempName]["position"]["y"])
 
-        if self.mMaxMapX < float(tempNode[tempName]["position"]["x"]):
-            self.mMaxMapX = float(tempNode[tempName]["position"]["x"])
-        if self.mMaxMapY < float(tempNode[tempName]["position"]["y"]):
-            self.mMaxMapY = float(tempNode[tempName]["position"]["y"])
+        if self.mMinMapX > tempX:
+            self.mMinMapX = tempX
+        if self.mMinMapY > tempY:
+            self.mMinMapY = tempY
+
+        if self.mMaxMapX < tempX:
+            self.mMaxMapX = tempX
+        if self.mMaxMapY < tempY:
+            self.mMaxMapY = tempY
 
         linkedNodeNames = None
         if "linkedNodes" in tempNode:
             linkedNodeNames = tempNode["linkedNodes"]
 
         self.mNodeObjectList.append(
-            mtNode(tempNode["name"], float(tempNode[tempName]["position"]["x"]), 
-                    float(tempNode[tempName]["position"]["y"]), tempNode["type"], tempNodeIndex, linkedNodeNames))
+            mtNode(tempNode["name"], tempX, 
+                    tempY, tempNode["type"], tempNodeIndex, linkedNodeNames))
 
         self.mNodeExistDict[tempNode["name"]] = tempNodeIndex
 
         if tempPoints.size == 0:
-            tempPoints = np.array([float(tempNode[tempName]["position"]["x"]), float(tempNode[tempName]["position"]["y"])])
+            tempPoints = np.array([tempX, tempY])
         else:
-            tempPoints = np.vstack((tempPoints, np.array([float(tempNode[tempName]["position"]["x"]), float(tempNode[tempName]["position"]["y"])])))
+            tempPoints = np.vstack((tempPoints, np.array([tempX, tempY])))
     
     # NOTE WE CANNOT CHANGE THE NODEOBJECTLIST OTHERWISE WE NEED TO BUILD THE KD-TREE AGAIN
     self.mNodeQuadTree = KDTree(tempPoints)
@@ -172,18 +175,18 @@ def mtPopulateZoneDicitonary(self: 'mtGraph'):
                 tempBoxArray = []
 
                 for corners in box:
-                    tempBoxArray.append([float(corners["x"]), float(corners["y"]), float(corners["z"])])
-                
+                    tempBoxArray.append([float(corners["x"]) + self.mZoneOffsetX, float(corners["y"]) + self.mZoneOffsetY])
+
                 # Calculate the minimum and maximum points
-                minPoint = np.min(tempBoxArray, axis=0)  # Minimum point (x_min, y_min, z_min)
-                maxPoint = np.max(tempBoxArray, axis=0)  # Maximum point (x_max, y_max, z_max)
-
+                minPoint = np.min(tempBoxArray, axis=0)  # Minimum point (x_min, y_min)
+                maxPoint = np.max(tempBoxArray, axis=0)  # Maximum point (x_max, y_max)
+                
                 # Calculate the center position as the midpoint between min and max points
-                centerPos = ((minPoint + maxPoint) / 2 )[:2]
-
+                centerPos = (maxPoint + minPoint) / 2 
+                
                 # Calculate the diagonal as the Euclidean distance between the min and max points
                 diagonal = np.linalg.norm(maxPoint - minPoint)
-                searchRadius = 1.2*(diagonal / 2)
+                searchRadius = 1.4*(diagonal / 2)
 
                 # Get nodes inside the rectangle
                 nearbyNodeIndices = self.mNodeQuadTree.query_ball_point(x=centerPos, r=searchRadius)

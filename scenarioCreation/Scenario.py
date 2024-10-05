@@ -35,10 +35,15 @@ class scScenario:
                     encoding="utf-8") as mapFile:
                 nodeGraph = json.load(mapFile)
         
+        if "param" in nodeGraph:
+            zoneOffset = [float(nodeGraph["param"]["offsetPose"]["position"]["x"]), float(nodeGraph["param"]["offsetPose"]["position"]["y"])] 
+        else:
+            zoneOffset = [0, 0]
+            
         nodeData = {} if nodeGraph.get("nodes") is None else nodeGraph["nodes"]  
         edgeData = {} if nodeGraph.get("edges") is None else nodeGraph["edges"]  
         zoneData = {} if nodeGraph.get("zones") is None else nodeGraph["zones"]  
-        self.mGraph = mtGraph(nodeData, edgeData, zoneData)
+        self.mGraph = mtGraph(nodeData, edgeData, zoneData, zoneOffset)
 
         self.mAgentsInitPos = []
 
