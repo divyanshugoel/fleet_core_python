@@ -30,7 +30,7 @@ def ffReserveNodes(self: 'ffFleet'):
                                                 agentIds=self.mListOfAgentIds,
                                                 agentTypes=self.mListOfAgentTypes,
                                                 footPrintViolatedDict = self.mFootPrintViolatedLib,
-                                                forceFootPrintNodesDict = self.mForceFootPrintNodesSet,
+                                                forceFootPrintNodesSet = self.mForceFootPrintNodesSet,
                                                 agentOrientation=self.mGlobalOrientationPathInfo,
                                                 useExtendedSafetyAtEnd=useExtendedSafetyAtEnd,
                                                 zoneDict=self.mScene.mGraph.mZoneDict)
