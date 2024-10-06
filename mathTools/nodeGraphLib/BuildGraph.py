@@ -100,9 +100,10 @@ def mPopulateNodeAdjacencyDictionary(self: 'mtGraph'):
                                                                 "cost":[]},
                                                 "outgoing":{"listOfNodeNames":[], "yaw": [],
                                                                 "cost":[]}}
-        linkedNodeName = nodeI.mLinkedNodeName
-        if linkedNodeName is not None:
-            self.mNodeObjectList[self.mNodeExistDict[linkedNodeName]].mHasPredock = True
+        linkedNodeNames = nodeI.mLinkedNodeNames
+        for linkedNodeName in linkedNodeNames:
+            if linkedNodeName in self.mNodeExistDict:
+                self.mNodeObjectList[self.mNodeExistDict[linkedNodeName]].mHasPredock = True
 
     # Populate dict
     for nodeI in self.mNodeObjectList:
