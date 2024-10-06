@@ -55,6 +55,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mReassignedGoalDict = {}
         self.mFootPrintViolatedLib = {}
         self.mAgentPresentDict = {}
+        self.mZoneSolutionDict = {}
         self.mAgentPresentDictCleared = False
 
         self.mRequestReplyLogger = None
@@ -105,6 +106,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mReassignedGoalDict = {}
         self.mListOfRobotYaw = []
         self.mAgentStartDict = {}
+        self.mZoneSolutionDict = {}
 
     def nwInitializeScene(self):
         """Initialize scene
@@ -184,7 +186,8 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         combinedJson = {
             'request': json.loads(requestJson),     # Convert JSON string to dictionary
             'reply': json.loads(replyJson),         # Convert JSON string to dictionary
-            'timestamp': self.mRequestTimeStamp
+            'timestamp': self.mRequestTimeStamp,
+            'zoneSolution': self.mZoneSolutionDict
         }
         self.mRequestReplyLogger.info(json.dumps(combinedJson))
 

@@ -36,7 +36,7 @@ def ffReserveNodes(self: 'ffFleet'):
                                                 zoneDict=self.mScene.mGraph.mZoneDict)
     
     # Call conflict resolver
-    tempReservedPathIndices, self.mDeadlockPairs = self.mConflictResolver.mtBuildAndSolveProblem()
+    tempReservedPathIndices, self.mDeadlockPairs, self.mZoneSolutionDict = self.mConflictResolver.mtBuildAndSolveProblem()
 
     # Append optimization time of conflict resolver
     if self.mConflictResolver.mSolutionFeasible != "infeasible":

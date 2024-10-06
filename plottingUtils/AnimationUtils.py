@@ -164,7 +164,17 @@ class puAnimator:
         textCoreRect.center = (self.puToPygameX(pos[0]), self.puToPygameY(pos[1]))
         self.mScreen.blit(textCore, textCoreRect)
 
-    def puFleetInfo(self,  mfootPrintLibVis):
+    def puFleetInfo(self, zoneSolutionDict, mfootPrintLibVis):
+
+        cellX, cellY = self.mWidth / 2 + 300, 200
+        self.puTextPlot("Zone name", [self.puPygameXToOrg(cellX), self.puPygameYToOrg(cellY)], [pygame.Color("black"), pygame.Color("white")], 13)
+        self.puTextPlot("Assigned agent", [self.puPygameXToOrg(cellX+100), self.puPygameYToOrg(cellY)], [pygame.Color("black"), pygame.Color("white")], 13)
+        for zone, agent in zoneSolutionDict.items():
+            cellY+=30
+            self.puTextPlot(str(zone), [self.puPygameXToOrg(cellX), self.puPygameYToOrg(cellY)], [pygame.Color("gray37"), pygame.Color("white")], 11)
+            self.puTextPlot(str(agent),[self.puPygameXToOrg(cellX+100), self.puPygameYToOrg(cellY)], [pygame.Color("gray37"), pygame.Color("white")], 11)
+
+
         if len(mfootPrintLibVis) != 0:
             if len(self.mFPkeys) == 0:
                 self.mFPkeys = list(mfootPrintLibVis.keys())
@@ -449,7 +459,7 @@ class puAnimator:
             
                   
         
-    def puAnimate(self, scene, robots, agents, totalDrops=-100, simTime=-100, mfootPrintLibVis=[], cyclicNodes=[]):
+    def puAnimate(self, scene, robots, agents, totalDrops=-100, simTime=-100, zoneSolutionDict={}, mfootPrintLibVis=[]):
         """Main entry of displaying simulation
 
         Args:
@@ -518,7 +528,7 @@ class puAnimator:
             self.mScreen.fill('white')    
             self.puMapPlot(scene)
             self.puUI()
-            self.puFleetInfo(mfootPrintLibVis)
+            self.puFleetInfo(zoneSolutionDict, mfootPrintLibVis)
             if self.mNumAgents:
                 self.puRobotsAgentsPlot(robots, agents)
             self.puDisplayNodeNames(scene)   
@@ -538,6 +548,7 @@ class puAnimator:
     
         request = rObj["request"]
         reply = rObj["reply"]
+        zoneSolutionDict = rObj["zoneSolution"]
 
         listOfAgentIds = request["id"]
         listOfRobotYaw = request["currentYaw"]
@@ -577,7 +588,7 @@ class puAnimator:
             agentsInScenario.append(agent)
             robotsInField.append(robot)
   
-        self.puAnimate(scene, robotsInField, agentsInScenario, -100, timestamp)
+        self.puAnimate(scene, robotsInField, agentsInScenario, -100, timestamp, zoneSolutionDict)
         
 
             

@@ -67,6 +67,7 @@ class ffFleet:
         self.mPathHistoryUpper = []
         self.mForceFootPrintNodesSet = {}
         self.mReplanHelpDict = {}
+        self.mZoneSolutionDict = {}
         self.mDeadlockPairs = {}
         self.mCommonFlowDict = {}
         self.mfootPrintLibVis = {}

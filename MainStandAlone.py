@@ -127,7 +127,7 @@ while animator.mAnimating:
                 print(Fore.MAGENTA + str(time()) + "\t" + "[Simulator]: End of replay!")
                             
     # Animate simulation
-    animator.puAnimate(scene=scene, robots=robotsInField, agents=agentsInScenario, totalDrops=totalDrops, simTime=round(simTime,2), cyclicNodes=cyclicNodes)
+    animator.puAnimate(scene=scene, robots=robotsInField, agents=agentsInScenario, totalDrops=totalDrops, simTime=round(simTime,2), zoneSolutionDict=fleet.mZoneSolutionDict)
 # Save simulation data if wanted
 if saveDataSimulation:
     if not replaySimulation or instanceReplay:

@@ -35,7 +35,7 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
                                                 useExtendedSafetyAtEnd=self.mUseExtendedSafetyAtEnd,
                                                 zoneDict=self.mScene.mGraph.mZoneDict)
         # Call conflict resolver
-        self.mReservedPathIndices, self.mDeadlockPairs = self.mConflictResolver.mtBuildAndSolveProblem()
+        self.mReservedPathIndices, self.mDeadlockPairs, self.mZoneSolutionDict = self.mConflictResolver.mtBuildAndSolveProblem()
     
     # Build cpp reply
     reply = self.nwBuildReply(invalidInput)
