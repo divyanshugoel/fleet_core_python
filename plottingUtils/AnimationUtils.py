@@ -29,6 +29,8 @@ class puAnimator:
         self.mTotalDrops = 0
         self.mSimTime = 0
         self.mMinReservation, self.mNumReservation = [], []
+        self.mNodesWithOnlyNormalSafety = []
+        self.mNodesWithNoSafety = []
 
         self.mMaxMapX = 0
         self.mMaxMapY = 0
@@ -409,38 +411,47 @@ class puAnimator:
                     copyOrientatioNode = copy.deepcopy(agent.mOrientationPath[i])
                     if "Rotation" in copyOrientatioNode:
                         copyOrientatioNode.remove("Rotation")
+
                     for k in range(0, len(agent.mOrientationPath[i])):
                         if agent.mOrientationPath[i][k] != "Rotation":
                             footprintRotation = np.deg2rad(float(agent.mOrientationPath[i][k]))
-                            if agent.mUseExtendedSafetyAtEnd and i == len(agent.mOrientationPath) - 1:
+                            if agent.mUseExtendedSafetyAtEnd and i == len(agent.mOrientationPath) - 1 and \
+                                (node.mName not in self.mNodesWithOnlyNormalSafety + self.mNodesWithNoSafety):
                                 offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontExtendedSafety-0.5*robot.mRearExtendedSafety], 
                                                                                [-0.5*robot.mLeftExtendedSafety+0.5*robot.mRightExtendedSafety]])
-                                self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontExtendedSafety+robot.mRearExtendedSafety, 
-                                    robot.mBLength+robot.mLeftExtendedSafety+robot.mRightExtendedSafety, footprintRotation, self.mColors[robot.mId], True)
-                            else:
+                                if i == 0:
+                                    self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontExtendedSafety+robot.mRearExtendedSafety, 
+                                        robot.mBLength+robot.mLeftExtendedSafety+robot.mRightExtendedSafety, footprintRotation, self.mColors[robot.mId], False, 0.5)
+                                else:
+                                    self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontExtendedSafety+robot.mRearExtendedSafety, 
+                                        robot.mBLength+robot.mLeftExtendedSafety+robot.mRightExtendedSafety, footprintRotation, self.mColors[robot.mId], True)
+                            elif node.mName not in self.mNodesWithNoSafety:
                                 offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontSafety-0.5*robot.mRearSafety], 
                                                                                [-0.5*robot.mLeftSafety+0.5*robot.mRightSafety]])
-                                self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontSafety+robot.mRearSafety, 
-                                    robot.mBLength+robot.mLeftSafety+robot.mRightSafety, footprintRotation, self.mColors[robot.mId], True)
+                                if i == 0:
+                                    self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontSafety+robot.mRearSafety, 
+                                        robot.mBLength+robot.mLeftSafety+robot.mRightSafety, footprintRotation, self.mColors[robot.mId], False, 0.3)
+                                else:
+                                    self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontSafety+robot.mRearSafety, 
+                                        robot.mBLength+robot.mLeftSafety+robot.mRightSafety, footprintRotation, self.mColors[robot.mId], True)
+                            else:
+                                if i == 0:
+                                    self.puDrawRectangle([node.mX, node.mY], robot.mALength, 
+                                        robot.mBLength, footprintRotation, self.mColors[robot.mId], False, 0.3)
+                                else:
+                                    self.puDrawRectangle([node.mX, node.mY], robot.mALength, 
+                                        robot.mBLength, footprintRotation, self.mColors[robot.mId], True)
                         else:
                             radius = radius = np.sqrt(robot.mALength**2 + robot.mBLength**2)/ 2
                             pygame.draw.circle(self.mScreen, self.mColors[robot.mId], (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
                                self.puToPygameUnit(radius), 1)
                         self.puTextPlot(str(copyOrientatioNode), [node.mX, node.mY], [pygame.Color("black"), pygame.Color("white")], 10)
                             
-            
-            # Draw robot's rectangle with safety
-            # offsetX, offsetY = self.mtRotationMatrix(robot.mTheta) @ np.array([[0.5*robot.mFrontSafety-0.5*robot.mRearSafety], 
-            #                                                                    [-0.5*robot.mLeftSafety+0.5*robot.mRightSafety]])
-            # self.puDrawRectangle([robot.mX + offsetX, robot.mY + offsetY], robot.mALength+robot.mFrontSafety+robot.mRearSafety, 
-            #                      robot.mBLength+robot.mLeftSafety+robot.mRightSafety, robot.mTheta, pygame.Color("black"), True)
 
             # Draw a circle for heading
             headX, headY = np.array([[robot.mX], [robot.mY]]) + self.mtRotationMatrix(robot.mTheta) @ np.array([[robot.mALength/2], 
                                     [0]]) 
             self.puDrawArrow([robot.mX, robot.mY], [headX[0], headY[0]], pygame.Color("white"), self.puToPygameUnit(robot.mBLength)/1.8)
-            # pygame.draw.circle(self.mScreen, pygame.Color("red"), (self.puToPygameX(headX[0]), self.puToPygameY(headY[0])), 
-            #                 self.puToPygameUnit(0.1), self.puToPygameUnit(0.1))
 
             if "dropping" in (agent.mBehaviourState, agent.mPreviousBehaviourState) :
                 pygame.draw.circle(self.mScreen, pygame.Color("white"), (self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)), 
@@ -571,8 +582,9 @@ class puAnimator:
 
         for i in range(len(listOfAgentIds)):
             if "nodesWithOnlyNormalSafety" in params:
-                if globalShortestPath[i][-1].mName in params["nodesWithOnlyNormalSafety"]:
-                    useExtendedSafetyAtEnd[i] = False
+                self.mNodesWithOnlyNormalSafety = params["nodesWithOnlyNormalSafety"]
+            if "nodesWithNoSafety":    
+                self.mNodesWithNoSafety = params["nodesWithNoSafety"]
 
             agent = ffAgent(listOfAgentIds[i], listOfAgentTypes[i], useExtendedSafetyAtEnd[i])
             robot = ruRobot(listOfAgentIds[i], listOfAgentTypes[i], 
