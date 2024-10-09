@@ -67,6 +67,9 @@ else:
                             dt=params["simulationDt"], delay=params["pygameDelay"], 
                             numAgents=fleetData[-1].mNumAgentsInScenario, 
                             counterLimits=replayCounterLimits)
+animator.mNodesWithNoSafety = params["nodesWithNoSafety"]
+animator.mNodesWithOnlyNormalSafety = params["nodesWithOnlyNormalSafety"]
+
 # Main loop
 while animator.mAnimating:
 

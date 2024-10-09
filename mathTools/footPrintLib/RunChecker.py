@@ -67,7 +67,7 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                 if yawA == "Rotation":
                     shapeNode = robotShapes[agentTypeA]["Rotation"]
                 else:
-                    if node.mHasPredock:
+                    if nodeA in self.mParams["nodesWithNoSafety"] or node.mHasPredock:
                         shapeNode = robotShapes[agentTypeA]["RectangularNoSafety"]
                         notesA = "(A: Safety off"
                     elif safetyTypeA == "Normal" or nodeA in self.mParams["nodesWithOnlyNormalSafety"]:
@@ -80,7 +80,7 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                 if yawB == "Rotation":
                     shapeNeighbourNode = robotShapes[agentTypeB]["Rotation"]
                 else:
-                    if neighbourNode.mHasPredock:
+                    if nodeB in self.mParams["nodesWithNoSafety"] or node.mHasPredock:
                         shapeNeighbourNode = robotShapes[agentTypeB]["RectangularNoSafety"]
                         notesB = "B: Safety off)"
                     elif safetyTypeB == "Normal" or nodeB in self.mParams["nodesWithOnlyNormalSafety"]:

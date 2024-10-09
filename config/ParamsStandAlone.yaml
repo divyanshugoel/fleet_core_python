@@ -7,12 +7,13 @@ replayFileName: "[Simulated]Veloce2024-08-27 03:54.pickle" # paste the filename 
 # footprint library parameters
 footPrintLibName: "footPrintLib"
 forceFootPrintFileName: "forceFootPrintNodes"
-runFootPrintChecker: True
+runFootPrintChecker: False
 yawRotationTolerance: 5
 footPrintLookAhead: 10
 bufferMergeNode: 0
 useExtendedSafetyAtEnd: True
 nodesWithOnlyNormalSafety: ["N80"]
+nodesWithNoSafety: ["N47"]
 
 # agent parameters
 numAgents: 8
