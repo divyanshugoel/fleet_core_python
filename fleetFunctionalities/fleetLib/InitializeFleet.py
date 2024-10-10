@@ -9,6 +9,7 @@ from mathTools.FootPrintViolateCheck import mtFootPrintViolateCheck
 from time import time
 import random
 import ast
+import os
 import json
 if TYPE_CHECKING:
     from fleetFunctionalities.Fleet import ffFleet
@@ -160,5 +161,17 @@ def ffrunFootPrintChecker(self: 'ffFleet'):
             # Store them in a frozenset
             self.mFootPrintViolatedLib = frozenset(convertedKeys)
             self.ffPrint("Footprint lib read and load success" + str(round(time() - startTime, 2)) + "s")
+    
+    startTime = time()
+    if os.path.exists(self.mForceFootPrintFile + ".json"):
+        with open(self.mForceFootPrintFile + ".json", 'r') as f:
+            data = json.load(f)
+
+            # Convert string keys to tuples
+            convertedKeys = (ast.literal_eval(key) for key in data.keys())
+
+            # Store them in a frozenset
+            self.mForceFootPrintNodesSet = frozenset(convertedKeys)
+            self.ffPrint("Force footprint nodes load success" + str(round(time() - startTime, 2)) + "s")
     
    

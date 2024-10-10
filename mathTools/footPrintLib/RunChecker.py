@@ -36,9 +36,12 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
         robotRadius = self.mParams[robotType]["robotRadius"]
         robotShapes[robotType] = {}
         robotShapes[robotType]["Rotation"] = self.mtMakeRotatingShape(robotDimension, robotRadius)
-        robotShapes[robotType]["Rectangular"] = self.mtMakeRectangularFootPrint(robotDimension, robotSafety)
-        robotShapes[robotType]["RectangularExtended"] = self.mtMakeRectangularFootPrint(robotDimension, robotExtendedSafety)
+        robotShapes[robotType]["RectangularNoSafety"] = self.mtMakeRectangularFootPrint(robotDimension, [0, 0, 0, 0])
+        robotShapes[robotType]["RectangularNormalSafety"] = self.mtMakeRectangularFootPrint(robotDimension, robotSafety)
+        robotShapes[robotType]["RectangularExtendedSafety"] = self.mtMakeRectangularFootPrint(robotDimension, robotExtendedSafety)
 
+    tempFootPrintViolatedLib = {}
+    tempFootPrintViolatedLib[("nodeA", "agentTypeA", "yawA", "safetyTypeA", "nodeB", "agentTypeB", "yawB", "safetyTypeB")] = "(Note A, Note B)"
     # Take a motion and check if neighbouring motions are violating or not
     checks = 0
     for node in self.mNodeObjectList:
@@ -57,32 +60,47 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                 if motionPairCombinedTuple in self.mFootPrintViolatedLib:
                     continue
                 
-                if motionPair[0][2] == "Rotation":
-                    shapeNode = robotShapes[motionPair[0][1]]["Rotation"]
-                else:
-                    if motionPair[0][3] == "Normal" or motionPair[0][0] in self.mParams["nodesWithOnlyNormalSafety"]:
-                        shapeNode = robotShapes[motionPair[0][1]]["Rectangular"]
-                    else:
-                        shapeNode = robotShapes[motionPair[0][1]]["RectangularExtended"]
+                nodeA, agentTypeA, yawA, safetyTypeA = motionPair[0]
+                nodeB, agentTypeB, yawB, safetyTypeB = motionPair[1]
+                notesA, notesB = "(A: ", "B: )"
 
-                if motionPair[1][2] == "Rotation":
-                    shapeNeighbourNode = robotShapes[motionPair[1][1]]["Rotation"]
+                if yawA == "Rotation":
+                    shapeNode = robotShapes[agentTypeA]["Rotation"]
                 else:
-                    if motionPair[1][3] == "Normal" or motionPair[1][0] in self.mParams["nodesWithOnlyNormalSafety"]:
-                        shapeNeighbourNode = robotShapes[motionPair[1][1]]["Rectangular"]
+                    if nodeA in self.mParams["nodesWithNoSafety"] or node.mHasPredock:
+                        shapeNode = robotShapes[agentTypeA]["RectangularNoSafety"]
+                        notesA = "(A: Safety off"
+                    elif safetyTypeA == "Normal" or nodeA in self.mParams["nodesWithOnlyNormalSafety"]:
+                        shapeNode = robotShapes[agentTypeA]["RectangularNormalSafety"]
+                        if safetyTypeA == "Extended":
+                            notesA = "(A: Extended safety overrided with normal"
                     else:
-                        shapeNeighbourNode = robotShapes[motionPair[1][1]]["RectangularExtended"]
+                        shapeNode = robotShapes[agentTypeA]["RectangularExtendedSafety"]
+
+                if yawB == "Rotation":
+                    shapeNeighbourNode = robotShapes[agentTypeB]["Rotation"]
+                else:
+                    if nodeB in self.mParams["nodesWithNoSafety"] or node.mHasPredock:
+                        shapeNeighbourNode = robotShapes[agentTypeB]["RectangularNoSafety"]
+                        notesB = "B: Safety off)"
+                    elif safetyTypeB == "Normal" or nodeB in self.mParams["nodesWithOnlyNormalSafety"]:
+                        shapeNeighbourNode = robotShapes[agentTypeB]["RectangularNormalSafety"]
+                        if safetyTypeB == "Extended":
+                            notesB = "B: Extended safety overrided with normal)"
+                    else:
+                        shapeNeighbourNode = robotShapes[agentTypeB]["RectangularExtendedSafety"]
 
                 overlappingPos = self.mtShapelySeparable(motionPair[0], shapeNode, motionPair[1], shapeNeighbourNode)
                 self.mFootPrintCheckedDict[motionPairCombinedTuple] = True
                 
                 if len(overlappingPos) != 0:
                     self.mFootPrintViolatedLib[motionPairCombinedTuple] = overlappingPos
+                    tempFootPrintViolatedLib[motionPairCombinedTuple] = notesA + ", " + notesB
 
             checks+=1
     
     # Convert dictionary keys to strings
-    stringKeyedDict = {str(key): True for key, value in self.mFootPrintViolatedLib.items()}
+    stringKeyedDict = {str(key): value for key, value in tempFootPrintViolatedLib.items()}
 
     # Dump the dictionary to a JSON file
     with open('footPrintLib.json', 'w') as json_file:

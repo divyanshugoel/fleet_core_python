@@ -67,6 +67,9 @@ else:
                             dt=params["simulationDt"], delay=params["pygameDelay"], 
                             numAgents=fleetData[-1].mNumAgentsInScenario, 
                             counterLimits=replayCounterLimits)
+animator.mNodesWithNoSafety = params["nodesWithNoSafety"]
+animator.mNodesWithOnlyNormalSafety = params["nodesWithOnlyNormalSafety"]
+
 # Main loop
 while animator.mAnimating:
 
@@ -127,7 +130,7 @@ while animator.mAnimating:
                 print(Fore.MAGENTA + str(time()) + "\t" + "[Simulator]: End of replay!")
                             
     # Animate simulation
-    animator.puAnimate(scene=scene, robots=robotsInField, agents=agentsInScenario, totalDrops=totalDrops, simTime=round(simTime,2), cyclicNodes=cyclicNodes)
+    animator.puAnimate(scene=scene, robots=robotsInField, agents=agentsInScenario, totalDrops=totalDrops, simTime=round(simTime,2), zoneSolutionDict=fleet.mZoneSolutionDict)
 # Save simulation data if wanted
 if saveDataSimulation:
     if not replaySimulation or instanceReplay:

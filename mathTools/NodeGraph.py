@@ -3,10 +3,10 @@
 class mtGraph:
     """Graph definition
     """
-    def __init__(self, nodeData, edgeData, zoneData = {}):
+    def __init__(self, nodeData, edgeData, zoneData = {}, zoneOffset = [0,0]):
         self.mMinMapX, self.mMaxMapX = [0, 0]
         self.mMinMapY, self.mMaxMapY = [0, 0]
-
+        self.mZoneOffsetX, self.mZoneOffsetY = zoneOffset
         self.mNodeData = nodeData
         self.mEdgeData = edgeData
         self.mZoneData = zoneData

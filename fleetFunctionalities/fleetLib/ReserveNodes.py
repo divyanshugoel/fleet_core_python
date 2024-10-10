@@ -30,12 +30,13 @@ def ffReserveNodes(self: 'ffFleet'):
                                                 agentIds=self.mListOfAgentIds,
                                                 agentTypes=self.mListOfAgentTypes,
                                                 footPrintViolatedDict = self.mFootPrintViolatedLib,
+                                                forceFootPrintNodesSet = self.mForceFootPrintNodesSet,
                                                 agentOrientation=self.mGlobalOrientationPathInfo,
                                                 useExtendedSafetyAtEnd=useExtendedSafetyAtEnd,
                                                 zoneDict=self.mScene.mGraph.mZoneDict)
     
     # Call conflict resolver
-    tempReservedPathIndices, self.mDeadlockPairs = self.mConflictResolver.mtBuildAndSolveProblem()
+    tempReservedPathIndices, self.mDeadlockPairs, self.mZoneSolutionDict = self.mConflictResolver.mtBuildAndSolveProblem()
 
     # Append optimization time of conflict resolver
     if self.mConflictResolver.mSolutionFeasible != "infeasible":
