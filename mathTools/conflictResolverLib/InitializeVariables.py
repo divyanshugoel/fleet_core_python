@@ -30,7 +30,7 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
                     
             # Store 'i' to indicate this node is present in agent 'i''s path
             self.mUniquePathNodeDict.setdefault(name, []).append(
-                                                np.sum(self.mNumDecisionVariablesPerAgent[:i]) + j)
+                                                [np.sum(self.mNumDecisionVariablesPerAgent[:i]) + j, i])
             
             # Store where node of agent i is indexed 
             self.mAgentNodeIndexDict[i, name] = int(np.sum(self.mNumDecisionVariablesPerAgent[:i]) + j)        

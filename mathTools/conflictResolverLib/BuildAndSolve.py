@@ -87,16 +87,29 @@ def mtBuildAndSolveProblem(self: 'mtConflictResolver'):
     self.mSolutionFeasible = prob.status
     
     solutionIndices = []
+    zoneSolutionDict = {}
     if self.mSolutionFeasible == "optimal":
         start, end = [0, 0]
         for i in range(len(self.mNumDecisionVariablesPerAgent)):
             end = int(self.mNumDecisionVariablesPerAgent[i])
             solutionIndices.append(np.sum(x.value[start:start+end]))
             start = start + end   
+
+        for zoneName in self.mZoneDict:
+            zoneData = self.mZoneDict[zoneName]
+            zoneAgents = zoneData["agents"]
+            zoneSolutionDict[zoneName] = []
+            if len(zoneAgents) == 1:
+                zoneSolutionDict[zoneName] = [str(self.mListOfAgentIds[zoneAgents[0]])]
+            if len(zoneAgents) > 1:
+                zoneIndices = zoneData["indices"]
+                for agent, index in zip(zoneAgents, zoneIndices):
+                    if x.value[index] == 1:
+                        zoneSolutionDict[zoneName].append(str(self.mListOfAgentIds[agent]))
     else: 
         self.mtPrint("No solution found!", True)
        
         for i in range(self.mNumAgents):
             solutionIndices.append(int(1))
     
-    return [solutionIndices, self.mDeadlockPairs]
+    return [solutionIndices, self.mDeadlockPairs, zoneSolutionDict]

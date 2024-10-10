@@ -16,7 +16,8 @@ def mtBuildCollisionAvoidanceConstraints(self: 'mtConflictResolver'):
                                           self.mNumDecisionVariables])
     i = 0
     for nodeName in self.mUniquePathNodeDict:
-        self.mACollisionAvoidance[i][list(map(int, self.mUniquePathNodeDict[nodeName]))] = 1
+        indices = np.asarray(self.mUniquePathNodeDict[nodeName], dtype=int)[:, 0]
+        self.mACollisionAvoidance[i][indices] = 1
         i += 1
 
     self.mBCollisionAvoidance = np.ones([len(self.mACollisionAvoidance), 1])

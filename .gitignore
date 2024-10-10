@@ -6,4 +6,5 @@ logs/
 # Python compiled files.
 *pyc
 footPrintLib.json
+forceFootPrintNodes.json
 cache.json

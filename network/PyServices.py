@@ -27,6 +27,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mMapFilePath = self.mParams["mapFilePath"]
         self.mIncorporateFootprint = self.mParams["useFootPrintConstraints"]
         self.mFootPrintLibFile = self.mParams["footPrintLibName"]
+        self.mForceFootPrintFile = self.mParams["forceFootPrintFileName"]
         self.mRunFootPrintChecker = self.mParams["runFootPrintChecker"] 
         self.mUseAgentPresentDictInTA = self.mParams["useAgentPresentDictInTA"]
         self.mKnownRobotTypes = self.mParams["robotTypes"]
@@ -49,10 +50,12 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mReservedPathIndices = []
         self.mPathHistoryLower = []
         self.mPathHistoryUpper = []
+        self.mForceFootPrintNodesSet = {}
         self.mDeadlockPairs = {}
         self.mReassignedGoalDict = {}
         self.mFootPrintViolatedLib = {}
         self.mAgentPresentDict = {}
+        self.mZoneSolutionDict = {}
         self.mAgentPresentDictCleared = False
 
         self.mRequestReplyLogger = None
@@ -103,6 +106,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mReassignedGoalDict = {}
         self.mListOfRobotYaw = []
         self.mAgentStartDict = {}
+        self.mZoneSolutionDict = {}
 
     def nwInitializeScene(self):
         """Initialize scene
@@ -132,6 +136,18 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
                     convertedKeys = (ast.literal_eval(key) for key in data.keys())
                     self.mFootPrintViolatedLib = frozenset(convertedKeys)
                     self.nwPrint("Footprint library read and load success (s): "+ str(round(time() - startTime, 2)))
+            
+            startTime = time()
+            if os.path.exists(self.mForceFootPrintFile + ".json"):
+                with open(self.mForceFootPrintFile + ".json", 'r') as f:
+                    data = json.load(f)
+
+                    # Convert string keys to tuples
+                    convertedKeys = (ast.literal_eval(key) for key in data.keys())
+
+                    # Store them in a frozenset
+                    self.mForceFootPrintNodesSet = frozenset(convertedKeys)
+                    self.nwPrint("Force footprint nodes load success" + str(round(time() - startTime, 2)) + "s")
 
     
     def nwSaveParams(self):
@@ -170,7 +186,8 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         combinedJson = {
             'request': json.loads(requestJson),     # Convert JSON string to dictionary
             'reply': json.loads(replyJson),         # Convert JSON string to dictionary
-            'timestamp': self.mRequestTimeStamp
+            'timestamp': self.mRequestTimeStamp,
+            'zoneSolution': self.mZoneSolutionDict
         }
         self.mRequestReplyLogger.info(json.dumps(combinedJson))
 

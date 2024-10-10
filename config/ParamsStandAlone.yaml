@@ -1,4 +1,4 @@
-verbose: 3        # 0 = nothing, 1 = simulation time, 2 = shortest path planner, 3 = conflict resolver, 4 = cyclic deadlock detector
+verbose: 0        # 0 = nothing, 1 = simulation time, 2 = shortest path planner, 3 = conflict resolver, 4 = cyclic deadlock detector
 saveSimulationTime: 100.0 
 saveSimulationData: True
 replaySimulation: False   # 0 = nothing, 1 = replay saved displayed data or replay from instance 
@@ -6,12 +6,14 @@ replayFileName: "[Simulated]Veloce2024-08-27 03:54.pickle" # paste the filename 
 
 # footprint library parameters
 footPrintLibName: "footPrintLib"
-runFootPrintChecker: True
+forceFootPrintFileName: "forceFootPrintNodes"
+runFootPrintChecker: False
 yawRotationTolerance: 5
 footPrintLookAhead: 10
 bufferMergeNode: 0
 useExtendedSafetyAtEnd: True
 nodesWithOnlyNormalSafety: ["N80"]
+nodesWithNoSafety: ["N47"]
 
 # agent parameters
 numAgents: 8
@@ -49,7 +51,7 @@ VELOCE:
   robotExtendedSafety: [2.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
   robotPercentDistance: 50
   robotGoalTolerance: [0.1, 5.0] # distance tolerance, theta tolerance
-  waitDuration: [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
+  waitDuration: [1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1]
   behaviourFlow: ["pick", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait", "drop", "wait"]
 
 # scenario parameters
@@ -58,7 +60,7 @@ simulationMaxTime: 200000000
 uniqueAssignment: False
 
 # scene/map parameters
-mapName: "Veloce"
+mapName: "Veloce_real"
 
 customBiTest: 
   startNodeTypeName: ["none", []] 
@@ -79,7 +81,7 @@ lenskartAMRModified:
   cherryGoalNodes: [OUTBOUND_052_narrowMove,
                     OUTBOUND_021_narrowMove]
 
-Veloce: 
+Veloce_real: 
   startNodeTypeName: ["none", [""]] 
   dropNodeTypeName: ["drop", [""]] 
   pickNodeTypeName: ["pick", [""]] 

@@ -30,11 +30,12 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
                                                 agentIds = self.mListOfAgentIds,
                                                 agentTypes=self.mListOfAgentTypes,
                                                 footPrintViolatedDict = self.mFootPrintViolatedLib,
+                                                forceFootPrintNodesSet = self.mForceFootPrintNodesSet,
                                                 agentOrientation=self.mGlobalOrientationPathInfo,
                                                 useExtendedSafetyAtEnd=self.mUseExtendedSafetyAtEnd,
                                                 zoneDict=self.mScene.mGraph.mZoneDict)
         # Call conflict resolver
-        self.mReservedPathIndices, self.mDeadlockPairs = self.mConflictResolver.mtBuildAndSolveProblem()
+        self.mReservedPathIndices, self.mDeadlockPairs, self.mZoneSolutionDict = self.mConflictResolver.mtBuildAndSolveProblem()
     
     # Build cpp reply
     reply = self.nwBuildReply(invalidInput)
