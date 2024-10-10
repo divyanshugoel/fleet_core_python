@@ -30,7 +30,8 @@ def allocateTasks(self: 'nwPyServicer', cppRequest, context):
             if taskRequest.id != pendingTask.id:
                 continue
     
-            if pendingTask.source == "":                    
+            if pendingTask.source == "":           
+                self.nwPrint("Task is rejected as source location not found")         
                 reply.requestResponseAvailable[indexR] = True
                 reply.correspondingTaskStatus[indexR] = nwTaskStatus.REJECT
                 reply.correspondingTaskIndex[indexR] = indexP
@@ -38,6 +39,7 @@ def allocateTasks(self: 'nwPyServicer', cppRequest, context):
                 continue
 
             if pendingTask.source != taskRequest.source:
+                self.nwPrint("Task is rejected as source location not matching")
                 reply.requestResponseAvailable[indexR] = True
                 reply.correspondingTaskStatus[indexR] = nwTaskStatus.REJECT
                 reply.correspondingTaskIndex[indexR] = indexP
@@ -45,6 +47,7 @@ def allocateTasks(self: 'nwPyServicer', cppRequest, context):
                 continue
 
             if pendingTask.destination == "":
+                self.nwPrint("Task is rejected as destination location not found")
                 reply.requestResponseAvailable[indexR] = True
                 reply.correspondingTaskStatus[indexR] = nwTaskStatus.REJECT
                 reply.correspondingTaskIndex[indexR] = indexP
@@ -56,10 +59,12 @@ def allocateTasks(self: 'nwPyServicer', cppRequest, context):
                 reply.correspondingTaskIndex[indexR] = indexP
 
                 if pendingTask.destination in destinationOccupiedDict and taskRequest.id != self.mAgentPresentDict[pendingTask.destination]: 
+                    self.nwPrint("Task is rejected as destination location is busy")
                     reply.correspondingTaskStatus[indexR] = nwTaskStatus.REJECT
                     reply.statusReason[indexR] = "Destination_Location_Is_Busy"
                     break
 
+                self.nwPrint("Task is allocated successfully")
                 reply.correspondingTaskStatus[indexR] = nwTaskStatus.ASSIGNED
                 reply.statusReason[indexR] = "Task_Allocated_Successfully"
                 destinationOccupiedDict[pendingTask.destination] = taskRequest.id
