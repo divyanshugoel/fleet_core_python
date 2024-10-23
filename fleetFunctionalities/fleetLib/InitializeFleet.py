@@ -160,7 +160,7 @@ def ffrunFootPrintChecker(self: 'ffFleet'):
 
             # Store them in a frozenset
             self.mFootPrintViolatedLib = frozenset(convertedKeys)
-            self.ffPrint("Footprint lib read and load success" + str(round(time() - startTime, 2)) + "s")
+            self.ffPrint("Footprint lib read and load success: " + str(round(time() - startTime, 2)) + "s")
     
     startTime = time()
     if os.path.exists(self.mForceFootPrintFile + ".json"):
@@ -172,6 +172,6 @@ def ffrunFootPrintChecker(self: 'ffFleet'):
 
             # Store them in a frozenset
             self.mForceFootPrintNodesSet = frozenset(convertedKeys)
-            self.ffPrint("Force footprint nodes load success" + str(round(time() - startTime, 2)) + "s")
+            self.ffPrint("Force footprint nodes load success: " + str(round(time() - startTime, 2)) + "s")
     
    

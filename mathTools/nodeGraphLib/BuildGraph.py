@@ -168,7 +168,7 @@ def mtPopulateZoneDicitonary(self: 'mtGraph'):
     # Initialize dict
     for zone in self.mZoneData:
         # Process only critical zones
-        if zone["type"] == "critical":
+        if zone["type"] == "singleOccupancy":
             boxArray = []
             nodeNames = []
             # Get all the boxes

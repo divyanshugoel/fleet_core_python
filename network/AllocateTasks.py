@@ -55,7 +55,7 @@ def allocateTasks(self: 'nwPyServicer', cppRequest, context):
                 reply.requestResponseAvailable[indexR] = True
                 reply.correspondingTaskIndex[indexR] = indexP
 
-                if pendingTask.destination in destinationOccupiedDict and taskRequest.id != self.mAgentPresentDict[pendingTask.destination]: 
+                if pendingTask.destination in destinationOccupiedDict and taskRequest.id != self.mAgentPresentDict.get(pendingTask.destination): 
                     reply.correspondingTaskStatus[indexR] = nwTaskStatus.REJECT
                     reply.statusReason[indexR] = "Destination_Location_Is_Busy"
                     break

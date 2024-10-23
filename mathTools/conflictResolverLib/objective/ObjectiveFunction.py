@@ -42,7 +42,9 @@ def mtBuildObjectiveFunction(self: 'mtConflictResolver'):
         for node, childs in self.mPathNodeGraph.items():
             if len(childs) >= 2:
                 indices = np.asarray(self.mUniquePathNodeDict[node], dtype=int)[:, 0]
-                self.mLinCost[indices] = self.mMergeNodeWeight
+                agents = np.asarray(self.mUniquePathNodeDict[node], dtype=int)[:, 1]
+                value = np.asarray([[max(1, self.mMergeNodeWeight / (1 + self.mAgentNodeIndexDict[ida, node]))] for ida in agents])
+                self.mLinCost[indices] = value
 
     # set weights for zone decision variables
     if len(self.mLinCost) != self.mNumDecisionVariables:
