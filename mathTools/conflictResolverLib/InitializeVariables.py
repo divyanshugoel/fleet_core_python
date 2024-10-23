@@ -36,7 +36,7 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
             self.mAgentNodeIndexDict[i, name] = int(np.sum(self.mNumDecisionVariablesPerAgent[:i]) + j)        
 
             if rotationFound and self.mUseReserveNextBeforeRotation:
-                if j < self.mRNRLookAhead and j >= self.mBPathHistoryLower[i][0]:
+                if j < self.mRNRLookAhead and j >= self.mBPathHistoryLower[i][0] + 1:
                     if inputIsString:
                         prevName = path[j - 1]
                     else:
