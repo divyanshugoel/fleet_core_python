@@ -73,7 +73,8 @@ class ffFleet:
         self.mfootPrintLibVis = {}
         self.mLatchActivationDict = {}
         self.mGroupPriorityDict = {}
-        self.mFootPrintViolatedLib = {}   
+        self.mFootPrintViolatedLib = {} 
+        self.mFootPrintViolatedLibNew = {}     
         self.mCyclicNodes = {}
     
     from .fleetLib.AssignGoalNode import ffAssignDropNode, ffAssignPickNode, ffAssignHospitalNode

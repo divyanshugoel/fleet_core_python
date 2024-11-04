@@ -15,6 +15,7 @@ class mtFootPrintViolateCheck():
 
         self.mFootPrintCheckedDict = {}
         self.mFootPrintViolatedLib = {}
+        self.mFootPrintViolatedLibNew = {}
         self.mNodeMotionDict = {}
         self.mMergeNodeLib = {}
         

@@ -93,7 +93,7 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                 overlappingPos = self.mtShapelySeparable(motionPair[0], shapeNode, motionPair[1], shapeNeighbourNode)
                 self.mFootPrintCheckedDict[motionPairCombinedTuple] = True
                 
-                if len(overlappingPos) != 0:
+                if len(overlappingPos) != 0 and node.mHasPredock != True and neighbourNode.mHasPredock != True:
                     self.mFootPrintViolatedLib[motionPairCombinedTuple] = overlappingPos
                     tempFootPrintViolatedLib[motionPairCombinedTuple] = notesA + ", " + notesB
 

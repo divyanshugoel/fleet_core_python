@@ -30,6 +30,7 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
                                                 agentIds = self.mListOfAgentIds,
                                                 agentTypes=self.mListOfAgentTypes,
                                                 footPrintViolatedDict = self.mFootPrintViolatedLib,
+                                                footPrintViolatedDictNew  = self.mFootPrintViolatedLibNew,
                                                 forceFootPrintNodesSet = self.mForceFootPrintNodesSet,
                                                 agentOrientation=self.mGlobalOrientationPathInfo,
                                                 useExtendedSafetyAtEnd=self.mUseExtendedSafetyAtEnd,

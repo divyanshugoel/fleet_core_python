@@ -157,9 +157,18 @@ def ffrunFootPrintChecker(self: 'ffFleet'):
 
             # Convert string keys to tuples
             convertedKeys = (ast.literal_eval(key) for key in data.keys())
-
-            # Store them in a frozenset
+            convertedKeysNew = set()
+            for key in data.keys():
+                self.nwPrint("Entry in json" + key)
+                data_tuple = ast.literal_eval(key)
+                new_tuple = tuple(item for index, item in enumerate(data_tuple) if index not in {2, 3, 6, 7})
+                convertedKeysNew.add(new_tuple)
+            
             self.mFootPrintViolatedLib = frozenset(convertedKeys)
+            self.mFootPrintViolatedLibNew = frozenset(convertedKeysNew)
+            with open('result.json', 'w') as fp:
+                json.dump(convertedKeysNew, fp)
+            
             self.ffPrint("Footprint lib read and load success" + str(round(time() - startTime, 2)) + "s")
     
     startTime = time()

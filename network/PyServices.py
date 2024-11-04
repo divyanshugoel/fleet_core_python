@@ -54,6 +54,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mDeadlockPairs = {}
         self.mReassignedGoalDict = {}
         self.mFootPrintViolatedLib = {}
+        self.mFootPrintViolatedLibNew = {}
         self.mAgentPresentDict = {}
         self.mZoneSolutionDict = {}
         self.mAgentPresentDictCleared = False
@@ -128,14 +129,22 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
                 # Run checker
                 self.mfootPrintLibVis = self.mFootPrintViolateChecker.mtRunShapelyChecker()
                 self.mFootPrintViolatedLib = frozenset(self.mfootPrintLibVis.keys())
-                self.nwPrint("Footprint library build and load success (s): " + str(round(time() - startTime, 2)))
+                self.nwPrint("Footprint library build and load success 1(s): " + str(round(time() - startTime, 2)))
             else:
                 self.nwPrint("Footprint library reading started!")
                 with open(self.mFootPrintLibFile + ".json", 'r') as f:
                     data = json.load(f)
                     convertedKeys = (ast.literal_eval(key) for key in data.keys())
+                    convertedKeysNew = set()
+                    for key in data.keys():
+                        self.nwPrint("Entry in json" + key)
+                        data_tuple = ast.literal_eval(key)
+                        new_tuple = tuple(item for index, item in enumerate(data_tuple) if index not in {2, 3, 6, 7})
+                        convertedKeysNew.add(new_tuple)
                     self.mFootPrintViolatedLib = frozenset(convertedKeys)
-                    self.nwPrint("Footprint library read and load success (s): "+ str(round(time() - startTime, 2)))
+                    self.mFootPrintViolatedLibNew = frozenset(convertedKeysNew)
+                    print(self.mFootPrintViolatedLibNew)
+                    self.nwPrint("Footprint library read and load success 2(s): "+ str(round(time() - startTime, 2)))
             
             startTime = time()
             if os.path.exists(self.mForceFootPrintFile + ".json"):

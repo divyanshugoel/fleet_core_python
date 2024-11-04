@@ -9,7 +9,7 @@ class mtConflictResolver:
     """
     def __init__(self, params, shortestPaths,
                  pathHistoryLower, pathHistoryUpper, agentIds, agentTypes, 
-                 footPrintViolatedDict, forceFootPrintNodesSet, agentOrientation, useExtendedSafetyAtEnd, zoneDict):
+                 footPrintViolatedDict, footPrintViolatedDictNew,forceFootPrintNodesSet, agentOrientation, useExtendedSafetyAtEnd, zoneDict):
         self.mParams = params
 
         self.mVerbose = self.mParams["verbose"]
@@ -31,6 +31,7 @@ class mtConflictResolver:
         self.mListOfAgentIds = agentIds
         self.mListOfAgentTypes = agentTypes
         self.mFootPrintViolatedLib = footPrintViolatedDict
+        self.mFootPrintViolatedLibNew = footPrintViolatedDictNew
         self.mOrientationsPath = agentOrientation
         self.mUseExtendedSafetyAtEnd = useExtendedSafetyAtEnd
         self.mZoneDict = deepcopy(zoneDict)
@@ -85,7 +86,7 @@ class mtConflictResolver:
     from .conflictResolverLib.constraints.InitialConditions import mtBuildInitialBoundaryConstraints
     from .conflictResolverLib.constraints.CollisionAvoidance import mtBuildCollisionAvoidanceConstraints
     from .conflictResolverLib.constraints.CriticalZoneConstraints import mtBuildCriticalZoneConstraints
-    from .conflictResolverLib.utils.priority.GetScenarioNodes import mtGetCommonPath, mtGetOpposingPath, mtGetMergingNodes, mtFirstCollision
+    from .conflictResolverLib.utils.priority.GetScenarioNodes import mtGetCommonPath, mtGetOpposingPath, mtGetMergingNodes,  mtGetMergingNodesNew, mtFirstCollision
     from .conflictResolverLib.BuildAndSolve import mtBuildAndSolveProblem
     from .conflictResolverLib.InitializeVariables import mtInitializeSolver
     from .conflictResolverLib.constraints.CyclicDeadlockAvoidance import mtBuildCyclicDeadlockAvoidanceConstraints

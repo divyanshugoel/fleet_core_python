@@ -25,6 +25,22 @@ def mtBuildFootPrintConstraints(self: 'mtConflictResolver'):
             if alreadyReservedCount < 2:
                 constraints.add(tuple(tempRowOne))
 
+    def writeFlowConstraint(constraints: 'set', agentIList, agentJList, nodeIName, nodeJName, nodeKName, nodeLName):
+        for i in agentIList:
+            alreadyReservedCount = int(self.mtAlreadyReserved(nodeIName, i))
+            tempRowOne = np.zeros(self.mNumDecisionVariables)
+            tempRowOne[self.mAgentNodeIndexDict[i, nodeIName]] = 1
+            for k in agentJList:
+                pathJ = self.mShortestPathsNames[k]
+                if k != i and  nodeLName in pathJ:
+                    tempRowOne[self.mAgentNodeIndexDict[k, nodeJName]] = 1
+                    alreadyReservedCount += int(self.mtAlreadyReserved(nodeJName, k))
+                if alreadyReservedCount >= 2:
+                    break
+            pathI = self.mShortestPathsNames[i]
+            if alreadyReservedCount < 2 and nodeKName in pathI:
+                constraints.add(tuple(tempRowOne))
+                
     # Original footprint constraints
     tStart = time()
     constraintsSet = set()
@@ -48,14 +64,19 @@ def mtBuildFootPrintConstraints(self: 'mtConflictResolver'):
 
     # Force footprint constraints
     for nodePair in self.mForceFootPrintNodesSet:
-        nodeIName, nodeJName = nodePair
+        nodeIName, nodeJName, nodeKName, nodeLName = nodePair
         
         if nodeIName not in self.mUniquePathNodeDict or nodeJName not in self.mUniquePathNodeDict:
             continue
+        
         agentIList = np.asarray(self.mUniquePathNodeDict[nodeIName], dtype=int)[:, 1]
         agentJList = np.asarray(self.mUniquePathNodeDict[nodeJName], dtype=int)[:, 1]
-        writeConstraint(constraintsSet, agentIList, agentJList, nodeIName, nodeJName)
-        writeConstraint(constraintsSet, agentJList, agentIList, nodeJName, nodeIName)
+        if nodeKName == 'None':
+            writeConstraint(constraintsSet, agentIList, agentJList, nodeIName, nodeJName)
+            writeConstraint(constraintsSet, agentJList, agentIList, nodeJName, nodeIName)
+        else:
+            writeFlowConstraint(constraintsSet, agentIList, agentJList, nodeIName, nodeJName, nodeKName, nodeLName)            
+            
 
     if constraintsSet:
         # Convert the set of tuples back to a NumPy array

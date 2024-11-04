@@ -22,8 +22,11 @@ def mtBuildMergeConstraints(self: 'mtConflictResolver'):
             if i == j:
                 continue
             
-            agentEntryPoint, agentCompetitorEntryPoint, opposing = \
-                self.mtGetMergingNodes(i, j)
+            startMergeIndexI, startMergeIndexJ,agentEntryPoint, agentCompetitorEntryPoint, opposing = \
+                self.mtGetMergingNodesNew(i, j)
+             
+            if opposing == -1: 
+                self.mtPrint(f"Merge constraints i:{i} j:{j} agentEntryPoint:{agentEntryPoint} agentCompetitorEntryPoint{agentCompetitorEntryPoint:} startMergeIndexI:{startMergeIndexI} startMergeIndexJ:{startMergeIndexJ}" )   
             
             if opposing == -100:
                 continue
