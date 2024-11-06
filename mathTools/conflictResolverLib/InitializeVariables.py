@@ -66,6 +66,8 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
             for zoneName in self.mZoneDict:
                 zoneData = self.mZoneDict[zoneName]
                 zoneData.setdefault("agents", [])  
+                zoneData.setdefault("allocatedAgents", [])  
+                zoneData.setdefault("unallocatedAgents", [])  
                            
                 # if agent id already present in the zone continue  
                 if i in zoneData["agents"]:
@@ -73,7 +75,10 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
                 # node passes through the zone, then add the agent
                 if name in zoneData["listOfNodeNames"]:
                     zoneData["agents"].append(i)
-              
+                    if(0 <= j < len(self.mBPathHistoryLower[i])):
+                        zoneData["allocatedAgents"].append(i)
+                    else:
+                        zoneData["unallocatedAgents"].append(i) 
 
         # Finally, store the list of node names
         self.mNodeMotionPathsNames.append(nodeMotionPathName)
