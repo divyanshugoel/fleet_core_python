@@ -14,43 +14,25 @@ def mtBuildCriticalZoneConstraints(self: 'mtConflictResolver'):
     tStart = time()
 
     occupancyConstraints = []
-    agentZoneMapConstraints = []
+    zoneCapacity = []
     for zoneName in self.mZoneDict:
         zoneData = self.mZoneDict[zoneName]
         
-        # only add constraints if this zone can have more than two agents
-        if len(zoneData["agents"]) < 1:
-            continue
-        
-        alreadyInZoneCount = {}
-        tempAgentZoneMapConstraints = []
-        for agent, zoneIndex in zip(zoneData["agents"], zoneData["indices"]):
-            # Map the agent's zone nodes with its zone decision variable
+        capacity = zoneData["zoneCapacity"] - len(zoneData["allocatedAgents"])        
+        tempRow = np.zeros(self.mNumDecisionVariables)                
+        for agent in zoneData["unallocatedAgents"]:
             path = self.mShortestPathsNames[agent]
-            agentZoneNodes = set(path).intersection(zoneData["listOfNodeNames"])
-        
-            tempRow = np.zeros([1, self.mNumDecisionVariables])
-            for node in agentZoneNodes:
-                tempRow[0][self.mAgentNodeIndexDict[agent, node]] = 1.0
-                if self.mtAlreadyReserved(node, agent):
-                    alreadyInZoneCount[agent] = True
-
-            tempRow[0][zoneIndex] = -len(agentZoneNodes)
-            tempAgentZoneMapConstraints.append(tempRow)
-            
-        # If more that one agents is already in the zone, do not add any constraints
-        if len(alreadyInZoneCount.keys()) > 1:
-            continue
-
-        agentZoneMapConstraints.extend(tempAgentZoneMapConstraints) 
-        tempRow = np.zeros([1, self.mNumDecisionVariables])
-        tempRow[0][zoneData["indices"]] = 1
+            node = next((element for element in path if element in zoneData["listOfNodeNames"]), None)
+            if node != None:
+                tempRow[self.mAgentNodeIndexDict[agent, node]] = 1
+          
         occupancyConstraints.append(tempRow)
+        zoneCapacity.append(max(0,capacity))
 
     if len(occupancyConstraints):
-        self.mBCriticalZoneConstraints = np.vstack((np.ones([len(occupancyConstraints), 1]), np.zeros([len(agentZoneMapConstraints), 1])))
-        allConstraints = occupancyConstraints + agentZoneMapConstraints
-        self.mACriticalZoneConstraints = np.vstack(allConstraints)
+        self.mACriticalZoneConstraints = np.vstack(occupancyConstraints)
+        np_array = np.array(zoneCapacity)
+        self.mBCriticalZoneConstraints = np_array.reshape(-1,1)  
     
     tEnd = time()
     if self.mVerbose == 3:

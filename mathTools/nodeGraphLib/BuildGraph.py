@@ -198,6 +198,4 @@ def mtPopulateZoneDicitonary(self: 'mtGraph'):
                         nodeNames.append(nearbyNode.mName)
 
                 boxArray.append({"center": centerPos, "length": maxPoint[0]-minPoint[0], "breadth": maxPoint[1]-minPoint[1]})
-            self.mZoneDict[zone["name"]] = {"boxes":boxArray, "listOfNodeNames":set(nodeNames)}
-                
-                
+            self.mZoneDict[zone["name"]] = {"boxes":boxArray, "listOfNodeNames":set(nodeNames), "zoneCapacity":zone["capacity"]}
