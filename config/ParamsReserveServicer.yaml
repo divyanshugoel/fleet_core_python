@@ -3,29 +3,34 @@ printConsole: True
 
 # logging
 logData: True
-maximumLogSize: 50 # in MB
-maximumLogFiles: 2    # This means there can be maximum of maximumLogFiles + 1 files with size 50 MB
+maximumLogSize: 800 # in MB
+maximumLogFiles: 10    # This means there can be maximum of maximumLogFiles + 1 files with size 50 MB
 
 # algorithm parameters
 useBlockBeforeGoal: False
 useBidirectionalConstraints: False
-useMergeConstraints: True
-useCriticalZoneConstraints: True
+useMergeConstraints: False
+useCriticalZoneConstraints: False
+useNOccupancyZoneConstraints: False
+useCoupledZoneConstraints: True
+useCoupledPathConstraints: True
 useFootPrintConstraints: True
 useReserveNextBeforeRotation: [False, 5]  # [turn on/off, lookahead]
 decayWeight: 0.3
 mergeNodeWeight: -100             # if <= 0 merge nodes will be given default weights
 
 # scene/map parameters 
-mapFilePath: "/home/jay.vala/data/Desktop/work/fleet_core_rms/fleet_core/assets/scene/Veloce_charger.map" # Provide absolute path here
+mapFilePath: "/home/jay.vala/data/Desktop/work/fleet_core_release_oct/fleet_core/assets/scene/Veloce_coupledzone_ishaaq.map" # Provide absolute path here
 
 # footprint library parameters
 footPrintLibName: "footPrintLib"  # Write the json file name
 forceFootPrintFileName: "forceFootPrintNodes" 
+forcedZoneConstraintsFileName: "forcedZones"
+forcedPathConstraintsFileName: "forcedPaths"
 footPrintLookAhead: -100            # This value will force change if it is less than maximum reservation nodes (called mLookAheadPoints in c++)
 runFootPrintChecker: True         # Run this whenever the map or dimension changes
 bufferMergeNode: 0                # If merging is detected, then add constraints on (index of mergeNodes - buffer) 
-nodesWithOnlyNormalSafety: ["N80", "N48", "N16", "N86"] # These nodes will only have normal safety
+nodesWithOnlyNormalSafety: ["N80", "N48", "N16", "N86", "N106", "N99"] # These nodes will only have normal safety
 nodesWithNoSafety: ["N163", "N164", "N165"] # The agents positioned at these nodes will NOT have any safety
 
 # task allocator
@@ -33,6 +38,7 @@ useAgentPresentDictInTA: False    # Task allocator will not assign an agent a ta
 
 # robot parameters
 robotTypes: ["VELOCE_V_1X7"]
+
 VELOCE_V_1X7:
   robotRadius: -100                 # if <= 0 then it will take diagonal/2
   robotDimension: [1.9, 1.05]       # length breadth

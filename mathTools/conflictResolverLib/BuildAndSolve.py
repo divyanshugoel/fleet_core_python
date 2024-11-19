@@ -39,10 +39,35 @@ def mtBuildAndSolveProblem(self: 'mtConflictResolver'):
 
     # Critical zone constraints
     if self.mUseCriticalZoneConstraints:
-        buildCriticalZoneSuccess = self.mtBuildCriticalZoneConstraints()
+        # buildCriticalZoneSuccess = self.mtBuildCriticalZoneConstraints()
+        buildCriticalZoneSuccess = self.mtBuildMyCriticalZoneConstraints()
         if buildCriticalZoneSuccess:
             matricesA.append(self.mACriticalZoneConstraints)
             vectorsB.append(self.mBCriticalZoneConstraints)
+    
+    # N-Occupancy zone constraints
+    if self.mUseNOccupancyZoneConstraints:
+        buildNOccupancyZoneSuccess = self.mtBuildMyNOccupancyConstraints()
+        if buildNOccupancyZoneSuccess:
+            matricesA.append(self.mANOccupancyConstraints)
+            vectorsB.append(self.mBNOccupancyConstraints)
+    
+    # Coupled-Zone constraints
+    if self.mUseCoupledZoneConstraints:
+        buildZoneReservationSuccess = self.mtBuildZoneReservationConstraints()
+        buildZoneExclusionSuccess = self.mtBuildZoneExclusionConstraints()
+        if buildZoneReservationSuccess and buildZoneExclusionSuccess:
+            matricesA.append(self.mAZoneReservationConstraints)
+            vectorsB.append(self.mBZoneReservationConstraints)
+            matricesA.append(self.mAZoneExclusionConstraints)
+            vectorsB.append(self.mBZoneExclusionConstraints)
+    
+    # Coupled-Path constraints
+    if self.mUseCoupledPathConstraints:
+        buildPathReservationExclusionSuccess = self.mtBuildPathReservationExclusionConstraints()
+        if  buildPathReservationExclusionSuccess:
+            matricesA.append(self.mAPathExclusionConstraints)
+            vectorsB.append(self.mBPathExclusionConstraints)
 
     # Bidirectional constraints
     if self.mUseBidirectionalConstraints:
@@ -95,18 +120,18 @@ def mtBuildAndSolveProblem(self: 'mtConflictResolver'):
             solutionIndices.append(np.sum(x.value[start:start+end]))
             start = start + end   
 
-        for zoneName in self.mZoneDict:
-            zoneData = self.mZoneDict[zoneName]
-            zoneAgents = zoneData["agents"]
-            zoneSolutionDict[zoneName] = []
-            if len(zoneAgents) == 1:
-                zoneSolutionDict[zoneName] = [str(self.mListOfAgentIds[zoneAgents[0]])]
-            if len(zoneAgents) > 1:
-                zoneIndices = zoneData["indices"]
-                for agent, index in zip(zoneAgents, zoneIndices):
-                    if x.value[index] == 1:
-                        zoneSolutionDict[zoneName].append(str(self.mListOfAgentIds[agent]))
-    else: 
+        # for zoneName in self.mZoneDict:
+        #     zoneData = self.mZoneDict[zoneName]
+        #     zoneAgents = zoneData["agents"]
+        #     zoneSolutionDict[zoneName] = []
+        #     if len(zoneAgents) == 1:
+        #         zoneSolutionDict[zoneName] = [str(self.mListOfAgentIds[zoneAgents[0]])]
+        #     if len(zoneAgents) > 1:
+        #         zoneIndices = zoneData["indices"]
+        #         for agent, index in zip(zoneAgents, zoneIndices):
+        #             if x.value[index] == 1:
+        #                 zoneSolutionDict[zoneName].append(str(self.mListOfAgentIds[agent]))
+    else:
         self.mtPrint("No solution found!", True)
        
         for i in range(self.mNumAgents):

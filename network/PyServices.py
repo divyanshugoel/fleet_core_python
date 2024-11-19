@@ -28,6 +28,8 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mIncorporateFootprint = self.mParams["useFootPrintConstraints"]
         self.mFootPrintLibFile = self.mParams["footPrintLibName"]
         self.mForceFootPrintFile = self.mParams["forceFootPrintFileName"]
+        self.mForcedZoneConstraintsFile = self.mParams["forcedZoneConstraintsFileName"]
+        self.mForcedPathConstraintsFile = self.mParams["forcedPathConstraintsFileName"]
         self.mRunFootPrintChecker = self.mParams["runFootPrintChecker"] 
         self.mUseAgentPresentDictInTA = self.mParams["useAgentPresentDictInTA"]
         self.mKnownRobotTypes = self.mParams["robotTypes"]
@@ -43,6 +45,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         
         self.mTotalTimeArr = []
         self.mGlobalShortestPathNames = []
+        self.mGlobalPathNames = []
         self.mGlobalOrientationPathInfo = []
         self.mUseExtendedSafetyAtEnd = []
         
@@ -51,6 +54,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mPathHistoryLower = []
         self.mPathHistoryUpper = []
         self.mForceFootPrintNodesSet = {}
+        self.mForcedZonesSet = {}
         self.mDeadlockPairs = {}
         self.mReassignedGoalDict = {}
         self.mFootPrintViolatedLib = {}
@@ -101,6 +105,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mPathHistoryUpper = []
         self.mListOfAgentIds = []
         self.mGlobalShortestPathNames = []
+        self.mGlobalPathNames = []
         self.mGlobalOrientationPathInfo = []
         self.mDeadlockPairs = {}
         self.mReassignedGoalDict = {}
@@ -143,11 +148,49 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
                     data = json.load(f)
 
                     # Convert string keys to tuples
-                    convertedKeys = (ast.literal_eval(key) for key in data.keys())
+                    convertedKeys = []
+                    for key in data.keys():
+                        nodePair = key.split()
+                        convertedKeys.append((nodePair[0], nodePair[1]))
 
                     # Store them in a frozenset
                     self.mForceFootPrintNodesSet = frozenset(convertedKeys)
-                    self.nwPrint("Force footprint nodes load success" + str(round(time() - startTime, 2)) + "s")
+                    self.nwPrint("Force footprint nodes load success " + str(round(time() - startTime, 2)) + "s")
+            
+            startTime = time()
+            if os.path.exists(self.mForcedZoneConstraintsFile + ".json"):
+                with open(self.mForcedZoneConstraintsFile + ".json", mode = 'r') as f:
+
+                    data = json.load(f)
+
+                    # Convert the keys to tuples, and store them in a list
+                    convertedKeys = []
+                    for key in data.keys():
+                        zones = key.split()
+                        for zoneI in zones:
+                            for zoneJ in zones:
+                                if zoneI == zoneJ:
+                                    continue
+                                convertedKeys.append((zoneI, zoneJ))
+                    
+                    # Store them in a frozenset
+                    self.mForcedZonesSet = frozenset(convertedKeys)
+                    self.nwPrint("Forced-Zones load success " + str(round(time() - startTime, 2)) + "s")
+
+            startTime = time()
+            if os.path.exists(self.mForcedPathConstraintsFile + ".json"):
+                with open(self.mForcedPathConstraintsFile + ".json", mode = 'r') as f:
+
+                    data = json.load(f)
+
+                    # Convert the keys to tuples, and store them in a list
+                    convertedKeys = []
+                    for key in data.keys():
+                        paths = key.split()
+                        convertedKeys.append((paths[0].split(','), paths[1].split(',')))
+                    
+                    self.mForcedPathsList = convertedKeys
+                    self.nwPrint("Forced-Paths load success " + str(round(time() - startTime, 2)) + "s")            
 
     
     def nwSaveParams(self):
@@ -181,8 +224,8 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         
     async def nwAsyncLogRequestReply(self, request, reply):
         """Asynchronously logs the provided reply data to a file."""
-        requestJson = MessageToJson(request, including_default_value_fields=True)
-        replyJson = MessageToJson(reply, including_default_value_fields=True)
+        requestJson = MessageToJson(request) #, including_default_value_fields=True)
+        replyJson = MessageToJson(reply) #, including_default_value_fields=True)
         combinedJson = {
             'request': json.loads(requestJson),     # Convert JSON string to dictionary
             'reply': json.loads(replyJson),         # Convert JSON string to dictionary
