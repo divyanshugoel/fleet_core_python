@@ -24,13 +24,16 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
     if not invalidInput:
         # Create conflict resolver instance
         self.mConflictResolver = mtConflictResolver(params=self.mParams,
-                                                shortestPaths=self.mGlobalShortestPathNames, 
+                                                shortestPaths=self.mGlobalShortestPathNames,
+                                                globalPaths=self.mGlobalPathNames, 
                                                 pathHistoryLower=self.mPathHistoryLower,
                                                 pathHistoryUpper=self.mPathHistoryUpper, 
                                                 agentIds = self.mListOfAgentIds,
                                                 agentTypes=self.mListOfAgentTypes,
                                                 footPrintViolatedDict = self.mFootPrintViolatedLib,
                                                 forceFootPrintNodesSet = self.mForceFootPrintNodesSet,
+                                                forcedZonesSet = self.mForcedZonesSet,
+                                                forcedPathsList = self.mForcedPathsList,
                                                 agentOrientation=self.mGlobalOrientationPathInfo,
                                                 useExtendedSafetyAtEnd=self.mUseExtendedSafetyAtEnd,
                                                 zoneDict=self.mScene.mGraph.mZoneDict)
@@ -65,6 +68,7 @@ def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
     self.mListOfAgentIds = cppRequest.id
     self.mListOfRobotYaw = cppRequest.currentYaw
     self.mGlobalShortestPathNames = [agentPath.name for agentPath in cppRequest.agentPaths]
+    self.mGlobalPathNames = [agentPath.name for agentPath in cppRequest.agentGlobalPaths]
     self.mGlobalOrientationPathInfo = [[[str(int(value)) if value != -100 else 'Rotation' for value in nodeYaw.value] for nodeYaw in orientationPath.nodeYaws] for orientationPath in cppRequest.agentOrientations]
     self.mPathHistoryUpper = [min(maxReservation, len(agentPath.name)) for maxReservation, agentPath in zip(cppRequest.maxReservation, cppRequest.agentPaths)]
     self.mPathHistoryLower = [min(minReservation, len(agentPath.name)) for minReservation, agentPath in zip(cppRequest.minReservation, cppRequest.agentPaths)]

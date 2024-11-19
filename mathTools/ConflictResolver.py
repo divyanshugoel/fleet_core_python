@@ -7,9 +7,9 @@ from colorama import Fore
 class mtConflictResolver:
     """Class ConflictResolution contains integer programming based algorithm 
     """
-    def __init__(self, params, shortestPaths,
+    def __init__(self, params, shortestPaths, globalPaths,
                  pathHistoryLower, pathHistoryUpper, agentIds, agentTypes, 
-                 footPrintViolatedDict, forceFootPrintNodesSet, agentOrientation, useExtendedSafetyAtEnd, zoneDict):
+                 footPrintViolatedDict, forceFootPrintNodesSet, forcedZonesSet, forcedPathsList, agentOrientation, useExtendedSafetyAtEnd, zoneDict):
         self.mParams = params
 
         self.mVerbose = self.mParams["verbose"]
@@ -23,9 +23,13 @@ class mtConflictResolver:
         self.mFootPrintLookAhead = self.mParams["footPrintLookAhead"]
         self.mUseBlockBeforeGoal = self.mParams["useBlockBeforeGoal"]
         self.mUseCriticalZoneConstraints = self.mParams["useCriticalZoneConstraints"]
+        self.mUseNOccupancyZoneConstraints = self.mParams["useNOccupancyZoneConstraints"]
+        self.mUseCoupledZoneConstraints = self.mParams["useCoupledZoneConstraints"]
+        self.mUseCoupledPathConstraints = self.mParams["useCoupledPathConstraints"]
         self.mUseGoalReassigner = False
 
         self.mShortestPaths = shortestPaths
+        self.mGlobalPaths = globalPaths
         self.mBPathHistoryLower = pathHistoryLower
         self.mBPathHistoryUpper = pathHistoryUpper
         self.mListOfAgentIds = agentIds
@@ -35,16 +39,20 @@ class mtConflictResolver:
         self.mUseExtendedSafetyAtEnd = useExtendedSafetyAtEnd
         self.mZoneDict = deepcopy(zoneDict)
         self.mForceFootPrintNodesSet = forceFootPrintNodesSet
+        self.mForcedZonesSet = forcedZonesSet
+        self.mForcedPathsList = forcedPathsList
 
         self.mNumAgents = 0
         self.mNumDecisionVariables = 0
         self.mNumAgentNodeDecisionVariables = 0
+        self.mNumAgentZoneDecisionVariables = 0
         self.mOptimizationTime = 0
         self.mSolutionFeasible = False
         self.mDeadlockAvoided = True
 
         self.mNumDecisionVariablesPerAgent = []
         self.mShortestPathsNames = []
+        self.mGlobalPathNames = []
         self.mNodeMotionPathsNames = []
 
         self.mLinCost = np.array([])
@@ -53,6 +61,14 @@ class mtConflictResolver:
         self.mBSequence = np.array([])
         self.mACriticalZoneConstraints = np.array([])
         self.mBCriticalZoneConstraints = np.array([])
+        self.mAZoneReservationConstraints = np.array([])
+        self.mBZoneReservationConstraints = np.array([])
+        self.mAZoneExclusionConstraints = np.array([])
+        self.mBZoneExclusionConstraints = np.array([])
+        self.mAPathExclusionConstraints = np.array([])
+        self.mBPathExclusionConstraints = np.array([])
+        self.mANOccupancyConstraints = np.array([])
+        self.mBNOccupancyConstraints = np.array([])
         self.mBSequence = np.array([])
         self.mAMergeConstraints = np.array([])
         self.mBMergeConstraints = np.array([])
@@ -73,6 +89,9 @@ class mtConflictResolver:
         self.mUniquePathNodeDict = {}
         self.mNodeMotionDict = {}
         self.mAgentNodeIndexDict = {}
+        self.mAgentPathIndexDict = {}
+        self.mAgentZoneIndexDict = {}
+        self.mAgentZoneNodesDict = {}
         self.mAgentStartDict = {}
         self.mAgentGoalDict = {}
         self.mDeadlockPairs = {}
@@ -85,6 +104,11 @@ class mtConflictResolver:
     from .conflictResolverLib.constraints.InitialConditions import mtBuildInitialBoundaryConstraints
     from .conflictResolverLib.constraints.CollisionAvoidance import mtBuildCollisionAvoidanceConstraints
     from .conflictResolverLib.constraints.CriticalZoneConstraints import mtBuildCriticalZoneConstraints
+    from .conflictResolverLib.constraints.MyCriticalZoneConstraints import mtBuildMyCriticalZoneConstraints
+    from .conflictResolverLib.constraints.NOccupancyConstraints import mtBuildMyNOccupancyConstraints
+    from .conflictResolverLib.constraints.ZoneReservationConstraints import mtBuildZoneReservationConstraints
+    from .conflictResolverLib.constraints.ZoneExclusionConstraints import mtBuildZoneExclusionConstraints
+    from .conflictResolverLib.constraints.PathReservationExclusionConstraints import mtIsSubPath, mtBuildPathReservationExclusionConstraints
     from .conflictResolverLib.utils.priority.GetScenarioNodes import mtGetCommonPath, mtGetOpposingPath, mtGetMergingNodes, mtFirstCollision
     from .conflictResolverLib.BuildAndSolve import mtBuildAndSolveProblem
     from .conflictResolverLib.InitializeVariables import mtInitializeSolver

@@ -30,7 +30,7 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
                     
             # Store 'i' to indicate this node is present in agent 'i''s path
             self.mUniquePathNodeDict.setdefault(name, []).append(
-                                                [np.sum(self.mNumDecisionVariablesPerAgent[:i]) + j, i])
+                                                [int(np.sum(self.mNumDecisionVariablesPerAgent[:i])) + j, i])
             
             # Store where node of agent i is indexed 
             self.mAgentNodeIndexDict[i, name] = int(np.sum(self.mNumDecisionVariablesPerAgent[:i]) + j)        
@@ -63,16 +63,16 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
                     self.mPathNodeGraph.setdefault(path[j].mName, []).append(path[j - 1].mName)
 
             # Check if the node passes through a zone
-            for zoneName in self.mZoneDict:
-                zoneData = self.mZoneDict[zoneName]
-                zoneData.setdefault("agents", [])  
+            # for zoneName in self.mZoneDict:
+            #     zoneData = self.mZoneDict[zoneName]
+            #     zoneData.setdefault("agents", [])  
                            
-                # if agent id already present in the zone continue  
-                if i in zoneData["agents"]:
-                    continue
-                # node passes through the zone, then add the agent
-                if name in zoneData["listOfNodeNames"]:
-                    zoneData["agents"].append(i)
+            #     # if agent id already present in the zone continue  
+            #     if i in zoneData["agents"]:
+            #         continue
+            #     # node passes through the zone, then add the agent
+            #     if name in zoneData["listOfNodeNames"]:
+            #         zoneData["agents"].append(i)
               
 
         # Finally, store the list of node names
@@ -87,13 +87,30 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
     self.mNumDecisionVariables = np.sum(self.mNumDecisionVariablesPerAgent)
 
     # Assign an index to each zone decision variable of each agent
-    for zoneName in self.mZoneDict:
-        zoneData = self.mZoneDict[zoneName]
-        zoneAgents = zoneData["agents"]
-        zoneData.setdefault("indices", [])
-        if len(zoneAgents) > 1:
-            zoneData["indices"].extend(range(self.mNumDecisionVariables, self.mNumDecisionVariables + len(zoneAgents)))
-        self.mNumDecisionVariables += len(zoneAgents)
+    # for zoneName in self.mZoneDict:
+    #     zoneData = self.mZoneDict[zoneName]
+    #     zoneAgents = zoneData["agents"]
+    #     zoneData.setdefault("indices", [])
+    #     if len(zoneAgents) > 1:
+    #         zoneData["indices"].extend(range(self.mNumDecisionVariables, self.mNumDecisionVariables + len(zoneAgents)))
+    #     self.mNumDecisionVariables += len(zoneAgents)
+
+    agentZoneVarIndex = self.mNumDecisionVariables
+    agentZoneVariablesCount = 0
+    for zoneName, zoneData in self.mZoneDict.items():
+        zoneNodes = zoneData['listOfNodeNames']
+        zoneData.setdefault('agents', [])
+        for i, path in enumerate(self.mShortestPathsNames):
+            commonNodes = list(zoneNodes.intersection(path))
+            if len(commonNodes):
+                self.mAgentZoneNodesDict[i, zoneName] = commonNodes
+                zoneData['agents'].append(i)
+                self.mAgentZoneIndexDict[i, zoneName] = agentZoneVarIndex
+                agentZoneVarIndex += 1
+                agentZoneVariablesCount += 1
+    
+    self.mNumAgentZoneDecisionVariables = agentZoneVariablesCount    
+    self.mNumDecisionVariables = self.mNumAgentNodeDecisionVariables + self.mNumAgentZoneDecisionVariables
     
     tEnd = time()
     if self.mVerbose == 3:

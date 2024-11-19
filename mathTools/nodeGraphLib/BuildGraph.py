@@ -169,6 +169,7 @@ def mtPopulateZoneDicitonary(self: 'mtGraph'):
     for zone in self.mZoneData:
         # Process only critical zones
         if zone["type"] == "singleOccupancy":
+            # capacity = int(zone["capacity"])
             boxArray = []
             nodeNames = []
             # Get all the boxes
@@ -198,6 +199,6 @@ def mtPopulateZoneDicitonary(self: 'mtGraph'):
                         nodeNames.append(nearbyNode.mName)
 
                 boxArray.append({"center": centerPos, "length": maxPoint[0]-minPoint[0], "breadth": maxPoint[1]-minPoint[1]})
-            self.mZoneDict[zone["name"]] = {"boxes":boxArray, "listOfNodeNames":set(nodeNames)}
+            self.mZoneDict[zone["name"]] = {"boxes":boxArray, "listOfNodeNames":set(nodeNames)} #, "capacity": capacity}
                 
                 

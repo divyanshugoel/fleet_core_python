@@ -31,6 +31,7 @@ if __name__ == "__main__":
     proto_files = [
         "common/node.proto",
         "common/path.proto",
+        "common/globalpath.proto",
         "task/task.proto",
         "communication/pyta.proto",
         "common/deadlock.proto",
