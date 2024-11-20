@@ -10,7 +10,7 @@ grpcio
 grpcio-tools
 networkx
 shapely
-protobuf==4.25.3
+protobuf==5.27.2
 colorama
 PyYAML
 PolygonCollision
