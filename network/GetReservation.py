@@ -139,7 +139,8 @@ def nwBuildReply(self: 'nwPyServicer', returnPreviousSolution=False):
     for id, sol, agentPath in zip(self.mListOfAgentIds, self.mReservedPathIndices, self.mGlobalShortestPathNames):
         reply.numReservation.append(int(sol))
         reply.id.append(id)
-        reply.startNodeNames.append(agentPath[0])
+        if(len(agentPath) != 0):
+            reply.startNodeNames.append(agentPath[0])
     
     # Give alternative goals for deadlock resolution
     for pair, pathList in self.mDeadlockPairs.items():
