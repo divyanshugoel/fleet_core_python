@@ -23,7 +23,6 @@ class mtConflictResolver:
         self.mFootPrintLookAhead = self.mParams["footPrintLookAhead"]
         self.mUseBlockBeforeGoal = self.mParams["useBlockBeforeGoal"]
         self.mUseCriticalZoneConstraints = self.mParams["useCriticalZoneConstraints"]
-        self.mUseNOccupancyZoneConstraints = self.mParams["useNOccupancyZoneConstraints"]
         self.mUseCoupledZoneConstraints = self.mParams["useCoupledZoneConstraints"]
         self.mUseCoupledPathConstraints = self.mParams["useCoupledPathConstraints"]
         self.mUseGoalReassigner = False
@@ -67,8 +66,6 @@ class mtConflictResolver:
         self.mBZoneExclusionConstraints = np.array([])
         self.mAPathExclusionConstraints = np.array([])
         self.mBPathExclusionConstraints = np.array([])
-        self.mANOccupancyConstraints = np.array([])
-        self.mBNOccupancyConstraints = np.array([])
         self.mBSequence = np.array([])
         self.mAMergeConstraints = np.array([])
         self.mBMergeConstraints = np.array([])
@@ -104,8 +101,6 @@ class mtConflictResolver:
     from .conflictResolverLib.constraints.InitialConditions import mtBuildInitialBoundaryConstraints
     from .conflictResolverLib.constraints.CollisionAvoidance import mtBuildCollisionAvoidanceConstraints
     from .conflictResolverLib.constraints.CriticalZoneConstraints import mtBuildCriticalZoneConstraints
-    from .conflictResolverLib.constraints.MyCriticalZoneConstraints import mtBuildMyCriticalZoneConstraints
-    from .conflictResolverLib.constraints.NOccupancyConstraints import mtBuildMyNOccupancyConstraints
     from .conflictResolverLib.constraints.ZoneReservationConstraints import mtBuildZoneReservationConstraints
     from .conflictResolverLib.constraints.ZoneExclusionConstraints import mtBuildZoneExclusionConstraints
     from .conflictResolverLib.constraints.PathReservationExclusionConstraints import mtIsSubPath, mtBuildPathReservationExclusionConstraints

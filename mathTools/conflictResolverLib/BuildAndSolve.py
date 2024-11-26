@@ -39,18 +39,10 @@ def mtBuildAndSolveProblem(self: 'mtConflictResolver'):
 
     # Critical zone constraints
     if self.mUseCriticalZoneConstraints:
-        # buildCriticalZoneSuccess = self.mtBuildCriticalZoneConstraints()
-        buildCriticalZoneSuccess = self.mtBuildMyCriticalZoneConstraints()
+        buildCriticalZoneSuccess = self.mtBuildCriticalZoneConstraints()
         if buildCriticalZoneSuccess:
             matricesA.append(self.mACriticalZoneConstraints)
             vectorsB.append(self.mBCriticalZoneConstraints)
-    
-    # N-Occupancy zone constraints
-    if self.mUseNOccupancyZoneConstraints:
-        buildNOccupancyZoneSuccess = self.mtBuildMyNOccupancyConstraints()
-        if buildNOccupancyZoneSuccess:
-            matricesA.append(self.mANOccupancyConstraints)
-            vectorsB.append(self.mBNOccupancyConstraints)
     
     # Coupled-Zone constraints
     if self.mUseCoupledZoneConstraints:
