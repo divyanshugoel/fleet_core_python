@@ -92,6 +92,8 @@ class mtConflictResolver:
         self.mAgentStartDict = {}
         self.mAgentGoalDict = {}
         self.mDeadlockPairs = {}
+        self.mNRDReasons = []
+        self.mDeadlocks = []
         
     from .conflictResolverLib.objective.ObjectiveFunction import mtBuildObjectiveFunction
     from .conflictResolverLib.constraints.Sequence import mtBuildSequenceConstraints
@@ -104,6 +106,7 @@ class mtConflictResolver:
     from .conflictResolverLib.constraints.ZoneReservationConstraints import mtBuildZoneReservationConstraints
     from .conflictResolverLib.constraints.ZoneExclusionConstraints import mtBuildZoneExclusionConstraints
     from .conflictResolverLib.constraints.PathReservationExclusionConstraints import mtIsSubPath, mtBuildPathReservationExclusionConstraints
+    from .conflictResolverLib.deadlockDetector.DeadlockDetector import mtDeadlockDetect
     from .conflictResolverLib.utils.priority.GetScenarioNodes import mtGetCommonPath, mtGetOpposingPath, mtGetMergingNodes, mtFirstCollision
     from .conflictResolverLib.BuildAndSolve import mtBuildAndSolveProblem
     from .conflictResolverLib.InitializeVariables import mtInitializeSolver

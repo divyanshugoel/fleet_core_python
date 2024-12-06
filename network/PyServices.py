@@ -7,6 +7,7 @@ import json
 import logging
 import datetime
 import pickle
+import itertools
 cr = os.getcwd() + "/network"
 sys.path.append(cr)
 sys.dont_write_bytecode = True
@@ -56,6 +57,8 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mForceFootPrintNodesSet = {}
         self.mForcedZonesSet = {}
         self.mDeadlockPairs = {}
+        self.mDeadlocks = []
+        self.mNRDReasons = []
         self.mReassignedGoalDict = {}
         self.mFootPrintViolatedLib = {}
         self.mAgentPresentDict = {}
@@ -80,7 +83,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
     from .AllocateTasks import allocateTasks    
     from .GoalReassignment import reassignGoal
     
-    def nwPrint(self, text, timeStamp="", overridePrint = False, critical = False):
+    def nwPrint(self, text, timeStamp="", overridePrint = False, critical = False, warning = False):
         """Print and/or log 
 
         Args:
@@ -92,7 +95,9 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
             timeStamp = datetime.datetime.now().isoformat(timespec='milliseconds').replace('T', ' ')
         textToShow = timeStamp + "\t" + "[PyServicer]: " + text
         if self.mPrintConsole or overridePrint:
-            if not critical:
+            if warning:
+                print(Fore.YELLOW + textToShow)
+            elif not critical:
                 print(Fore.LIGHTBLUE_EX + textToShow)
             else:
                 print(Fore.RED + textToShow)
@@ -108,6 +113,8 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mGlobalPathNames = []
         self.mGlobalOrientationPathInfo = []
         self.mDeadlockPairs = {}
+        self.mDeadlocks = []
+        self.mNRDReasons = []
         self.mReassignedGoalDict = {}
         self.mListOfRobotYaw = []
         self.mAgentStartDict = {}
@@ -185,12 +192,60 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
 
                     # Convert the keys to tuples, and store them in a list
                     convertedKeys = []
-                    for key in data.keys():
+                    # for key in data.keys():
+                    #     paths = key.split()
+                    #     convertedKeys.append((paths[0].split(','), paths[1].split(',')))
+                    
+                    # self.mForcedPathsList = convertedKeys
+                    # self.nwPrint("Forced-Paths load success " + str(round(time() - startTime, 2)) + "s")            
+
+                    for key, value in data.items():
+
                         paths = key.split()
-                        convertedKeys.append((paths[0].split(','), paths[1].split(',')))
+                        path1 = paths[0].split(',')
+                        path2 = paths[1].split(',')
+
+                        mode1 = value[0]
+                        mode2 = value[1]
+
+                        paths1 = []
+                        if mode1 == 1:
+                            paths1.append(path1)
+                        elif mode1 == 2:
+                            for i in range(1, len(path1) + 1):
+                                paths1.append(path1[:i])
+                        elif mode1 == 3:
+                            for i in range(0, len(path1)):
+                                paths1.append(path1[i:len(path1)])
+                        elif mode1 == 4:
+                            for k in range(1, len(path1) + 1):
+                                paths1.append(path1[:k])
+                                paths1.append(path1[k-1:len(path1)])
+                        else:
+                            paths1.append(path1)
+                        
+                        paths2 = []
+                        if mode2 == 1:
+                            paths2.append(path2)
+                        elif mode2 == 2:
+                            for i in range(1, len(path2) + 1):
+                                paths2.append(path2[:i])
+                        elif mode2 == 3:
+                            for i in range(0, len(path2)):
+                                paths2.append(path2[i:len(path2)])
+                        elif mode2 == 4:
+                            for k in range(1, len(path2) + 1):
+                                paths2.append(path2[:k])
+                                paths2.append(path2[k-1:len(path2)])
+                        else:
+                            paths2.append(path2)
+                        
+                        
+                        for combination in itertools.product(paths1, paths2):
+                            convertedKeys.append(combination)
                     
                     self.mForcedPathsList = convertedKeys
-                    self.nwPrint("Forced-Paths load success " + str(round(time() - startTime, 2)) + "s")            
+                    self.nwPrint("Forced-Paths load success " + str(round(time() - startTime, 2)) + "s")
 
     
     def nwSaveParams(self):
@@ -224,8 +279,8 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         
     async def nwAsyncLogRequestReply(self, request, reply):
         """Asynchronously logs the provided reply data to a file."""
-        requestJson = MessageToJson(request) #, including_default_value_fields=True)
-        replyJson = MessageToJson(reply) #, including_default_value_fields=True)
+        requestJson = MessageToJson(request)
+        replyJson = MessageToJson(reply)
         combinedJson = {
             'request': json.loads(requestJson),     # Convert JSON string to dictionary
             'reply': json.loads(replyJson),         # Convert JSON string to dictionary

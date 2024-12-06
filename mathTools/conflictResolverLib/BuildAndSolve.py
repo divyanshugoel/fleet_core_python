@@ -85,6 +85,8 @@ def mtBuildAndSolveProblem(self: 'mtConflictResolver'):
     problemA = np.vstack(matricesA)
     problemB = np.vstack(vectorsB)
 
+    self.mtDeadlockDetect()
+
     buildObjSuccess = self.mtBuildObjectiveFunction()
     c = self.mLinCost
     x = cp.Variable((self.mNumDecisionVariables, 1), boolean = True)
@@ -129,4 +131,4 @@ def mtBuildAndSolveProblem(self: 'mtConflictResolver'):
         for i in range(self.mNumAgents):
             solutionIndices.append(int(1))
     
-    return [solutionIndices, self.mDeadlockPairs, zoneSolutionDict]
+    return [solutionIndices, self.mDeadlocks, self.mNRDReasons, zoneSolutionDict]

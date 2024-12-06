@@ -1,17 +1,12 @@
+from google.protobuf.internal import containers as _containers
 from google.protobuf import descriptor as _descriptor
 from google.protobuf import message as _message
-from typing import ClassVar as _ClassVar, Optional as _Optional
+from typing import ClassVar as _ClassVar, Iterable as _Iterable, Optional as _Optional
 
 DESCRIPTOR: _descriptor.FileDescriptor
 
-class agentPair(_message.Message):
-    __slots__ = ("agentA", "agentB", "subTaskA", "subTaskB")
-    AGENTA_FIELD_NUMBER: _ClassVar[int]
-    AGENTB_FIELD_NUMBER: _ClassVar[int]
-    SUBTASKA_FIELD_NUMBER: _ClassVar[int]
-    SUBTASKB_FIELD_NUMBER: _ClassVar[int]
-    agentA: int
-    agentB: int
-    subTaskA: str
-    subTaskB: str
-    def __init__(self, agentA: _Optional[int] = ..., agentB: _Optional[int] = ..., subTaskA: _Optional[str] = ..., subTaskB: _Optional[str] = ...) -> None: ...
+class agentsInDeadlock(_message.Message):
+    __slots__ = ("agents",)
+    AGENTS_FIELD_NUMBER: _ClassVar[int]
+    agents: _containers.RepeatedScalarFieldContainer[int]
+    def __init__(self, agents: _Optional[_Iterable[int]] = ...) -> None: ...

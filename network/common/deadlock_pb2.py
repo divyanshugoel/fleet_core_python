@@ -24,13 +24,13 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x15\x63ommon/deadlock.proto\x12\x08\x64\x65\x61\x64lock\"O\n\tagentPair\x12\x0e\n\x06\x61gentA\x18\x01 \x01(\x05\x12\x0e\n\x06\x61gentB\x18\x02 \x01(\x05\x12\x10\n\x08subTaskA\x18\x03 \x01(\t\x12\x10\n\x08subTaskB\x18\x04 \x01(\tb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x15\x63ommon/deadlock.proto\x12\x08\x64\x65\x61\x64lock\"\"\n\x10\x61gentsInDeadlock\x12\x0e\n\x06\x61gents\x18\x01 \x03(\x05\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'common.deadlock_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
-  _globals['_AGENTPAIR']._serialized_start=35
-  _globals['_AGENTPAIR']._serialized_end=114
+  _globals['_AGENTSINDEADLOCK']._serialized_start=35
+  _globals['_AGENTSINDEADLOCK']._serialized_end=69
 # @@protoc_insertion_point(module_scope)
