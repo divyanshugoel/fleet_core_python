@@ -27,7 +27,7 @@ from common import globalpath_pb2 as common_dot_globalpath__pb2
 from common import deadlock_pb2 as common_dot_deadlock__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x18\x63ommunication/pycr.proto\x12\x04pycr\x1a\x11\x63ommon/path.proto\x1a\x17\x63ommon/globalpath.proto\x1a\x15\x63ommon/deadlock.proto\"\x9c\x02\n\x0freservationInfo\x12#\n\nagentPaths\x18\x01 \x03(\x0b\x32\x0f.path.nodeNames\x12/\n\x10\x61gentGlobalPaths\x18\t \x03(\x0b\x32\x15.globalpath.nodeNames\x12\x16\n\x0eminReservation\x18\x02 \x03(\x05\x12\x16\n\x0emaxReservation\x18\x03 \x03(\x05\x12\n\n\x02id\x18\x04 \x03(\x05\x12\x12\n\ncurrentYaw\x18\x05 \x03(\x02\x12\x30\n\x11\x61gentOrientations\x18\x06 \x03(\x0b\x32\x15.path.orientationPath\x12\x11\n\tagentType\x18\x07 \x03(\t\x12\x1e\n\x16useExtendedSafetyAtEnd\x18\x08 \x03(\x08\"z\n\x10numReservedNodes\x12\x16\n\x0enumReservation\x18\x01 \x03(\x05\x12\x16\n\x0estartNodeNames\x18\x04 \x03(\t\x12\n\n\x02id\x18\x02 \x03(\x05\x12*\n\rdeadlockPairs\x18\x03 \x03(\x0b\x32\x13.deadlock.agentPair2W\n\x12pyConflictResolver\x12\x41\n\x0egetReservation\x12\x15.pycr.reservationInfo\x1a\x16.pycr.numReservedNodes\"\x00\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x18\x63ommunication/pycr.proto\x12\x04pycr\x1a\x11\x63ommon/path.proto\x1a\x17\x63ommon/globalpath.proto\x1a\x15\x63ommon/deadlock.proto\"\x9c\x02\n\x0freservationInfo\x12#\n\nagentPaths\x18\x01 \x03(\x0b\x32\x0f.path.nodeNames\x12/\n\x10\x61gentGlobalPaths\x18\t \x03(\x0b\x32\x15.globalpath.nodeNames\x12\x16\n\x0eminReservation\x18\x02 \x03(\x05\x12\x16\n\x0emaxReservation\x18\x03 \x03(\x05\x12\n\n\x02id\x18\x04 \x03(\x05\x12\x12\n\ncurrentYaw\x18\x05 \x03(\x02\x12\x30\n\x11\x61gentOrientations\x18\x06 \x03(\x0b\x32\x15.path.orientationPath\x12\x11\n\tagentType\x18\x07 \x03(\t\x12\x1e\n\x16useExtendedSafetyAtEnd\x18\x08 \x03(\x08\"}\n\x10numReservedNodes\x12\x16\n\x0enumReservation\x18\x01 \x03(\x05\x12\x16\n\x0estartNodeNames\x18\x04 \x03(\t\x12\n\n\x02id\x18\x02 \x03(\x05\x12-\n\tdeadlocks\x18\x03 \x03(\x0b\x32\x1a.deadlock.agentsInDeadlock2W\n\x12pyConflictResolver\x12\x41\n\x0egetReservation\x12\x15.pycr.reservationInfo\x1a\x16.pycr.numReservedNodes\"\x00\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -37,7 +37,7 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_RESERVATIONINFO']._serialized_start=102
   _globals['_RESERVATIONINFO']._serialized_end=386
   _globals['_NUMRESERVEDNODES']._serialized_start=388
-  _globals['_NUMRESERVEDNODES']._serialized_end=510
-  _globals['_PYCONFLICTRESOLVER']._serialized_start=512
-  _globals['_PYCONFLICTRESOLVER']._serialized_end=599
+  _globals['_NUMRESERVEDNODES']._serialized_end=513
+  _globals['_PYCONFLICTRESOLVER']._serialized_start=515
+  _globals['_PYCONFLICTRESOLVER']._serialized_end=602
 # @@protoc_insertion_point(module_scope)

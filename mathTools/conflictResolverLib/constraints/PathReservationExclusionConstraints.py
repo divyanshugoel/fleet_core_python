@@ -1,6 +1,7 @@
 # Copyright 2024 Addverb Technologies.
 from typing import TYPE_CHECKING
 from time import time
+import datetime
 import numpy as np
 if TYPE_CHECKING:
     from mathTools.ConflictResolver import mtConflictResolver
@@ -11,23 +12,18 @@ def mtIsSubPath(self: 'mtConflictResolver', path, subPath):
     Returns:
         bool: True or False
     """
-
     for i, node in enumerate(path):
-        try:
-            j = subPath.index(node)
-        except ValueError:
-            continue
-        
-        for k in range(j, len(subPath)):
-            if path[i] != subPath[k]:
-                return False
-            i += 1
-            if(i == len(path)):
-                return True
-        
-        return True
-    
+
+        if node == subPath[0]:
+            for j in range(len(subPath)):
+                if i >= len(path):
+                    return False
+                if path[i] != subPath[j]:
+                    return False
+                i += 1
+            return True
     return False
+            
 
 
 def mtBuildPathReservationExclusionConstraints(self: 'mtConflictResolver'):
@@ -39,8 +35,8 @@ def mtBuildPathReservationExclusionConstraints(self: 'mtConflictResolver'):
 
     tStart = time()
     APathExclusionConstraints = []
-
-    for paths in self.mForcedPathsList:
+    
+    for k, paths in enumerate(self.mForcedPathsList):
 
         path1 = paths[0]
         path2 = paths[1]
@@ -54,7 +50,6 @@ def mtBuildPathReservationExclusionConstraints(self: 'mtConflictResolver'):
                 globalPath2 = self.mGlobalPaths[j]
 
                 if self.mtIsSubPath(globalPath1, path1) and self.mtIsSubPath(globalPath2, path2):
-
                     for node1 in path1:
                         for node2 in path2:
                             if (i, node1) in self.mAgentNodeIndexDict and (j, node2) in self.mAgentNodeIndexDict:
@@ -75,8 +70,7 @@ def mtBuildPathReservationExclusionConstraints(self: 'mtConflictResolver'):
 
     tEnd = time()
     if self.mVerbose == 3:
-        self.mtPrint(f"Path Reservation-Exclusion constraints build time: {round((tEnd - tStart) * 1000, 2)} s, Size path exclusion: {np.shape(self.mAPathExclusionConstraints)}")
-    
+        self.mtPrint(f"Path Reservation-Exclusion constraints build time: {round((tEnd - tStart) * 1000, 2)} ms, Size path exclusion: {np.shape(self.mAPathExclusionConstraints)}")
     return len(APathExclusionConstraints)
 
 

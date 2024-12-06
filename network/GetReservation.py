@@ -8,6 +8,7 @@ import time
 from mathTools.ConflictResolver import mtConflictResolver
 from .common import deadlock_pb2 
 from .communication import pycr_pb2
+from colorama import Fore
 if TYPE_CHECKING:
     from network.PyServices import nwPyServicer
 
@@ -38,10 +39,16 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
                                                 useExtendedSafetyAtEnd=self.mUseExtendedSafetyAtEnd,
                                                 zoneDict=self.mScene.mGraph.mZoneDict)
         # Call conflict resolver
-        self.mReservedPathIndices, self.mDeadlockPairs, self.mZoneSolutionDict = self.mConflictResolver.mtBuildAndSolveProblem()
-    
+        self.mReservedPathIndices, self.mDeadlocks, self.mNRDReasons, self.mZoneSolutionDict = self.mConflictResolver.mtBuildAndSolveProblem()
     # Build cpp reply
     reply = self.nwBuildReply(invalidInput)
+
+    for reason in self.mNRDReasons:
+        self.nwPrint(reason, "", False, False, True)
+
+    for deadlock in self.mDeadlocks:
+        deadlockStr = ' '.join([str(x) for x in deadlock])
+        self.nwPrint(f"Deadlock involving agents: {deadlockStr}", "", False, True)
 
     self.mTotalTimeArr.append(int(1000*(time.time()-startTime)))
     if len(self.mTotalTimeArr) > 1000:
@@ -134,20 +141,17 @@ def nwBuildReply(self: 'nwPyServicer', returnPreviousSolution=False):
         self.nwPrint("Problem infeasible or invalid input", self.mRequestTimeStamp, True, True)
         self.mReservedPathIndices = self.mPathHistoryLower
         
-    # Rely to request
+    # Reply to request
     reply = pycr_pb2.numReservedNodes()  
     for id, sol, agentPath in zip(self.mListOfAgentIds, self.mReservedPathIndices, self.mGlobalShortestPathNames):
         reply.numReservation.append(int(sol))
         reply.id.append(id)
-        if(len(agentPath) != 0):
-            reply.startNodeNames.append(agentPath[0])
-    
-    # Give alternative goals for deadlock resolution
-    for pair, pathList in self.mDeadlockPairs.items():
-        deadlockPair = deadlock_pb2.agentPair()
-        deadlockPair.agentA = pair[0]
-        deadlockPair.agentB = pair[1]
-        deadlockPair.subTaskA, deadlockPair.subTaskB = self.reassignGoal(pair, pathList[0], pathList[1])
-        reply.deadlockPairs.append(deadlockPair)
+        reply.startNodeNames.append(agentPath[0])
+
+    for dl in self.mDeadlocks:
+        deadlock = deadlock_pb2.agentsInDeadlock()
+        for x in dl:
+            deadlock.agents.append(x)
+        reply.deadlocks.append(deadlock)
 
     return reply

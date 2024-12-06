@@ -6,8 +6,8 @@ scipy
 mip
 scikit-learn
 pylint
-grpcio
-grpcio-tools
+grpcio==1.66.2
+grpcio-tools==1.66.2
 networkx
 shapely
 protobuf==5.27.2

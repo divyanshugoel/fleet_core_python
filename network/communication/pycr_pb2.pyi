@@ -31,13 +31,13 @@ class reservationInfo(_message.Message):
     def __init__(self, agentPaths: _Optional[_Iterable[_Union[_path_pb2.nodeNames, _Mapping]]] = ..., agentGlobalPaths: _Optional[_Iterable[_Union[_globalpath_pb2.nodeNames, _Mapping]]] = ..., minReservation: _Optional[_Iterable[int]] = ..., maxReservation: _Optional[_Iterable[int]] = ..., id: _Optional[_Iterable[int]] = ..., currentYaw: _Optional[_Iterable[float]] = ..., agentOrientations: _Optional[_Iterable[_Union[_path_pb2.orientationPath, _Mapping]]] = ..., agentType: _Optional[_Iterable[str]] = ..., useExtendedSafetyAtEnd: _Optional[_Iterable[bool]] = ...) -> None: ...
 
 class numReservedNodes(_message.Message):
-    __slots__ = ("numReservation", "startNodeNames", "id", "deadlockPairs")
+    __slots__ = ("numReservation", "startNodeNames", "id", "deadlocks")
     NUMRESERVATION_FIELD_NUMBER: _ClassVar[int]
     STARTNODENAMES_FIELD_NUMBER: _ClassVar[int]
     ID_FIELD_NUMBER: _ClassVar[int]
-    DEADLOCKPAIRS_FIELD_NUMBER: _ClassVar[int]
+    DEADLOCKS_FIELD_NUMBER: _ClassVar[int]
     numReservation: _containers.RepeatedScalarFieldContainer[int]
     startNodeNames: _containers.RepeatedScalarFieldContainer[str]
     id: _containers.RepeatedScalarFieldContainer[int]
-    deadlockPairs: _containers.RepeatedCompositeFieldContainer[_deadlock_pb2.agentPair]
-    def __init__(self, numReservation: _Optional[_Iterable[int]] = ..., startNodeNames: _Optional[_Iterable[str]] = ..., id: _Optional[_Iterable[int]] = ..., deadlockPairs: _Optional[_Iterable[_Union[_deadlock_pb2.agentPair, _Mapping]]] = ...) -> None: ...
+    deadlocks: _containers.RepeatedCompositeFieldContainer[_deadlock_pb2.agentsInDeadlock]
+    def __init__(self, numReservation: _Optional[_Iterable[int]] = ..., startNodeNames: _Optional[_Iterable[str]] = ..., id: _Optional[_Iterable[int]] = ..., deadlocks: _Optional[_Iterable[_Union[_deadlock_pb2.agentsInDeadlock, _Mapping]]] = ...) -> None: ...
