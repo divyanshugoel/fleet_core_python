@@ -11,7 +11,6 @@ useBlockBeforeGoal: False
 useBidirectionalConstraints: False
 useMergeConstraints: False
 useCriticalZoneConstraints: False
-useNOccupancyZoneConstraints: False
 useCoupledZoneConstraints: True
 useCoupledPathConstraints: True
 useFootPrintConstraints: True
@@ -20,7 +19,7 @@ decayWeight: 0.3
 mergeNodeWeight: -100             # if <= 0 merge nodes will be given default weights
 
 # scene/map parameters 
-mapFilePath: "/home/jay.vala/data/Desktop/work/fleet_core_release_oct/fleet_core/assets/scene/Veloce_coupledzone_ishaaq.map" # Provide absolute path here
+mapFilePath: "/home/muhammad/fleetCoreBranches/workHere/fleet_core/assets/scene/veloce_coupledzones_20nov_active.map" # Provide absolute path here
 
 # footprint library parameters
 footPrintLibName: "footPrintLib"  # Write the json file name
