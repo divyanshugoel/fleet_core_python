@@ -32,12 +32,14 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                 
         robotDimension = self.mParams[robotType]["robotDimension"]
         robotSafety = self.mParams[robotType]["robotSafety"]
+        robotReducedSafety = self.mParams[robotType]["robotReducedSafety"]
         robotExtendedSafety = self.mParams[robotType]["robotExtendedSafety"]
         robotRadius = self.mParams[robotType]["robotRadius"]
         robotShapes[robotType] = {}
         robotShapes[robotType]["Rotation"] = self.mtMakeRotatingShape(robotDimension, robotRadius)
         robotShapes[robotType]["RectangularNoSafety"] = self.mtMakeRectangularFootPrint(robotDimension, [0, 0, 0, 0])
         robotShapes[robotType]["RectangularNormalSafety"] = self.mtMakeRectangularFootPrint(robotDimension, robotSafety)
+        robotShapes[robotType]["RectangularReducedSafety"] = self.mtMakeRectangularFootPrint(robotDimension, robotReducedSafety)
         robotShapes[robotType]["RectangularExtendedSafety"] = self.mtMakeRectangularFootPrint(robotDimension, robotExtendedSafety)
 
     tempFootPrintViolatedLib = {}
@@ -70,6 +72,9 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                     if nodeA in self.mParams["nodesWithNoSafety"] or node.mHasPredock:
                         shapeNode = robotShapes[agentTypeA]["RectangularNoSafety"]
                         notesA = "(A: Safety off"
+                    elif nodeA in self.mParams["nodesWithReducedSafety"]:
+                        shapeNode = robotShapes[agentTypeA]["RectangularReducedSafety"]
+                        notesA = "(A: Reduced Safety"
                     elif safetyTypeA == "Normal" or nodeA in self.mParams["nodesWithOnlyNormalSafety"]:
                         shapeNode = robotShapes[agentTypeA]["RectangularNormalSafety"]
                         if safetyTypeA == "Extended":
@@ -83,6 +88,9 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                     if nodeB in self.mParams["nodesWithNoSafety"] or node.mHasPredock:
                         shapeNeighbourNode = robotShapes[agentTypeB]["RectangularNoSafety"]
                         notesB = "B: Safety off)"
+                    elif nodeB in self.mParams["nodesWithReducedSafety"]:
+                        shapeNeighbourNode = robotShapes[agentTypeB]["RectangularReducedSafety"]
+                        notesB = "B: Reduced Safety)"
                     elif safetyTypeB == "Normal" or nodeB in self.mParams["nodesWithOnlyNormalSafety"]:
                         shapeNeighbourNode = robotShapes[agentTypeB]["RectangularNormalSafety"]
                         if safetyTypeB == "Extended":
