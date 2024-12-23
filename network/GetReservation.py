@@ -5,6 +5,7 @@ import datetime
 import asyncio
 import grpc
 import time
+import math
 from mathTools.ConflictResolver import mtConflictResolver
 from .common import deadlock_pb2 
 from .communication import pycr_pb2
@@ -76,7 +77,7 @@ def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
     self.mListOfRobotYaw = cppRequest.currentYaw
     self.mGlobalShortestPathNames = [agentPath.name for agentPath in cppRequest.agentPaths]
     self.mGlobalPathNames = [agentPath.name for agentPath in cppRequest.agentGlobalPaths]
-    self.mGlobalOrientationPathInfo = [[[str(int(value)) if value != -100 else 'Rotation' for value in nodeYaw.value] for nodeYaw in orientationPath.nodeYaws] for orientationPath in cppRequest.agentOrientations]
+    self.mGlobalOrientationPathInfo = [[[str(int(math.floor(value))) if value != -100 else 'Rotation' for value in nodeYaw.value] for nodeYaw in orientationPath.nodeYaws] for orientationPath in cppRequest.agentOrientations]
     self.mPathHistoryUpper = [min(maxReservation, len(agentPath.name)) for maxReservation, agentPath in zip(cppRequest.maxReservation, cppRequest.agentPaths)]
     self.mPathHistoryLower = [min(minReservation, len(agentPath.name)) for minReservation, agentPath in zip(cppRequest.minReservation, cppRequest.agentPaths)]
     self.mListOfAgentTypes = cppRequest.agentType
