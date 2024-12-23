@@ -36,9 +36,11 @@ def mtPopulateNodeAndEdges(self: 'mtGraph'):
         if "linkedNodes" in tempNode:
             linkedNodeNames = tempNode["linkedNodes"]
 
+        alias = tempNode["alias"]
+
         self.mNodeObjectList.append(
             mtNode(tempNode["name"], tempX, 
-                    tempY, tempNode["type"], tempNodeIndex, linkedNodeNames))
+                    tempY, tempNode["type"], tempNodeIndex, linkedNodeNames, alias))
 
         self.mNodeExistDict[tempNode["name"]] = tempNodeIndex
 

@@ -29,8 +29,8 @@ forcedPathConstraintsFileName: "forcedPaths"
 footPrintLookAhead: -100            # This value will force change if it is less than maximum reservation nodes (called mLookAheadPoints in c++)
 runFootPrintChecker: True         # Run this whenever the map or dimension changes
 bufferMergeNode: 0                # If merging is detected, then add constraints on (index of mergeNodes - buffer) 
-nodesWithOnlyNormalSafety: ["N80", "N48", "N16", "N86", "N106", "N99", "N45", "N126", "N119", "N54"] # These nodes will only have normal safety
-nodesWithReducedSafety: ["N18", "N42", "N49", "N57", "N64", "N73", "N83", "N89", "N96", "N102", "N109", "N114", "N122", "N129", "N136"] # The agents positioned at these nodes will have reduced safety.
+nodesWithOnlyNormalSafety: ["N80", "N48", "N16", "N106", "N126", "N119", "N54"] # These nodes will only have normal safety
+nodesWithReducedSafety: ["N18", "N42", "N49", "N57", "N64", "N73", "N83", "N89", "N96", "N102", "N109", "N114", "N122", "N129", "N136", "N99", "N133", "N112", "N86", "N61", "N45", "N159", "N160", "N161"] # The agents positioned at these nodes will have reduced safety.
 nodesWithNoSafety: ["N163", "N164", "N165"] # The agents positioned at these nodes will NOT have any safety
 
 # task allocator
