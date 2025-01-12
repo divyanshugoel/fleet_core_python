@@ -24,6 +24,8 @@ def mtBuildCollisionAvoidanceConstraints(self: 'mtConflictResolver'):
     tEnd = time()
     if self.mVerbose == 3:
         self.mtPrint(f"Collision constraints build time: {round((tEnd-tStart) * 1000, 2)} ms, Size: {np.shape(self.mACollisionAvoidance)}")
+    
+    self.mTotalComputationalTime += round((tEnd - tStart) * 1000, 2)
 
     if len(self.mACollisionAvoidance) != 0:
         return True

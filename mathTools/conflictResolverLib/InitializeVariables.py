@@ -116,4 +116,5 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
     if self.mVerbose == 3:
         self.mtPrint(f"Initialization time: {round((tEnd-tStart) * 1000, 2)} ms")
 
+    self.mTotalComputationalTime += round((tEnd - tStart) * 1000, 2)
     return True

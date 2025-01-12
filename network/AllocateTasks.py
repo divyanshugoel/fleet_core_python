@@ -2,15 +2,17 @@
 from typing import TYPE_CHECKING
 from enum import IntEnum
 from .communication import pyta_pb2
+
 if TYPE_CHECKING:
     from network.PyServices import nwPyServicer
 
-def allocateTasks(self: 'nwPyServicer', cppRequest, context):
+
+def allocateTasks(self: "nwPyServicer", cppRequest, context):
 
     self.mPendingTaskList = cppRequest.pendingTaskList
     self.mTaskRequestList = cppRequest.taskRequestList
     self.mCurrentTaskList = cppRequest.currentTaskList
-    
+
     destinationOccupiedDict = {}
     for currentTask in self.mCurrentTaskList:
         destinationOccupiedDict[currentTask.destination] = currentTask.id
@@ -26,11 +28,18 @@ def allocateTasks(self: 'nwPyServicer', cppRequest, context):
 
     for indexR, taskRequest in enumerate(self.mTaskRequestList):
         for indexP, pendingTask in enumerate(self.mPendingTaskList):
-            
             if taskRequest.id != pendingTask.id:
                 continue
-    
-            if pendingTask.source == "":                    
+
+            if pendingTask.status in [nwTaskStatus.PICKED] and pendingTask.destination != "":
+                reply.requestResponseAvailable[indexR] = True
+                reply.correspondingTaskStatus[indexR] = nwTaskStatus.PICKED
+                reply.correspondingTaskIndex[indexR] = indexP
+                reply.statusReason[indexR] = "Continuing the previously allocated task"
+                destinationOccupiedDict[pendingTask.destination] = taskRequest.id
+                break
+
+            if pendingTask.source == "":
                 reply.requestResponseAvailable[indexR] = True
                 reply.correspondingTaskStatus[indexR] = nwTaskStatus.REJECT
                 reply.correspondingTaskIndex[indexR] = indexP
@@ -55,7 +64,7 @@ def allocateTasks(self: 'nwPyServicer', cppRequest, context):
                 reply.requestResponseAvailable[indexR] = True
                 reply.correspondingTaskIndex[indexR] = indexP
 
-                if pendingTask.destination in destinationOccupiedDict and taskRequest.id != self.mAgentPresentDict.get(pendingTask.destination): 
+                if pendingTask.destination in destinationOccupiedDict and taskRequest.id != self.mAgentPresentDict.get(pendingTask.destination):
                     reply.correspondingTaskStatus[indexR] = nwTaskStatus.REJECT
                     reply.statusReason[indexR] = "Destination_Location_Is_Busy"
                     break
@@ -69,6 +78,7 @@ def allocateTasks(self: 'nwPyServicer', cppRequest, context):
     self.mAgentPresentDictCleared = True and self.mUseAgentPresentDictInTA
     self.nwPrint("gRPC request processed")
     return reply
+
 
 class nwTaskStatus(IntEnum):
     NOT_ASSIGNED = 0,
@@ -87,4 +97,3 @@ class nwTaskStatus(IntEnum):
     UNLOADING_FAILURE_ERROR = 13,
     MANUALLY_CONFIRMED = 14,
     NONE = 15
-

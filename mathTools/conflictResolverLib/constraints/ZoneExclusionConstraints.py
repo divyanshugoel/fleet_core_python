@@ -49,4 +49,5 @@ def mtBuildZoneExclusionConstraints(self: 'mtConflictResolver'):
     if self.mVerbose == 3:
         self.mtPrint(f"Zone Exclusion constraints build time: {round((tEnd-tStart) * 1000, 2)} ms, Size: {np.shape(self.mAZoneExclusionConstraints)}")
     
+    self.mTotalComputationalTime += round((tEnd - tStart) * 1000, 2)
     return len(AZoneExclusionConstraints)

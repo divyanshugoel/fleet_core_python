@@ -58,4 +58,5 @@ def mtBuildBidirectionalConstraints(self: 'mtConflictResolver'):
     if self.mVerbose == 3:
         self.mtPrint(f"Bidirectional constraints build time: {round((tEnd-tStart) * 1000, 2)} ms, Size: {np.shape(self.mABidirectionalConstraints)}")
 
+    self.mTotalComputationalTime += round((tEnd - tStart) * 1000, 2)
     return len(self.mABidirectionalConstraints) != 0

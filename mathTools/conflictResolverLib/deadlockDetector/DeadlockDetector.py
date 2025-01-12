@@ -121,4 +121,6 @@ def mtDeadlockDetect(self: 'mtConflictResolver'):
     if self.mVerbose == 3:
         self.mtPrint(f"Deadlock Detect time: {round((tEnd - tStart) * 1000, 2)} ms")
     
+    self.mTotalComputationalTime += round((tEnd - tStart) * 1000, 2)
+
     return

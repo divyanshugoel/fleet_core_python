@@ -36,11 +36,11 @@ def mtPopulateNodeAndEdges(self: 'mtGraph'):
         if "linkedNodes" in tempNode:
             linkedNodeNames = tempNode["linkedNodes"]
 
-        alias = tempNode["alias"]
+        alias = tempNode.get("alias", "")
 
         self.mNodeObjectList.append(
-            mtNode(tempNode["name"], tempX, 
-                    tempY, tempNode["type"], tempNodeIndex, linkedNodeNames, alias))
+            mtNode(tempNode["name"], tempX,
+                   tempY, tempNode["type"], tempNodeIndex, linkedNodeNames, alias))
 
         self.mNodeExistDict[tempNode["name"]] = tempNodeIndex
 
@@ -48,7 +48,7 @@ def mtPopulateNodeAndEdges(self: 'mtGraph'):
             tempPoints = np.array([tempX, tempY])
         else:
             tempPoints = np.vstack((tempPoints, np.array([tempX, tempY])))
-    
+
     # NOTE WE CANNOT CHANGE THE NODEOBJECTLIST OTHERWISE WE NEED TO BUILD THE KD-TREE AGAIN
     self.mNodeQuadTree = KDTree(tempPoints)
 
@@ -56,43 +56,43 @@ def mtPopulateNodeAndEdges(self: 'mtGraph'):
     for tempEdgeIndex, tempEdge in enumerate(self.mEdgeData):
 
         fromNodeIndex = self.mNodeExistDict[tempEdge["from"]]
-        toNodeIndex = self.mNodeExistDict[tempEdge["to"]]                
+        toNodeIndex = self.mNodeExistDict[tempEdge["to"]]
 
         self.mEdgeObjectList.append(
-            mtEdge(name=(self.mNodeObjectList[fromNodeIndex].mName, 
-                         self.mNodeObjectList[toNodeIndex].mName), 
-                    fromNode=self.mNodeObjectList[fromNodeIndex], 
-                    toNode=self.mNodeObjectList[toNodeIndex], 
-                    isUniDirectional=tempEdge["isUniDirectional"]))
-        
-        self.mEdgeExistDict[self.mNodeObjectList[fromNodeIndex].mName, \
+            mtEdge(name=(self.mNodeObjectList[fromNodeIndex].mName,
+                         self.mNodeObjectList[toNodeIndex].mName),
+                   fromNode=self.mNodeObjectList[fromNodeIndex],
+                   toNode=self.mNodeObjectList[toNodeIndex],
+                   isUniDirectional=tempEdge["isUniDirectional"]))
+
+        self.mEdgeExistDict[self.mNodeObjectList[fromNodeIndex].mName,
                             self.mNodeObjectList[toNodeIndex].mName] = tempEdgeIndex
-        
-        self.mEdgeCostDict[self.mNodeObjectList[fromNodeIndex].mName, \
+
+        self.mEdgeCostDict[self.mNodeObjectList[fromNodeIndex].mName,
                            self.mNodeObjectList[toNodeIndex].mName] = \
-            np.round(math.dist([self.mNodeObjectList[fromNodeIndex].mX, 
-                                self.mNodeObjectList[fromNodeIndex].mY], 
-                                [self.mNodeObjectList[toNodeIndex].mX, 
-                                self.mNodeObjectList[toNodeIndex].mY]), 2)
+            np.round(math.dist([self.mNodeObjectList[fromNodeIndex].mX,
+                               self.mNodeObjectList[fromNodeIndex].mY],
+                               [self.mNodeObjectList[toNodeIndex].mX,
+                               self.mNodeObjectList[toNodeIndex].mY]), 2)
         
         if not tempEdge["isUniDirectional"]:
             self.mEdgeObjectList.append(
-            mtEdge(name=(self.mNodeObjectList[toNodeIndex].mName, 
-                         self.mNodeObjectList[fromNodeIndex].mName), 
-                        fromNode=self.mNodeObjectList[toNodeIndex], 
-                        toNode=self.mNodeObjectList[fromNodeIndex], 
-                        isUniDirectional=tempEdge["isUniDirectional"]))
+            mtEdge(name=(self.mNodeObjectList[toNodeIndex].mName,
+                         self.mNodeObjectList[fromNodeIndex].mName),
+                   fromNode=self.mNodeObjectList[toNodeIndex],
+                   toNode=self.mNodeObjectList[fromNodeIndex],
+                   isUniDirectional=tempEdge["isUniDirectional"]))
 
-            self.mEdgeExistDict[self.mNodeObjectList[toNodeIndex].mName, \
+            self.mEdgeExistDict[self.mNodeObjectList[toNodeIndex].mName,
                                 self.mNodeObjectList[fromNodeIndex].mName] = tempEdgeIndex
             
-            self.mEdgeCostDict[self.mNodeObjectList[toNodeIndex].mName, \
+            self.mEdgeCostDict[self.mNodeObjectList[toNodeIndex].mName,
                                self.mNodeObjectList[fromNodeIndex].mName] = \
-                np.round(math.dist([self.mNodeObjectList[fromNodeIndex].mX, 
-                                    self.mNodeObjectList[fromNodeIndex].mY], 
-                                    [self.mNodeObjectList[toNodeIndex].mX, 
-                                     self.mNodeObjectList[toNodeIndex].mY]), 2)
-                         
+                np.round(math.dist([self.mNodeObjectList[fromNodeIndex].mX,
+                                    self.mNodeObjectList[fromNodeIndex].mY],
+                                   [self.mNodeObjectList[toNodeIndex].mX,
+                                    self.mNodeObjectList[toNodeIndex].mY]), 2)
+
 def mPopulateNodeAdjacencyDictionary(self: 'mtGraph'):
     """Populate node adjacency dictionary
     """
@@ -109,9 +109,9 @@ def mPopulateNodeAdjacencyDictionary(self: 'mtGraph'):
 
     # Populate dict
     for nodeI in self.mNodeObjectList:
-        for nodeJ in self.mNodeObjectList:  
+        for nodeJ in self.mNodeObjectList:
             if nodeI.mName != nodeJ.mName:
-                
+
                 if (nodeI.mName, nodeJ.mName) in self.mEdgeExistDict:
                     self.mNodeAdjacencyDict[nodeI.mName]["outgoing"]["listOfNodeNames"].append(
                         nodeJ.mName)
@@ -143,15 +143,15 @@ def mPopulateEdgeAdjacencyDictionary(self: 'mtGraph'):
                                                                 "cost":[]}}
     # Populate dict
     for edgeI in self.mEdgeObjectList:
-        for edgeJ in self.mEdgeObjectList:  
+        for edgeJ in self.mEdgeObjectList:
             if edgeI.mName == edgeJ.mName:
                 continue
-            
+
             angleI = np.arctan2(
                 edgeI.mToNode.mY - edgeI.mFromNode.mY, edgeI.mToNode.mX - edgeI.mFromNode.mX)
             angleJ = np.arctan2(
                 edgeJ.mToNode.mY - edgeJ.mFromNode.mY, edgeJ.mToNode.mX - edgeJ.mFromNode.mX)
-            
+
             if edgeI.mName[1] == edgeJ.mName[0]:
                 self.mEdgeAdjacencyDict[edgeI.mName]["outgoing"]["listOfEdgeNames"].append(
                     edgeJ.mName)
@@ -163,7 +163,7 @@ def mPopulateEdgeAdjacencyDictionary(self: 'mtGraph'):
                     edgeJ.mName)
                 self.mEdgeAdjacencyDict[edgeI.mName]["incoming"]["cost"].append(
                     np.fabs(angleI - angleJ))
-                
+
 def mtPopulateZoneDicitonary(self: 'mtGraph'):
     """Populate zone dictionary
     """
@@ -184,10 +184,10 @@ def mtPopulateZoneDicitonary(self: 'mtGraph'):
                 # Calculate the minimum and maximum points
                 minPoint = np.min(tempBoxArray, axis=0)  # Minimum point (x_min, y_min)
                 maxPoint = np.max(tempBoxArray, axis=0)  # Maximum point (x_max, y_max)
-                
+
                 # Calculate the center position as the midpoint between min and max points
-                centerPos = (maxPoint + minPoint) / 2 
-                
+                centerPos = (maxPoint + minPoint) / 2
+
                 # Calculate the diagonal as the Euclidean distance between the min and max points
                 diagonal = np.linalg.norm(maxPoint - minPoint)
                 searchRadius = 1.4*(diagonal / 2)
@@ -202,5 +202,3 @@ def mtPopulateZoneDicitonary(self: 'mtGraph'):
 
                 boxArray.append({"center": centerPos, "length": maxPoint[0]-minPoint[0], "breadth": maxPoint[1]-minPoint[1]})
             self.mZoneDict[zone["name"]] = {"boxes":boxArray, "listOfNodeNames":set(nodeNames)} # , "capacity": capacity}
-                
-                

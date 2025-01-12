@@ -99,6 +99,8 @@ def mtBuildAndSolveProblem(self: 'mtConflictResolver'):
         self.mtPrint("Got SolverError", True)
     tEnd = time()
 
+    self.mTotalComputationalTime += round((tEnd - tStart) * 1000, 2)
+
     if self.mVerbose == 3:
         self.mtPrint(f"Solve time: {round((tEnd-tStart) * 1000, 2)} ms")
 

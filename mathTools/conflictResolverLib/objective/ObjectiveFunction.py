@@ -53,4 +53,6 @@ def mtBuildObjectiveFunction(self: 'mtConflictResolver'):
     tEnd = time()
     if self.mVerbose == 3:
         self.mtPrint(f"Objective function build time: {round((tEnd-tStart) * 1000, 2)} ms, Size: {np.shape(self.mLinCost)}")
+    
+    self.mTotalComputationalTime += round((tEnd - tStart) * 1000, 2)
     return True
