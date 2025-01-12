@@ -26,5 +26,6 @@ def mtBuildPathHistoryConstraints(self: 'mtConflictResolver'):
     tEnd = time()
     if self.mVerbose == 3:
         self.mtPrint(f"Path history constraints build time: {round((tEnd-tStart) * 1000, 2)} ms, Size: {np.shape(self.mAPathHistory)}")
-    
+
+    self.mTotalComputationalTime += round((tEnd - tStart) * 1000, 2)    
     return True

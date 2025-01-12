@@ -55,5 +55,6 @@ def mtBuildCriticalZoneConstraints(self: 'mtConflictResolver'):
     tEnd = time()
     if self.mVerbose == 3:
         self.mtPrint(f"Critical zone constraints build time: {round((tEnd-tStart) * 1000, 2)} ms, Size: {np.shape(self.mACriticalZoneConstraints)}")
-
+    
+    self.mTotalComputationalTime += round((tEnd - tStart) * 1000, 2)
     return len(self.mACriticalZoneConstraints)

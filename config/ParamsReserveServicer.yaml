@@ -18,26 +18,27 @@ useReserveNextBeforeRotation: [False, 5]  # [turn on/off, lookahead]
 decayWeight: 0.3
 mergeNodeWeight: -100             # if <= 0 merge nodes will be given default weights
 
-# scene/map parameters 
-mapFilePath: "/home/jay.vala/data/Desktop/work/fleet_core_coupledPath_veloce/fleet_core/assets/scene/Veloce_cPath_zoneRemoved.map"
+# scene/map parameters
+mapFilePath: "/home/jay.vala/data/Desktop/work/fleet_core_coupledPath_veloce/fleet_core/assets/scene/Veloce_cPath_12Jan.map" # Provide absolute path here
 
 # footprint library parameters
 footPrintLibName: "footPrintLib"  # Write the json file name
-forceFootPrintFileName: "forceFootPrintNodes" 
+forceFootPrintFileName: "forcedFootPrintNodes"
 forcedZoneConstraintsFileName: "forcedZones"
 forcedPathConstraintsFileName: "forcedPaths"
 footPrintLookAhead: -100            # This value will force change if it is less than maximum reservation nodes (called mLookAheadPoints in c++)
 runFootPrintChecker: True         # Run this whenever the map or dimension changes
 bufferMergeNode: 0                # If merging is detected, then add constraints on (index of mergeNodes - buffer) 
 nodesWithOnlyNormalSafety: ["N80", "N48", "N16", "N106", "N126", "N119", "N54"] # These nodes will only have normal safety
-nodesWithReducedSafety: ["N18", "N42", "N49", "N57", "N64", "N73", "N83", "N89", "N96", "N102", "N109", "N114", "N122", "N129", "N136", "N99", "N133", "N112", "N86", "N61", "N45", "N159", "N160", "N161"] # The agents positioned at these nodes will have reduced safety.
-nodesWithNoSafety: ["N163", "N164", "N165"] # The agents positioned at these nodes will NOT have any safety
+nodesWithReducedSafety: ["N18", "N42", "N49", "N57", "N64", "N73", "N83", "N89", "N96", "N102", "N109", "N114", "N122", "N129", 
+                        "N136", "N99", "N133", "N112", "N86", "N61", "N45", "N159", "N160", "N161", "N307"] # The agents positioned at these nodes will have reduced safety.
+nodesWithNoSafety: ["N163", "N164", "N165", "N1569", "N1571", "N1573", "N1575", "N1577"] # The agents positioned at these nodes will NOT have any safety
 
 # task allocator
 useAgentPresentDictInTA: False    # Task allocator will not assign an agent a task if a robot is present at the task's destination.
 
 # robot parameters
-robotTypes: ["VELOCE_V_1X7"]
+robotTypes: ["VELOCE_V_1X7"] # Add only Robot type used (Footprint Library made for all types of robots added in this list)
 
 VELOCE_V_1X7:
   robotRadius: -100                 # if <= 0 then it will take diagonal/2
@@ -45,5 +46,27 @@ VELOCE_V_1X7:
   robotSafety: [1.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
   robotReducedSafety: [0.5, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
   robotExtendedSafety: [2.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
-
-
+AMR_V_1000:
+  robotRadius: -100 # if <= 0 then it will take diagonal/2
+  robotDimension: [1.560, 1.353] # length breadth
+  robotSafety: [0.5, 0.4, 0.4, 0.4] # front (+x), rear (-x), left (+y), right (-y)
+  robotReducedSafety: [0.5, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+  robotExtendedSafety: [2.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+AMR_V_1500:
+  robotRadius: -100 # if <= 0 then it will take diagonal/2
+  robotDimension: [1.860, 1.325] # length breadth
+  robotSafety: [1.2, 0.4, 0.4, 0.4] # front (+x), rear (-x), left (+y), right (-y)
+  robotReducedSafety: [0.5, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+  robotExtendedSafety: [2.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+AMR_V_TUG1500:
+  robotRadius: -100 # if <= 0 then it will take diagonal/2
+  robotDimension: [1.860, 1.325] # length breadth
+  robotSafety: [1.2, 0.4, 0.4, 0.4] # front (+x), rear (-x), left (+y), right (-y)
+  robotReducedSafety: [0.5, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+  robotExtendedSafety: [2.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+AMR_V_2500:
+  robotRadius: -100 # if <= 0 then it will take diagonal/2
+  robotDimension: [2.920, 1.625] # length breadth
+  robotSafety: [1.2, 0.4, 0.4, 0.4] # front (+x), rear (-x), left (+y), right (-y)
+  robotReducedSafety: [0.5, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+  robotExtendedSafety: [2.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)

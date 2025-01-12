@@ -29,4 +29,5 @@ def mtBuildInitialBoundaryConstraints(self: 'mtConflictResolver'):
     if self.mVerbose == 3:
         self.mtPrint(f"Boundary constraints build time: {round((tEnd-tStart) * 1000, 2)} ms, Size: {np.shape(self.mAInitialBoundary)}")
     
+    self.mTotalComputationalTime += round((tEnd - tStart) * 1000, 2)
     return True

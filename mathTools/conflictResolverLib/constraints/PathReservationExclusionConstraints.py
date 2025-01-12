@@ -42,13 +42,15 @@ def mtBuildPathReservationExclusionConstraints(self: 'mtConflictResolver'):
         path2 = paths[1]
 
         for i in range(self.mNumAgents):
+            globalPath1 = self.mGlobalPaths[i]
+            if path1[0] not in globalPath1:
+                continue
             for j in range(self.mNumAgents):
+                globalPath2 = self.mGlobalPaths[j]
                 if i == j:
                     continue
-
-                globalPath1 = self.mGlobalPaths[i]
-                globalPath2 = self.mGlobalPaths[j]
-
+                if path2[0] not in globalPath2:
+                    continue
                 if self.mtIsSubPath(globalPath1, path1) and self.mtIsSubPath(globalPath2, path2):
                     for node1 in path1:
                         for node2 in path2:
@@ -60,9 +62,6 @@ def mtBuildPathReservationExclusionConstraints(self: 'mtConflictResolver'):
                                 constr[self.mAgentNodeIndexDict[j, node2]] = 1
                                 APathExclusionConstraints.append(constr)
 
-
-
-    
     bPathExclusionConstraints = len(APathExclusionConstraints) * [1]
 
     self.mAPathExclusionConstraints = np.array(APathExclusionConstraints)
@@ -71,6 +70,8 @@ def mtBuildPathReservationExclusionConstraints(self: 'mtConflictResolver'):
     tEnd = time()
     if self.mVerbose == 3:
         self.mtPrint(f"Path Reservation-Exclusion constraints build time: {round((tEnd - tStart) * 1000, 2)} ms, Size path exclusion: {np.shape(self.mAPathExclusionConstraints)}")
+    
+    self.mTotalComputationalTime += round((tEnd - tStart) * 1000, 2)
     return len(APathExclusionConstraints)
 
 

@@ -64,4 +64,6 @@ def mtBuildSequenceConstraints(self: 'mtConflictResolver'):
     tEnd = time()
     if self.mVerbose == 3:
         self.mtPrint(f"Sequence constraints build time: {round((tEnd-tStart) * 1000, 2)} ms, Size: {np.shape(self.mASequence)}")
+
+    self.mTotalComputationalTime += round((tEnd - tStart) * 1000, 2)
     return True

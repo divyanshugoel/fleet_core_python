@@ -94,6 +94,8 @@ class mtConflictResolver:
         self.mDeadlockPairs = {}
         self.mNRDReasons = []
         self.mDeadlocks = []
+
+        self.mTotalComputationalTime = 0
         
     from .conflictResolverLib.objective.ObjectiveFunction import mtBuildObjectiveFunction
     from .conflictResolverLib.constraints.Sequence import mtBuildSequenceConstraints

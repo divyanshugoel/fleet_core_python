@@ -71,6 +71,8 @@ def mtBuildMergeConstraints(self: 'mtConflictResolver'):
     if self.mVerbose == 3:
         self.mtPrint(f"Merge constraints build time: {round((tEnd-tStart) * 1000, 2)} ms, Size: {np.shape(self.mAMergeConstraints)}")   
     
+    self.mTotalComputationalTime += round((tEnd - tStart) * 1000, 2)
+
     if len(self.mAMergeConstraints) != 0:
         return True
     return False
