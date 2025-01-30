@@ -260,9 +260,19 @@ class puAnimator:
                 nodePosPos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4)+50)]
                 self.puTextPlot("Node position = (" + str(round(node.mX,2)) + "m,  " + str(round(node.mY,2)) + "m)", 
                                 nodePosPos, [pygame.Color("gray"), pygame.Color("white")])
-                nodeAliasPos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4)+75)]
-                self.puTextPlot("Node Alias = " + str(node.mAlias),
-                                nodeAliasPos, [pygame.Color("gray"), pygame.Color("white")])
+                isAliasAvl = False
+                if node.mAlias:
+                    isAliasAvl = True
+                    nodeAliasPos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4)+75)]
+                    self.puTextPlot("Node Alias = " + str(node.mAlias),
+                                    nodeAliasPos, [pygame.Color("gray"), pygame.Color("white")])
+                if node.mLinkedNodeNames:
+                    if isAliasAvl:
+                        linkedNodesPos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4)+100)]
+                    else:
+                        linkedNodesPos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4)+75)]
+                    self.puTextPlot(f"Linked Nodes = " + " ".join(node.mLinkedNodeNames),
+                                    linkedNodesPos, [pygame.Color("gray"), pygame.Color("white")])
 
             if scene.mPickNodeType in node.mType and all(n in node.mName for n in scene.mPickNodeName):
                 pygame.draw.circle(self.mScreen, pygame.Color("green"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
