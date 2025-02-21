@@ -56,6 +56,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mPathHistoryUpper = []
         self.mForceFootPrintNodesSet = {}
         self.mForcedZonesSet = {}
+        self.mForcedPathsList = {}
         self.mDeadlockPairs = {}
         self.mDeadlocks = []
         self.mNRDReasons = []

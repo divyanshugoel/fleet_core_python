@@ -14,13 +14,13 @@ useMergeConstraints: false
 useCriticalZoneConstraints: false
 useCoupledZoneConstraints: false
 useCoupledPathConstraints: false
-useFootPrintConstraints: true
+useFootPrintConstraints: false
 useReserveNextBeforeRotation: [false, 5]  # [turn on/off, lookahead]
 decayWeight: 0.3
 mergeNodeWeight: -100  # if <= 0 merge nodes will be given default weights
 
 # scene/map parameters
-mapFilePath: /home/jagadeeshans/Downloads/ril_jan18.map
+mapFilePath: "/home/subham/addverb/codebase/FMS_DEPLOYMENT_NEW/FMS_DEPLOYMENT1/UPS_AMR_WITH_UI/amr/assets/scene/UPS/upsAmrZoneLatest.map" # Provide absolute path here
 
 # footprint library parameters
 footPrintLibName: footPrintLib  # Write the json file name
@@ -28,7 +28,7 @@ forceFootPrintFileName: forcedFootPrintNodes
 forcedZoneConstraintsFileName: forcedZones
 forcedPathConstraintsFileName: forcedPaths
 footPrintLookAhead: -100  # This value will force change if it is less than maximum reservation nodes (called mLookAheadPoints in c++)
-runFootPrintChecker: true  # Run this whenever the map or dimension changes
+runFootPrintChecker: false  # Run this whenever the map or dimension changes
 bufferMergeNode: 0  # If merging is detected, then add constraints on (index of mergeNodes - buffer) 
 nodesWithOnlyNormalSafety: []  # These nodes will only have normal safety
 nodesWithReducedSafety: []  # The agents positioned at these nodes will have reduced safety.
