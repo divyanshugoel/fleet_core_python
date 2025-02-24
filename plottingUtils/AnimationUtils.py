@@ -260,9 +260,19 @@ class puAnimator:
                 nodePosPos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4)+50)]
                 self.puTextPlot("Node position = (" + str(round(node.mX,2)) + "m,  " + str(round(node.mY,2)) + "m)", 
                                 nodePosPos, [pygame.Color("gray"), pygame.Color("white")])
-                nodeAliasPos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4)+75)]
-                self.puTextPlot("Node Alias = " + str(node.mAlias),
-                                nodeAliasPos, [pygame.Color("gray"), pygame.Color("white")])
+                isAliasAvl = False
+                if node.mAlias:
+                    isAliasAvl = True
+                    nodeAliasPos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4)+75)]
+                    self.puTextPlot("Node Alias = " + str(node.mAlias),
+                                    nodeAliasPos, [pygame.Color("gray"), pygame.Color("white")])
+                if node.mLinkedNodeNames:
+                    if isAliasAvl:
+                        linkedNodesPos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4)+100)]
+                    else:
+                        linkedNodesPos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4)+75)]
+                    self.puTextPlot(f"Linked Nodes = " + " ".join(node.mLinkedNodeNames),
+                                    linkedNodesPos, [pygame.Color("gray"), pygame.Color("white")])
 
             if scene.mPickNodeType in node.mType and all(n in node.mName for n in scene.mPickNodeName):
                 pygame.draw.circle(self.mScreen, pygame.Color("green"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
@@ -274,10 +284,22 @@ class puAnimator:
                 pygame.draw.circle(self.mScreen, pygame.Color("purple"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
                                    self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
             elif scene.mWaitNodeType in node.mType and all(n in node.mName for n in scene.mWaitNodeName):
+                pygame.draw.circle(self.mScreen, pygame.Color("gray"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                                   self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
+            elif scene.mBinNodeType in node.mType and all(n in node.mName for n in scene.mBinNodeName):
+                pygame.draw.circle(self.mScreen, pygame.Color("orange"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                                   self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
+            elif scene.mPredockNodeType in node.mType and all(n in node.mName for n in scene.mPredockNodeName):
+                pygame.draw.circle(self.mScreen, pygame.Color("yellow"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                                   self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
+            elif scene.mChargeNodeType in node.mType and all(n in node.mName for n in scene.mChargeNodeName):
+                pygame.draw.circle(self.mScreen, pygame.Color("blue"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                                   self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
+            elif scene.mChargedockNodeType in node.mType and all(n in node.mName for n in scene.mChargedockNodeName):
                 pygame.draw.circle(self.mScreen, pygame.Color("light blue"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
                                    self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
-            else:
-                pygame.draw.circle(self.mScreen, pygame.Color("black"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+            
+            pygame.draw.circle(self.mScreen, pygame.Color("black"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
                                    self.puToPygameUnit(0.05), self.puToPygameUnit(0.2))
 
             if self.mShowNodeNames:
@@ -394,9 +416,9 @@ class puAnimator:
 
             distToCursor = np.sqrt((self.mMouseX - self.puToPygameX(robot.mX))**2 + (self.mMouseY - self.puToPygameY(robot.mY))**2)
             if distToCursor <= self.puToPygameUnit(0.5):
-                self.puTextPlot("Type = " + str(robot.mType) + " Goal = " + agent.mShortestPath[-1].mName, 
-                                [int(3*self.mWidth/4), int(self.mHeight/4)+50], [pygame.Color("gray"), pygame.Color("white")])
-                
+                typePos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4)-25)]
+                self.puTextPlot("Type = " + str(robot.mType) + " Goal = " + agent.mShortestPath[-1].mName, typePos, [pygame.Color("gray"), pygame.Color("white")])
+            
                 # Draw agent's shortest path
                 for i in range(0, len(agent.mShortestPath) - 1):
                     node = agent.mShortestPath[i]

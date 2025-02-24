@@ -13,7 +13,6 @@ def serve():
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=10))
     pyServicer = nwPyServicer(params=params)
     pycr_pb2_grpc.add_pyConflictResolverServicer_to_server(pyServicer, server)
-    pyta_pb2_grpc.add_pyTaskAllocatorServicer_to_server(pyServicer, server)
     server.add_insecure_port("0.0.0.0:" + port)
     server.start()
     pyServicer.nwPrint("Server started, listening on " + port, "", True)
