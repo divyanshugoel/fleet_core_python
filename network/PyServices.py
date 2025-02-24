@@ -13,7 +13,6 @@ sys.path.append(cr)
 sys.dont_write_bytecode = True
 from typing import Optional, List
 from .communication import pycr_pb2_grpc
-from .communication import pyta_pb2_grpc
 from scenarioCreation.Scenario import scScenario
 from mathTools.ConflictResolver import mtConflictResolver 
 from mathTools.FootPrintViolateCheck import mtFootPrintViolateCheck
@@ -21,7 +20,7 @@ from colorama import Fore
 from google.protobuf.json_format import MessageToJson
 from time import time
 
-class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTaskAllocatorServicer):
+class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
     def __init__(self, params):
         self.mParams = params
         self.mVerbose = self.mParams["verbose"]
@@ -32,7 +31,6 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mForcedZoneConstraintsFile = self.mParams["forcedZoneConstraintsFileName"]
         self.mForcedPathConstraintsFile = self.mParams["forcedPathConstraintsFileName"]
         self.mRunFootPrintChecker = self.mParams["runFootPrintChecker"] 
-        self.mUseAgentPresentDictInTA = self.mParams["useAgentPresentDictInTA"]
         self.mKnownRobotTypes = self.mParams["robotTypes"]
         self.mPrintConsole = self.mParams["printConsole"]
         self.mLogData = self.mParams["logData"]
@@ -56,6 +54,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
         self.mPathHistoryUpper = []
         self.mForceFootPrintNodesSet = {}
         self.mForcedZonesSet = {}
+        self.mForcedPathsList = {}
         self.mDeadlockPairs = {}
         self.mDeadlocks = []
         self.mNRDReasons = []
@@ -80,7 +79,6 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
             self.nwPrint("Logging data is off!", "", True, True)
 
     from .GetReservation import getReservation, nwBuildReply, nwProcessReceivedData
-    from .AllocateTasks import allocateTasks    
     from .GoalReassignment import reassignGoal
     
     def nwPrint(self, text, timeStamp="", overridePrint = False, critical = False, warning = False):
@@ -150,8 +148,8 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
                     self.nwPrint("Footprint library read and load success (s): "+ str(round(time() - startTime, 2)))
             
             startTime = time()
-            if os.path.exists(self.mForceFootPrintFile + ".json"):
-                with open(self.mForceFootPrintFile + ".json", 'r') as f:
+            if os.path.exists("config/" + self.mForceFootPrintFile + ".json"):
+                with open("config/" + self.mForceFootPrintFile + ".json", 'r') as f:
                     data = json.load(f)
 
                     # Convert string keys to tuples
@@ -165,8 +163,8 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
                     self.nwPrint("Force footprint nodes load success " + str(round(time() - startTime, 2)) + "s")
             
             startTime = time()
-            if os.path.exists(self.mForcedZoneConstraintsFile + ".json"):
-                with open(self.mForcedZoneConstraintsFile + ".json", mode = 'r') as f:
+            if os.path.exists("config/" + self.mForcedZoneConstraintsFile + ".json"):
+                with open("config/" + self.mForcedZoneConstraintsFile + ".json", mode = 'r') as f:
 
                     data = json.load(f)
 
@@ -185,8 +183,8 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer, pyta_pb2_grpc.pyTas
                     self.nwPrint("Forced-Zones load success " + str(round(time() - startTime, 2)) + "s")
 
             startTime = time()
-            if os.path.exists(self.mForcedPathConstraintsFile + ".json"):
-                with open(self.mForcedPathConstraintsFile + ".json", mode = 'r') as f:
+            if os.path.exists("config/" + self.mForcedPathConstraintsFile + ".json"):
+                with open("config/" + self.mForcedPathConstraintsFile + ".json", mode = 'r') as f:
 
                     data = json.load(f)
 

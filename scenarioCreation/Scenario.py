@@ -14,7 +14,8 @@ class scScenario:
     """
     def __init__(self, mapName = "", mapFilePath = "", numAgents = 0, maxSimTime = 0, dt = 0, 
                  startNodeTypeName = ["none", []], pickNodeTypeName = ["pick", []], dropNodeTypeName = ["drop", []], 
-                 waitNodeTypeName = ["wait", []], hospitalNodeTypeName = ["hospital", []]):
+                 waitNodeTypeName = ["wait", []], hospitalNodeTypeName = ["hospital", []], binNodeTypeName = ["bin", []], predockNodeTypeName = ["predock", []],
+                 chargeNodeTypeName = ["charge", []], chargedockNodeTypeName = ["chargedock", []]):
         
         self.mDt = dt
         self.mMaxSimTime = maxSimTime
@@ -25,6 +26,10 @@ class scScenario:
         self.mDropNodeType, self.mDropNodeName = dropNodeTypeName[0], dropNodeTypeName[1]
         self.mWaitNodeType, self.mWaitNodeName = waitNodeTypeName[0], waitNodeTypeName[1]
         self.mHospitalNodeType, self.mHospitalNodeName = hospitalNodeTypeName[0], hospitalNodeTypeName[1]
+        self.mBinNodeType, self.mBinNodeName = binNodeTypeName[0], binNodeTypeName[1]
+        self.mPredockNodeType, self.mPredockNodeName = predockNodeTypeName[0], predockNodeTypeName[1]
+        self.mChargeNodeType, self.mChargeNodeName = chargeNodeTypeName[0], chargeNodeTypeName[1]
+        self.mChargedockNodeType, self.mChargedockNodeName = chargedockNodeTypeName[0], chargedockNodeTypeName[1]
 
         if mapName != "":
             with open(str(Path(__file__).parent.parent) + "/maps/" + mapName + ".map", 
@@ -52,6 +57,10 @@ class scScenario:
         self.mListOfPickUpNodes, self.mListOfPickNodesNames = [], []
         self.mListOfWaitNodes, self.mListOfWaitNodesNames = [], []
         self.mListOfHospitalNodes, self.mListOfHospitalNodesNames = [], []
+        self.mListOfBinNodes, self.mListOfBinNodesNames = [], []
+        self.mListOfPredockNodes, self.mListOfPredockNodesNames = [], []
+        self.mListOfChargeNodes, self.mListOfChargeNodesNames = [], []
+        self.mListOfChargedockNodes, self.mListOfChargedockNodesNames = [], []
         
     def scAssignRandomizedStart(self, r = 5, timeOut = 20):
         """ Sample random starts ensuring nodes are 'r' radius apart.
@@ -95,7 +104,7 @@ class scScenario:
         # self.mGraph.mPopulateEdgeAdjacencyDictionary()
 
     def scPopulateNodeTypes(self):
-        """ Populate different node types: pick, drop, wait, none
+        """ Populate different node types: pick, drop, bin, wait, none, hospital, predock, charge, chargedock
         """
         # Iterate over node list and populate nodes with user defined name and type
         for node in self.mGraph.mNodeObjectList:
@@ -118,3 +127,19 @@ class scScenario:
             if self.mHospitalNodeType in node.mType and all(n in node.mName for n in self.mHospitalNodeName):
                 self.mListOfHospitalNodes.append(copy.deepcopy(node))
                 self.mListOfHospitalNodesNames.append(node.mName)
+
+            if self.mBinNodeType in node.mType and all(n in node.mName for n in self.mBinNodeName):
+                self.mListOfBinNodes.append(copy.deepcopy(node))
+                self.mListOfBinNodesNames.append(node.mName)
+            
+            if self.mPredockNodeType in node.mType and all(n in node.mName for n in self.mPredockNodeName):
+                self.mListOfPredockNodes.append(copy.deepcopy(node))
+                self.mListOfPredockNodesNames.append(node.mName)
+            
+            if self.mChargeNodeType in node.mType and all(n in node.mName for n in self.mChargeNodeName):
+                self.mListOfChargeNodes.append(copy.deepcopy(node))
+                self.mListOfChargeNodesNames.append(node.mName)
+
+            if self.mChargedockNodeType in node.mType and all(n in node.mName for n in self.mChargedockNodeName):
+                self.mListOfChargedockNodes.append(copy.deepcopy(node))
+                self.mListOfChargedockNodesNames.append(node.mName)
