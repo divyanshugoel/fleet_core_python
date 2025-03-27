@@ -124,6 +124,7 @@ def ffInitializeTheRobots(self: 'ffFleet'):
         self.mListOfAgentTypes.append(agent.mType)
         self.mRobotsInField.append(ruRobot(id=agent.mId, 
                                            robotType=robotType,
+                                           radius=self.mParams[robotType]["robotRadius"],
                                            dimension=self.mParams[robotType]["robotDimension"], 
                                            safety=self.mParams[robotType]["robotSafety"], 
                                            extendedSafety=self.mParams[robotType]["robotExtendedSafety"],

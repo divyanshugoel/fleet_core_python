@@ -19,7 +19,7 @@ decayWeight: 0.3
 mergeNodeWeight: -100  # if <= 0 merge nodes will be given default weights
 
 # scene/map parameters
-mapFilePath: /home/jay.vala/data/Desktop/work/fleet_core_ril_testing/fleet_core/assets/scene/RIL_live/rilGoLive.map # Provide absolute path here
+mapFilePath: /home/user/pathToFile/scene.map # Provide absolute path here
 
 # footprint library parameters
 footPrintLibName: footPrintLib  # Write the json file name
@@ -27,7 +27,7 @@ forceFootPrintFileName: forcedFootPrintNodes
 forcedZoneConstraintsFileName: forcedZones
 forcedPathConstraintsFileName: forcedPaths
 footPrintLookAhead: -100  # This value will force change if it is less than maximum reservation nodes (called mLookAheadPoints in c++)
-runFootPrintChecker: true  # Run this whenever the map or dimension changes
+runFootPrintChecker: true # Run this whenever the map or dimension changes
 bufferMergeNode: 0  # If merging is detected, then add constraints on (index of mergeNodes - buffer) 
 nodesWithOnlyNormalSafety: []  # These nodes will only have normal safety
 nodesWithReducedSafety: []  # The agents positioned at these nodes will have reduced safety.
@@ -40,27 +40,33 @@ useAgentPresentDictInTA: false  # Task allocator will not assign an agent a task
 robotTypes: ["AMR_V_1000","AMR_V_1500","AMR_V_2500"]
 
 # Updated dimensions as per project document
-AMR_V_1000:
+AMR_V_500:
   robotRadius: -100 # if <= 0 then it will take diagonal/2
   robotDimension: [1.560, 0.98] # length breadth
   robotSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
-  robotReducedSafety: [0.1, 0.1, 0.1, 0.1] # front (+x), rear (-x), left (+y), right (-y)
+  robotReducedSafety: [0.6, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
+  robotExtendedSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
+AMR_V_1000:
+  robotRadius: 1.11 # if <= 0 then it will take diagonal/2, diagonal(robotDimension+[0, 0.6]) with pallet
+  robotDimension: [1.560, 0.98] # length breadth
+  robotSafety: [1.2, 0.5, 0.5, 0.5] #   front (+x), rear (-x), left (+y), right (-y)
+  robotReducedSafety: [0.6, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
   robotExtendedSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
 AMR_V_1500:
-  robotRadius: -100 # if <= 0 then it will take diagonal/2
+  robotRadius: 1.22 # if <= 0 then it will take diagonal/2, diagonal(robotDimension+[0, 0.25]) with pallet
   robotDimension: [1.86, 1.325] # length breadth
   robotSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
-  robotReducedSafety: [0.1, 0.1, 0.1, 0.1] # front (+x), rear (-x), left (+y), right (-y)
+  robotReducedSafety: [0.6, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
   robotExtendedSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
 AMR_V_TUG1500:
-  robotRadius: -100 # if <= 0 then it will take diagonal/2
+  robotRadius: 1.22 # if <= 0 then it will take diagonal/2, diagonal(robotDimension+[0, 0.25]) with pallet (To be changed when trolly attached)
   robotDimension: [1.860, 1.325] # length breadth
   robotSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
-  robotReducedSafety: [0.1, 0.1, 0.1, 0.1] # front (+x), rear (-x), left (+y), right (-y)
+  robotReducedSafety: [0.6, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
   robotExtendedSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
 AMR_V_2500:
-  robotRadius: -100 # if <= 0 then it will take diagonal/2
+  robotRadius: 1.70 # if <= 0 then it will take diagonal/2, diagonal(robotDimension+[0, 0.1]) with pallet
   robotDimension: [2.920, 1.625] # length breadth
   robotSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
-  robotReducedSafety: [0.1, 0.1, 0.1, 0.1] # front (+x), rear (-x), left (+y), right (-y)
+  robotReducedSafety: [0.6, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
   robotExtendedSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)

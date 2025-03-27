@@ -477,7 +477,10 @@ class puAnimator:
                                     self.puDrawRectangle([node.mX, node.mY], robot.mALength, 
                                         robot.mBLength, footprintRotation, self.mColors[robot.mId], True)
                         else:
-                            radius = radius = np.sqrt(robot.mALength**2 + robot.mBLength**2)/ 2
+                            if robot.mRadius <= 0:
+                                radius = radius = np.sqrt(robot.mALength**2 + robot.mBLength**2)/ 2
+                            else:
+                                radius = robot.mRadius
                             pygame.draw.circle(self.mScreen, self.mColors[robot.mId], (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
                                self.puToPygameUnit(radius), 1)
                         self.puTextPlot(str(copyOrientatioNode), [node.mX+0.1, node.mY], [pygame.Color("black"), pygame.Color("white")], 10)
@@ -555,7 +558,7 @@ class puAnimator:
                         self.mScaleUser = 0.0
                     if event.key == pygame.K_UP:
                         self.mCounterStep += 5
-                        self.mCounterStep = min(50, self.mCounterStep)
+                        self.mCounterStep = min(100, self.mCounterStep)
                     if event.key == pygame.K_DOWN:
                         self.mCounterStep -= 5
                         self.mCounterStep = max(1, self.mCounterStep)
@@ -625,6 +628,7 @@ class puAnimator:
 
             agent = ffAgent(listOfAgentIds[i], listOfAgentTypes[i], useExtendedSafetyAtEnd[i])
             robot = ruRobot(listOfAgentIds[i], listOfAgentTypes[i], 
+                            params[listOfAgentTypes[i]]["robotRadius"],
                             params[listOfAgentTypes[i]]["robotDimension"],
                             params[listOfAgentTypes[i]]["robotSafety"],
                             params[listOfAgentTypes[i]]["robotReducedSafety"],
