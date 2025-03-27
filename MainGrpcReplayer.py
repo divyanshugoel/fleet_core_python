@@ -27,25 +27,27 @@ def readMultipleJsonObjects(file):
 
 if __name__ == "__main__":
     # Prompt user for the zip file path
-    zipFilePath = "logs/" + input("Enter the zip file name: ") + ".zip"
+    zipFileName = input("Enter the zip file name: ")
+    zipFilePath = "logs/" + zipFileName + ".zip"
     
     # Extract and load files from the zip
     with zipfile.ZipFile(zipFilePath, 'r') as zip:
         # Find the required files in the zip
         paramsFile = next(f for f in zip.namelist() if 'Params_' in f and f.endswith('.pickle'))
         reservationRequestFiles = [f for f in zip.namelist() if 'Reservation_' in f]
-         
+
         # Load the pickle file (Scene data)
         with zip.open(paramsFile) as file:
             params = pickle.load(file)
 
         # Map file path
         mapName = params["mapFilePath"].split("/")[-1]
- 
+        mapFile = next(f for f in zip.namelist() if mapName in f and f.endswith('.map'))
+
         # Build the scene
         print("[Replayer] Building the scene.")
-        scene = scScenario(mapFilePath=fleetCoreDir+"/assets/scene/"+mapName)
-        print("[Replayer] Map file found in /assets/scene.")
+        scene = scScenario(mapFilePath="logs/" + zipFileName + "/" + mapName)
+        print("[Replayer] Map file found in logs: " + mapName)
         scene.scPopulateGraphDataStructures()
 
         # Load the ReservationRequest JSON data

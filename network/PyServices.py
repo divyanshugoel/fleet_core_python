@@ -74,6 +74,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         self.nwInitializeScene()
         self.nwInitializeFootPrintLib()
         self.nwSaveParams()
+        self.nwSaveMap()
 
         if not self.mLogData:
             self.nwPrint("Logging data is off!", "", True, True)
@@ -253,6 +254,16 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         with open('logs/'+ self.mStartTimeStamp + '/Params_' + self.mStartTimeStamp + ".pickle", 'wb') as file:
             pickle.dump(self.mParams, file) 
         self.nwPrint("Params saved!")
+    
+    def nwSaveMap(self):
+        """Save map for replay.
+        """
+        mapName = os.path.basename(self.mMapFilePath)
+        self.nwPrint("Saving the map file " + mapName, "", True)
+        if os.path.exists("logs/" + self.mStartTimeStamp):
+            saveMapFilePath = "logs/" + self.mStartTimeStamp + "/" + mapName
+            with open(self.mMapFilePath, encoding="utf-8") as map, open(saveMapFilePath, 'w', encoding="utf-8") as saveMap:
+                json.dump(json.load(map), saveMap, indent=4)
 
     def nwSetupLoggers(self):
         """Setup loggers

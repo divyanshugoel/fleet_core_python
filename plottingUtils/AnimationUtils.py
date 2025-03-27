@@ -451,7 +451,7 @@ class puAnimator:
                                 else:
                                     self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontExtendedSafety+robot.mRearExtendedSafety, 
                                         robot.mBLength+robot.mLeftExtendedSafety+robot.mRightExtendedSafety, footprintRotation, self.mColors[robot.mId], True)
-                            elif node.mName not in self.mNodesWithNoSafety and node.mName not in self.mNodesWithReducedSafety:
+                            elif node.mName not in self.mNodesWithNoSafety and node.mName not in self.mNodesWithReducedSafety and node.mType != "bin":
                                 offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontSafety-0.5*robot.mRearSafety], 
                                                                                [-0.5*robot.mLeftSafety+0.5*robot.mRightSafety]])
                                 if i == 0:
