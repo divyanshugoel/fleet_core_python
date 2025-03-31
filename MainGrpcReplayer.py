@@ -44,9 +44,12 @@ if __name__ == "__main__":
         mapName = params["mapFilePath"].split("/")[-1]
         mapFile = next(f for f in zip.namelist() if mapName in f and f.endswith('.map'))
 
+        with zip.open(mapFile) as file:
+            mapJson = json.load(file)
+
         # Build the scene
         print("[Replayer] Building the scene.")
-        scene = scScenario(mapFilePath="logs/" + zipFileName + "/" + mapName)
+        scene = scScenario(mapJsonData=mapJson)
         print("[Replayer] Map file found in logs: " + mapName)
         scene.scPopulateGraphDataStructures()
 

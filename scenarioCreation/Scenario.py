@@ -12,7 +12,7 @@ from mathTools.NodeGraph import mtGraph
 class scScenario:
     """Scenario class reads json map and populates node and edge information.
     """
-    def __init__(self, mapName = "", mapFilePath = "", numAgents = 0, maxSimTime = 0, dt = 0, 
+    def __init__(self, mapName = "", mapFilePath = "", mapJsonData = None, numAgents = 0, maxSimTime = 0, dt = 0, 
                  startNodeTypeName = ["none", []], pickNodeTypeName = ["pick", []], dropNodeTypeName = ["drop", []], 
                  waitNodeTypeName = ["wait", []], hospitalNodeTypeName = ["hospital", []], binNodeTypeName = ["bin", []], predockNodeTypeName = ["predock", []],
                  chargeNodeTypeName = ["charge", []], chargedockNodeTypeName = ["chargedock", []]):
@@ -35,6 +35,8 @@ class scScenario:
             with open(str(Path(__file__).parent.parent) + "/maps/" + mapName + ".map", 
                     encoding="utf-8") as mapFile:
                 nodeGraph = json.load(mapFile)
+        elif mapJsonData != None:
+            nodeGraph = mapJsonData
         else:
             with open(mapFilePath, 
                     encoding="utf-8") as mapFile:
