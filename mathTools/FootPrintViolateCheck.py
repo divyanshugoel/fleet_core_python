@@ -2,7 +2,7 @@
 import numpy as np
 
 class mtFootPrintViolateCheck():
-    def __init__(self, graph, params):
+    def __init__(self, graph, params, nodeSafety):
         
         self.mParams = params
         self.mRobotTypes = self.mParams["robotTypes"]
@@ -12,6 +12,8 @@ class mtFootPrintViolateCheck():
         self.mEdgeExistDict = self.mGraph.mEdgeExistDict
         self.mNodeObjectList = self.mGraph.mNodeObjectList
         self.mNodeAdjacencyDict = self.mGraph.mNodeAdjacencyDict
+
+        self.mVariableNodeSafetyDict = nodeSafety
 
         self.mFootPrintCheckedDict = {}
         self.mFootPrintViolatedLib = {}
