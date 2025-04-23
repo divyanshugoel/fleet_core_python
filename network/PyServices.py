@@ -30,6 +30,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         self.mForceFootPrintFile = self.mParams["forceFootPrintFileName"]
         self.mForcedZoneConstraintsFile = self.mParams["forcedZoneConstraintsFileName"]
         self.mForcedPathConstraintsFile = self.mParams["forcedPathConstraintsFileName"]
+        self.mVariableNodeSafetyFile = self.mParams["nodeVariableSafetyFileName"]
         self.mRunFootPrintChecker = self.mParams["runFootPrintChecker"] 
         self.mKnownRobotTypes = self.mParams["robotTypes"]
         self.mPrintConsole = self.mParams["printConsole"]
@@ -132,9 +133,26 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         if self.mIncorporateFootprint:
             if self.mRunFootPrintChecker:
                 self.nwPrint("Footprint library build started!")
+
+                if os.path.exists("config/" + self.mVariableNodeSafetyFile + ".json"):
+                    nodeVariableSafetyPairs = {}
+                    with open("config/" + self.mVariableNodeSafetyFile + ".json", 'r') as f:
+                        data = json.load(f)
+
+                        for key, value in data.items():
+                            if "," in key:
+                                keys = key.split(",")
+                                for k in keys:
+                                    if k in self.mScene.mGraph.mNodeExistDict:
+                                        nodeVariableSafetyPairs[k] = value
+                            else:
+                                if key in self.mScene.mGraph.mNodeExistDict:
+                                    nodeVariableSafetyPairs[key] = value
+
                 self.mFootPrintViolateChecker = mtFootPrintViolateCheck(
                                                 graph=self.mScene.mGraph,
-                                                params=self.mParams)
+                                                params=self.mParams,
+                                                nodeSafety=nodeVariableSafetyPairs)
 
                 # Run checker
                 self.mfootPrintLibVis = self.mFootPrintViolateChecker.mtRunShapelyChecker()
@@ -252,7 +270,6 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
                     self.mForcedPathsList = convertedKeys
                     self.nwPrint("Forced-Paths load success " + str(round(time() - startTime, 2)) + "s")
 
-    
     def nwSaveParams(self):
         """Save Params.
         """
