@@ -220,6 +220,9 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
                             for k in range(1, len(path1) + 1):
                                 paths1.append(path1[:k])
                                 paths1.append(path1[k-1:len(path1)])
+                        elif mode1 == 5:
+                            for i in range(0, len(path1)-1):
+                                paths1.append(path1[i:len(path1)])
                         else:
                             paths1.append(path1)
                         
@@ -236,6 +239,9 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
                             for k in range(1, len(path2) + 1):
                                 paths2.append(path2[:k])
                                 paths2.append(path2[k-1:len(path2)])
+                        elif mode2 == 5:
+                            for i in range(0, len(path2)-1):
+                                paths2.append(path2[i:len(path2)])
                         else:
                             paths2.append(path2)
                         
