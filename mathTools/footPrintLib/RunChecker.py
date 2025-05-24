@@ -72,7 +72,7 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                     shapeNode = robotShapes[agentTypeA]["Rotation"]
                     notesA = "(A: Rotation"
                 else:
-                    if safetyTypeA == "footprint" or nodeA in self.mParams["nodesWithNoSafety"] or node.mHasPredock or node.mType == "chargeDock":
+                    if safetyTypeA == "footprint" or nodeA in self.mParams["nodesWithNoSafety"] or node.mHasPredock:
                         shapeNode = robotShapes[agentTypeA]["RectangularRobotFootprint"]
                         notesA = "(A: Robot Footprint"
                     elif nodeA in self.mVariableNodeSafetyDict.keys():
