@@ -72,14 +72,14 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                     shapeNode = robotShapes[agentTypeA]["Rotation"]
                     notesA = "(A: Rotation"
                 else:
-                    if safetyTypeA == "footprint" or nodeA in self.mParams["nodesWithNoSafety"] or node.mHasPredock:
+                    if safetyTypeA == "footprint" or nodeA in self.mParams["nodesWithNoSafety"] or node.mHasPredock or node.mType == "chargeDock":
                         shapeNode = robotShapes[agentTypeA]["RectangularRobotFootprint"]
                         notesA = "(A: Robot Footprint"
                     elif nodeA in self.mVariableNodeSafetyDict.keys():
                         agentTypeADimension = self.mParams[agentTypeA]["robotDimension"]
                         shapeNode = self.mtMakeRectangularFootPrint(agentTypeADimension, self.mVariableNodeSafetyDict[nodeA])
                         notesA = "(A: Robot Custom Node Safety"
-                    elif nodeA in self.mParams["nodesWithReducedSafety"]:
+                    elif nodeA in self.mParams["nodesWithReducedSafety"] or node.mType == "charge":
                         shapeNode = robotShapes[agentTypeA]["RectangularReducedSafety"]
                         notesA = "(A: Reduced Safety"
                     elif safetyTypeA == "Normal" or nodeA in self.mParams["nodesWithOnlyNormalSafety"]:
