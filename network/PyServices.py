@@ -19,6 +19,7 @@ from mathTools.FootPrintViolateCheck import mtFootPrintViolateCheck
 from colorama import Fore
 from google.protobuf.json_format import MessageToJson
 from time import time
+import copy
 
 class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
     def __init__(self, params):
@@ -205,36 +206,92 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
 
                         mode1 = value[0]
                         mode2 = value[1]
+                        direction1 = value[2]
+                        direction2 = value[3]
 
                         paths1 = []
                         if mode1 == 1:
                             paths1.append(path1)
+                            if (direction1 == -1):
+                                pathReverse = copy.deepcopy(path1)
+                                pathReverse.reverse()
+                                paths1.append(pathReverse)
                         elif mode1 == 2:
                             for i in range(1, len(path1) + 1):
                                 paths1.append(path1[:i])
+                                if direction1 == -1:
+                                    pathReverse = copy.deepcopy(path1[:i])
+                                    pathReverse.reverse()
+                                    paths1.append(pathReverse)
                         elif mode1 == 3:
                             for i in range(0, len(path1)):
                                 paths1.append(path1[i:len(path1)])
+                                if direction1 == -1:
+                                    pathReverse = copy.deepcopy(path1[i:len(path1)])
+                                    pathReverse.reverse()
+                                    paths1.append(pathReverse)
                         elif mode1 == 4:
                             for k in range(1, len(path1) + 1):
                                 paths1.append(path1[:k])
                                 paths1.append(path1[k-1:len(path1)])
+                                if direction1 == -1:
+                                    pathReverse1 = copy.deepcopy(path1[:k])
+                                    pathReverse2 = copy.deepcopy(path1[k-1:len(path1)])
+                                    pathReverse1.reverse()
+                                    pathReverse2.reverse()
+                                    paths1.append(pathReverse1)
+                                    paths1.append(pathReverse2)
+                        elif mode1 == 5:
+                            n = len(path1)
+                            for i in range(n):
+                                for j in range(i + 1, n + 1):
+                                    paths1.append(path1[i:j])
+                                    if j - i > 1 and direction1 == -1:
+                                        pathReverse = copy.deepcopy(path1[i:j])
+                                        paths1.append(pathReverse)
                         else:
                             paths1.append(path1)
                         
                         paths2 = []
                         if mode2 == 1:
                             paths2.append(path2)
+                            if (direction2 == -1):
+                                pathReverse = copy.deepcopy(path2)
+                                pathReverse.reverse()
+                                paths2.append(pathReverse)
                         elif mode2 == 2:
                             for i in range(1, len(path2) + 1):
                                 paths2.append(path2[:i])
+                                if direction2 == -1:
+                                    pathReverse = copy.deepcopy(path2[:i])
+                                    pathReverse.reverse()
+                                    paths2.append(pathReverse)
                         elif mode2 == 3:
                             for i in range(0, len(path2)):
                                 paths2.append(path2[i:len(path2)])
+                                if direction2 == -1:
+                                    pathReverse = copy.deepcopy(path2[i:len(path2)])
+                                    pathReverse.reverse()
+                                    paths2.append(pathReverse)
                         elif mode2 == 4:
                             for k in range(1, len(path2) + 1):
                                 paths2.append(path2[:k])
                                 paths2.append(path2[k-1:len(path2)])
+                                if direction2 == -1:
+                                    pathReverse1 = copy.deepcopy(path2[:k])
+                                    pathReverse2 = copy.deepcopy(path2[k-1:len(path2)])
+                                    pathReverse1.reverse()
+                                    pathReverse2.reverse()
+                                    paths2.append(pathReverse1)
+                                    paths2.append(pathReverse2)
+                        elif mode2 == 5:
+                            n = len(path2)
+                            for i in range(n):
+                                for j in range(i + 1, n + 1):
+                                    paths2.append(path2[i:j])
+                                    if j - i > 1 and direction1 == -1:
+                                        pathReverse = copy.deepcopy(path2[i:j])
+                                        paths2.append(pathReverse)
                         else:
                             paths2.append(path2)
                         
