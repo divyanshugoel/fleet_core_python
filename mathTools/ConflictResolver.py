@@ -2,6 +2,7 @@
 import numpy as np
 from copy import deepcopy
 from time import time
+from typing import Dict, Set
 from colorama import Fore
 
 class mtConflictResolver:
@@ -53,6 +54,7 @@ class mtConflictResolver:
         self.mShortestPathsNames = []
         self.mGlobalPathNames = []
         self.mNodeMotionPathsNames = []
+        self.mNodeInZones : Dict[str : Set] = {}
 
         self.mLinCost = np.array([])
 

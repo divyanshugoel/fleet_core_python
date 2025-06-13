@@ -99,6 +99,8 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
     agentZoneVariablesCount = 0
     for zoneName, zoneData in self.mZoneDict.items():
         zoneNodes = zoneData['listOfNodeNames']
+        for zoneNode in zoneNodes:
+            self.mNodeInZones.setdefault(zoneNode, set()).add(zoneName)
         zoneData.setdefault('agents', [])
         for i, path in enumerate(self.mShortestPathsNames):
             commonNodes = list(zoneNodes.intersection(path))

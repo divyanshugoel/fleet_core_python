@@ -70,7 +70,29 @@ def mtDeadlockDetect(self: 'mtConflictResolver'):
                 
                 if cannotMove:
                     break
-    
+
+                zones1 = self.mNodeInZones.setdefault(path1[m1], set())
+                zones2 = self.mNodeInZones.setdefault(path2[k], set())
+                
+                if len(zones1) == 0 or len(zones2) == 0:
+                    continue
+
+                for commonZone in zones1.intersection(zones2):
+                    for constraint in self.mAZoneExclusionConstraints:
+                        if constraint[self.mAgentZoneIndexDict[i, commonZone]] and constraint[self.mAgentZoneIndexDict[j, commonZone]]:
+                            reason = f"Agent {self.mListOfAgentIds[i]} cannot reserve {path1[m1]} because of Agent {self.mListOfAgentIds[j]} at {path2[k]}; Reason: Zone-Exclusion"
+                            self.mNRDReasons.append(reason)
+                            NRD.setdefault(self.mListOfAgentIds[i], []).append(self.mListOfAgentIds[j])
+                            cannotMove = True
+                            break
+                    
+                    if cannotMove:
+                        break
+                
+                if cannotMove:
+                    break
+
+
     def tarjans_scc(graph):
         """
         Finds all strongly connected components (SCCs) in a directed graph using Tarjan's algorithm.
