@@ -59,6 +59,17 @@ def mtDeadlockDetect(self: 'mtConflictResolver'):
                 
                 if cannotMove:
                     break
+
+                for constraint in self.mABidirectionalConstraints:
+                    if constraint[self.mAgentNodeIndexDict[i, path1[m1]]] and constraint[self.mAgentNodeIndexDict[j, path2[k]]]:
+                        reason = f"Agent {self.mListOfAgentIds[i]} cannot reserve {path1[m1]} because of Agent {self.mListOfAgentIds[j]} at {path2[k]}; Reason: Bi-directional paths"
+                        self.mNRDReasons.append(reason)
+                        NRD.setdefault(self.mListOfAgentIds[i], []).append(self.mListOfAgentIds[j])
+                        cannotMove = True
+                        break
+                
+                if cannotMove:
+                    break
     
     def tarjans_scc(graph):
         """
