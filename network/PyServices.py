@@ -48,7 +48,8 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         self.mGlobalPathNames = []
         self.mGlobalOrientationPathInfo = []
         self.mUseExtendedSafetyAtEnd = []
-        
+        self.mHybridPathNames = []
+
         self.mListOfRobotYaw = []
         self.mReservedPathIndices = []
         self.mPathHistoryLower = []
@@ -206,8 +207,12 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
 
                         mode1 = value[0]
                         mode2 = value[1]
-                        direction1 = value[2]
-                        direction2 = value[3]
+                        direction1 = 1
+                        direction2 = 1
+
+                        if len(value) >= 4:
+                            direction1 = value[2]
+                            direction2 = value[3]
 
                         paths1 = []
                         if mode1 == 1:
