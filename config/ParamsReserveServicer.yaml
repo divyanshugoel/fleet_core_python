@@ -58,7 +58,7 @@ AMR_V_200:
   robotExtendedSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
 AMR_V_500:
   robotRadius: -100 # if <= 0 then it will take diagonal/2
-  robotDimension: [1.560, 0.98] # length breadth
+  robotDimension: [0.93, 0.73] # length breadth
   robotSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
   robotReducedSafety: [0.6, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
   robotExtendedSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
@@ -74,7 +74,7 @@ AMR_V_1500:
   robotSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
   robotReducedSafety: [0.6, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
   robotExtendedSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
-AMR_V_TUG1500:
+AMR_V_1500TUG:
   robotRadius: 1.22 # if <= 0 then it will take diagonal/2, diagonal(robotDimension+[0, 0.25]) with pallet (To be changed when trolly attached)
   robotDimension: [1.860, 1.325] # length breadth
   robotSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)

@@ -12,7 +12,7 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
     tStart = time()
 
     inputIsString = isinstance(self.mShortestPaths[0][0], str)
-    
+
     # Find unique nodes, number of node decision variables per agent, 
     # obtain a name-only shortestPaths list
     for i, path in enumerate(self.mShortestPaths):
@@ -24,14 +24,14 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
         # Iterate over nodes of agent 'i''s path
         for j, node in enumerate(path):
             name = node if inputIsString else node.mName
-    
+
             # Get node and append its name
             shortestPathName.append(name)
-                    
+
             # Store 'i' to indicate this node is present in agent 'i''s path
             self.mUniquePathNodeDict.setdefault(name, []).append(
                                                 [int(np.sum(self.mNumDecisionVariablesPerAgent[:i])) + j, i])
-            
+
             # Store where node of agent i is indexed 
             self.mAgentNodeIndexDict[i, name] = int(np.sum(self.mNumDecisionVariablesPerAgent[:i]) + j)        
 
@@ -42,7 +42,7 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
                     else:
                         prevName = path[j - 1].mName
                     self.mForceSequenceNodes[name, prevName, i] = True
-            
+
             # Store footprints at each node
             for idk, yaw in enumerate(self.mOrientationsPath[i][j]):
                 motiontKey = (name, self.mListOfAgentTypes[i], yaw, "Normal")
@@ -51,29 +51,16 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
             
                 if j <= max(self.mFootPrintLookAhead, self.mBPathHistoryUpper[i][0]):
                     self.mNodeMotionDict.setdefault(motiontKey, []).append(i)
-                nodeMotionPathName.append(motiontKey)              
-            
+                nodeMotionPathName.append(motiontKey)
+
             rotationFound = True if "Rotation" in self.mOrientationsPath[i][j] else False
-            
+
             # Store the path of the agents as a graph.
             if j > 0:
                 if inputIsString:
                     self.mPathNodeGraph.setdefault(path[j], []).append(path[j - 1])
                 else:
                     self.mPathNodeGraph.setdefault(path[j].mName, []).append(path[j - 1].mName)
-
-            # Check if the node passes through a zone
-            # for zoneName in self.mZoneDict:
-            #     zoneData = self.mZoneDict[zoneName]
-            #     zoneData.setdefault("agents", [])  
-                           
-            #     # if agent id already present in the zone continue  
-            #     if i in zoneData["agents"]:
-            #         continue
-            #     # node passes through the zone, then add the agent
-            #     if name in zoneData["listOfNodeNames"]:
-            #         zoneData["agents"].append(i)
-              
 
         # Finally, store the list of node names
         self.mNodeMotionPathsNames.append(nodeMotionPathName)
@@ -87,14 +74,6 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
     self.mNumDecisionVariables = np.sum(self.mNumDecisionVariablesPerAgent)
 
     # Assign an index to each zone decision variable of each agent
-    # for zoneName in self.mZoneDict:
-    #     zoneData = self.mZoneDict[zoneName]
-    #     zoneAgents = zoneData["agents"]
-    #     zoneData.setdefault("indices", [])
-    #     if len(zoneAgents) > 1:
-    #         zoneData["indices"].extend(range(self.mNumDecisionVariables, self.mNumDecisionVariables + len(zoneAgents)))
-    #     self.mNumDecisionVariables += len(zoneAgents)
-
     agentZoneVarIndex = self.mNumDecisionVariables
     agentZoneVariablesCount = 0
     for zoneName, zoneData in self.mZoneDict.items():
@@ -111,6 +90,21 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
                 agentZoneVarIndex += 1
                 agentZoneVariablesCount += 1
     
+    # Get name only global path list for agents
+    for i, globalPath in enumerate(self.mGlobalPaths):
+        globalPathName = []
+
+        if len(globalPath) > 0:
+            inputIsStringGlobal = isinstance(globalPath[0], str)
+
+            for j, node in enumerate(globalPath):
+                name = node if inputIsStringGlobal else node.mName
+                globalPathName.append(name)
+        else:
+            globalPathName.append(self.mShortestPathsNames[i][0])
+
+        self.mGlobalPathNames.append(globalPathName)
+
     self.mNumAgentZoneDecisionVariables = agentZoneVariablesCount    
     self.mNumDecisionVariables = self.mNumAgentNodeDecisionVariables + self.mNumAgentZoneDecisionVariables
     
