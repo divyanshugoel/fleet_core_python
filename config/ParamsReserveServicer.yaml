@@ -1,6 +1,9 @@
 verbose: 3 # 0 = nothing, 1 = simulation time, 2 = average and stdv, 3 = conflict resolver, 4 = cyclic deadlock detector
 printConsole: True
 
+# port for grpc
+grpcPort: 55555
+
 # logging
 logData: true
 maximumLogSize: 800  # in MB

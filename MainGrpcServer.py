@@ -9,7 +9,7 @@ def serve():
     with open('config/ParamsReserveServicer.yaml', 'r', encoding="utf-8") as f:
         params = yaml.load(f, Loader=yaml.SafeLoader)
 
-    port = "55555"
+    port = str(params["grpcPort"])
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=10))
     pyServicer = nwPyServicer(params=params)
     pycr_pb2_grpc.add_pyConflictResolverServicer_to_server(pyServicer, server)
