@@ -46,7 +46,7 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
             # Store footprints at each node
             for idk, yaw in enumerate(self.mOrientationsPath[i][j]):
                 motiontKey = (name, self.mListOfAgentTypes[i], yaw, "Normal")
-                if self.mUseExtendedSafetyAtEnd[i] and j == len(path) - 1:
+                if self.mUseExtendedSafety[i]:
                     motiontKey = (name, self.mListOfAgentTypes[i], yaw, "Extended")
             
                 if j <= max(self.mFootPrintLookAhead, self.mBPathHistoryUpper[i][0]):
