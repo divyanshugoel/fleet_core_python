@@ -112,7 +112,7 @@ def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
             return True
         if len(path) != len(set(path)):
             self.nwPrint("Duplicate elements in path: Agent " + str(self.mListOfAgentIds[i]), self.mRequestTimeStamp, True, True)
-            return True
+            # return True
         i += 1
 
     for id, agentPath in zip(cppRequest.id, cppRequest.agentPaths):
