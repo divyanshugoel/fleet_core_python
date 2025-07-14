@@ -209,12 +209,6 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
 
                     # Convert the keys to tuples, and store them in a list
                     convertedKeys = []
-                    # for key in data.keys():
-                    #     paths = key.split()
-                    #     convertedKeys.append((paths[0].split(','), paths[1].split(',')))
-                    
-                    # self.mForcedPathsList = convertedKeys
-                    # self.nwPrint("Forced-Paths load success " + str(round(time() - startTime, 2)) + "s")            
 
                     for key, value in data.items():
 
@@ -239,8 +233,11 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
                                 paths1.append(path1[:k])
                                 paths1.append(path1[k-1:len(path1)])
                         elif mode1 == 5:
-                            for i in range(0, len(path1)-1):
+                            for i in range(0, len(path1) - 1):
                                 paths1.append(path1[i:len(path1)])
+                        elif mode1 == 6 and len(path1) > 1:
+                            for i in range(2, len(path1) + 1):
+                                paths1.append(path1[:i])
                         else:
                             paths1.append(path1)
                         
@@ -258,11 +255,13 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
                                 paths2.append(path2[:k])
                                 paths2.append(path2[k-1:len(path2)])
                         elif mode2 == 5:
-                            for i in range(0, len(path2)-1):
+                            for i in range(0, len(path2) - 1):
                                 paths2.append(path2[i:len(path2)])
+                        elif mode2 == 6 and len(path2) > 1:
+                            for i in range(2, len(path2) + 1):
+                                paths2.append(path2[:i])
                         else:
                             paths2.append(path2)
-                        
                         
                         for combination in itertools.product(paths1, paths2):
                             convertedKeys.append(combination)
