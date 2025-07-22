@@ -55,7 +55,6 @@ AMR_V_200:
   robotSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
   robotReducedSafety: [0.6, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
   robotExtendedSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
-  attachmentDimension: [0.0, 1.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
 AMR_V_500:
   robotRadius: -100 # if <= 0 then it will take diagonal/2
   robotDimension: [1.560, 0.98] # length breadth
