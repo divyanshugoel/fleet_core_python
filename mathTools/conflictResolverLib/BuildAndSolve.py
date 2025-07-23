@@ -68,6 +68,13 @@ def mtBuildAndSolveProblem(self: 'mtConflictResolver'):
             matricesA.append(self.mABidirectionalConstraints)
             vectorsB.append(self.mBBidirectionalConstraints)
 
+    # Pseudo Bidirectional constraints
+    if self.mUsePseudoBidirectionalConstraints:
+        buildPseudoBidirectionalSuccess = self.mtBuildPseudoBidirectionalConstraints()
+        if buildPseudoBidirectionalSuccess:
+            matricesA.append(self.mAPseudoBidirectionalConstraints)
+            vectorsB.append(self.mBPseudoBidirectionalConstraints)
+
     # Footprint constraints
     if self.mUseFootprintConstraints:
         buildFootprintSuccess = self.mtBuildFootPrintConstraints()
@@ -114,7 +121,7 @@ def mtBuildAndSolveProblem(self: 'mtConflictResolver'):
         for i in range(len(self.mNumDecisionVariablesPerAgent)):
             end = int(self.mNumDecisionVariablesPerAgent[i])
             solutionIndices.append(np.sum(x.value[start:start+end]))
-            start = start + end   
+            start = start + end
 
         # for zoneName in self.mZoneDict:
         #     zoneData = self.mZoneDict[zoneName]

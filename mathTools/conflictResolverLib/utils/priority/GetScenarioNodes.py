@@ -104,6 +104,15 @@ def mtGetOpposingPath(self: 'mtConflictResolver', pathOne, pathTwo):
     return commonFlow, -1
 
 def mtFirstCollision(self: 'mtConflictResolver', motionOne, motionTwo):
+    """Perform violation check on two agent node motion and obtain first collision
+
+    Args:
+        motionOne (list): shortest path node motion of agent one
+        motionTwo (list): shortest path node motion of agent two
+
+    Returns:
+        list: collision motion indices
+    """
     indices = []
     for i in range(len(motionOne)):
         for j in range(len(motionTwo)):
@@ -112,6 +121,77 @@ def mtFirstCollision(self: 'mtConflictResolver', motionOne, motionTwo):
                 indices = [i, j]
                 return indices
     return indices
+
+def mtIsColliding(self: 'mtConflictResolver', nodeOne, nodeTwo, motionOne, motionTwo):
+    """Perform footprint violation check between provided nodes as per agent's node motions
+
+    Args:
+        nodeOne (str): node in path of agent one
+        nodeTwo (str): node in path of agent two
+        motionOne (list): shortest path node motion of agent one
+        motionTwo (list): shortest path node motion of agent two
+
+    Returns:
+        bool: footprint violation is present at nodes or not
+    """
+    motionKeysAtNodeOne = []
+    motionKeysAtNodeTwo = []
+    for key in motionOne:
+        if key[0] == nodeOne:
+            motionKeysAtNodeOne.append(key)
+
+    for key in motionTwo:
+        if key[0] == nodeTwo:
+            motionKeysAtNodeTwo.append(key)
+
+    if len(motionKeysAtNodeOne) != 0 and len(motionKeysAtNodeTwo) != 0:
+        for motionAtNodeOne in motionKeysAtNodeOne:
+            for motionAtNodeTwo in motionKeysAtNodeTwo:
+                if (motionAtNodeOne + motionAtNodeTwo not in self.mFootPrintViolatedLib and
+                    motionAtNodeTwo + motionAtNodeOne not in self.mFootPrintViolatedLib):
+                    continue
+                return True
+    return False
+
+def mtComputeAgentFlow(self: 'mtConflictResolver', conflictingNodes):
+    """Perform trend checking on conflicting nodes indices in agent path and decide if the flow is bidirectional
+
+    Args:
+        conflictingNodes (dict): nodes in footprint violation between agentIPath and agentJPath
+        agentIPath (list): shortest path (names only) of agent one
+        agentJPath (list): shortest path (names only) of agent two
+
+    Returns:
+        bool: conflicting nodes are in bidirectional flow or not
+    """
+    pathISortedKeys = sorted(conflictingNodes.keys(), key= lambda x: x[1])
+    uniquePathJIndices = set()
+    chosenIndexList = []
+
+    for nodeI, idxI in pathISortedKeys:
+        pathJIndices = []
+        for nodeJ, idxJ in conflictingNodes[(nodeI, idxI)]:
+            pathJIndices.append(idxJ)
+            uniquePathJIndices.add(idxJ)
+
+        if len(pathJIndices):
+            chosenIndex = sorted(pathJIndices)[len(pathJIndices) // 2]
+            chosenIndexList.append(chosenIndex)
+
+    increasing = 0
+    decreasing = 0
+
+    for i in range(1, len(chosenIndexList)):
+        if chosenIndexList[i] > chosenIndexList[i-1]:
+            increasing += 1
+        if chosenIndexList[i] < chosenIndexList[i-1]:
+            decreasing += 1
+
+    # Identifying only Bidirectional movement for now, condition for Merging needs to be added
+    if decreasing > increasing:
+        return True
+
+    return False
 
 def mtGetMergingNodes(self: 'mtConflictResolver', agentIdx, agentJdx):
     
