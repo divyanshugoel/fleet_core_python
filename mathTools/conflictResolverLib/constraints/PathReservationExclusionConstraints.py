@@ -52,11 +52,15 @@ def mtBuildPathReservationExclusionConstraints(self: 'mtConflictResolver'):
                 if path2[0] not in globalPath2:
                     continue
                 if self.mtIsSubPath(globalPath1, path1) and self.mtIsSubPath(globalPath2, path2):
+                    skip = False
                     for node1 in path1:
+                        if skip:
+                            break
                         for node2 in path2:
                             if (i, node1) in self.mAgentNodeIndexDict and (j, node2) in self.mAgentNodeIndexDict:
                                 if self.mtAlreadyReserved(node1, i) and self.mtAlreadyReserved(node2, j):
-                                    continue
+                                    skip = True
+                                    break
                                 constr = self.mNumDecisionVariables * [0]
                                 constr[self.mAgentNodeIndexDict[i, node1]] = 1
                                 constr[self.mAgentNodeIndexDict[j, node2]] = 1

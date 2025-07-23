@@ -46,8 +46,10 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         self.mTotalTimeArr = []
         self.mGlobalShortestPathNames = []
         self.mGlobalPathNames = []
+        self.mPrevGlobalPathNames = {}
         self.mGlobalOrientationPathInfo = []
         self.mUseExtendedSafetyAtEnd = []
+        self.mPrevGlobalPathChanged = {}
         
         self.mListOfRobotYaw = []
         self.mReservedPathIndices = []
@@ -56,6 +58,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         self.mForceFootPrintNodesSet = {}
         self.mForcedZonesSet = {}
         self.mForcedPathsList = {}
+        self.mConflictingPathsDict = {}
         self.mDeadlockPairs = {}
         self.mDeadlocks = []
         self.mNRDReasons = []

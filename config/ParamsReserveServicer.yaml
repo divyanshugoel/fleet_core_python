@@ -9,10 +9,11 @@ maximumLogFiles: 10  # This means there can be maximum of maximumLogFiles + 1 fi
 # algorithm parameters
 useBlockBeforeGoal: false
 useBidirectionalConstraints: false
+usePseudoBidirectionalConstraints: true
 useMergeConstraints: false
 useCriticalZoneConstraints: false
 useCoupledZoneConstraints: true
-useCoupledPathConstraints: false
+useCoupledPathConstraints: true
 useFootPrintConstraints: true
 useReserveNextBeforeRotation: [false, 5]  # [turn on/off, lookahead]
 decayWeight: 0.3

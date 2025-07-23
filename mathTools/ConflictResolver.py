@@ -9,7 +9,8 @@ class mtConflictResolver:
     """
     def __init__(self, params, shortestPaths, globalPaths,
                  pathHistoryLower, pathHistoryUpper, agentIds, agentTypes, 
-                 footPrintViolatedDict, forceFootPrintNodesSet, forcedZonesSet, forcedPathsList, agentOrientation, useExtendedSafetyAtEnd, zoneDict, graph):
+                 footPrintViolatedDict, forceFootPrintNodesSet, forcedZonesSet,
+                 forcedPathsList, agentOrientation, useExtendedSafetyAtEnd, zoneDict, prevGlobalPathChanged, conflictingPathDict):
         self.mParams = params
 
         self.mVerbose = self.mParams["verbose"]
@@ -17,6 +18,7 @@ class mtConflictResolver:
         self.mMergeNodeWeight = self.mParams["mergeNodeWeight"]
         self.mUseMergeConstraints = self.mParams["useMergeConstraints"]
         self.mUseBidirectionalConstraints = self.mParams["useBidirectionalConstraints"]
+        self.mUsePseudoBidirectionalConstraints = self.mParams["usePseudoBidirectionalConstraints"]
         self.mUseFootprintConstraints = self.mParams["useFootPrintConstraints"]
         self.mUseReserveNextBeforeRotation, self.mRNRLookAhead = self.mParams["useReserveNextBeforeRotation"]
         self.mBufferMergeNode = self.mParams["bufferMergeNode"]
@@ -40,7 +42,8 @@ class mtConflictResolver:
         self.mForceFootPrintNodesSet = forceFootPrintNodesSet
         self.mForcedZonesSet = forcedZonesSet
         self.mForcedPathsList = forcedPathsList
-        self.mGraph = graph
+        self.mPrevGlobalPathChanged = prevGlobalPathChanged
+        self.mConflictingPathsDict = conflictingPathDict
 
         self.mNumAgents = 0
         self.mNumDecisionVariables = 0
@@ -79,6 +82,8 @@ class mtConflictResolver:
         self.mBInitialBoundary = np.array([])
         self.mABidirectionalConstraints = np.array([])
         self.mBBidirectionalConstraints = np.array([])
+        self.mAPseudoBidirectionalConstraints = np.array([])
+        self.mBPseudoBidirectionalConstraints = np.array([])
         self.mAFootPrintConstraints = np.array([])
         self.mBFootPrintConstraints = np.array([])
         
@@ -103,6 +108,7 @@ class mtConflictResolver:
     from .conflictResolverLib.constraints.PathHistory import mtBuildPathHistoryConstraints
     from .conflictResolverLib.constraints.FootprintConstraints import mtBuildFootPrintConstraints
     from .conflictResolverLib.constraints.BidirectionalConstraints import mtBuildBidirectionalConstraints
+    from .conflictResolverLib.constraints.PseudoBidirectionalConstraints import mtBuildPseudoBidirectionalConstraints
     from .conflictResolverLib.constraints.InitialConditions import mtBuildInitialBoundaryConstraints
     from .conflictResolverLib.constraints.CollisionAvoidance import mtBuildCollisionAvoidanceConstraints
     from .conflictResolverLib.constraints.CriticalZoneConstraints import mtBuildCriticalZoneConstraints
@@ -110,7 +116,7 @@ class mtConflictResolver:
     from .conflictResolverLib.constraints.ZoneExclusionConstraints import mtBuildZoneExclusionConstraints
     from .conflictResolverLib.constraints.PathReservationExclusionConstraints import mtIsSubPath, mtBuildPathReservationExclusionConstraints
     from .conflictResolverLib.deadlockDetector.DeadlockDetector import mtDeadlockDetect
-    from .conflictResolverLib.utils.priority.GetScenarioNodes import mtGetCommonPath, mtGetOpposingPath, mtGetMergingNodes, mtFirstCollision
+    from .conflictResolverLib.utils.priority.GetScenarioNodes import mtGetCommonPath, mtGetOpposingPath, mtIsColliding, mtComputeAgentFlow, mtGetMergingNodes, mtFirstCollision
     from .conflictResolverLib.BuildAndSolve import mtBuildAndSolveProblem
     from .conflictResolverLib.InitializeVariables import mtInitializeSolver
     from .conflictResolverLib.constraints.CyclicDeadlockAvoidance import mtBuildCyclicDeadlockAvoidanceConstraints

@@ -6,6 +6,7 @@ import asyncio
 import grpc
 import time
 import math
+from copy import deepcopy
 from mathTools.ConflictResolver import mtConflictResolver
 from .common import deadlock_pb2
 from .communication import pycr_pb2
@@ -13,14 +14,39 @@ if TYPE_CHECKING:
     from network.PyServices import nwPyServicer
 
 def getReservation(self: 'nwPyServicer', cppRequest, context):
+
+    def isSubList(partialList, fullList):
+        m = len(partialList)
+        n = len(fullList)
+        if m == 0:
+            return False
+        for i in range(n-m+1):
+            if fullList[i:i+m] == partialList:
+                return True
+        return False
+
     startTime = time.time()
     self.mRequestTimeStamp = datetime.datetime.now().isoformat(timespec='milliseconds').replace('T', ' ').replace(':', '_')
+
+    for i, gPath in enumerate(self.mGlobalPathNames):
+        self.mPrevGlobalPathNames[self.mListOfAgentIds[i]] = deepcopy(gPath)
+
     self.nwResetVariables()
     self.nwPrint(">>>>> Received Reservation request", self.mRequestTimeStamp)
     
     # Process the received data and return reply early if not valid
     invalidInput = self.nwProcessReceivedData(cppRequest)
     self.nwPrint("Data processing complete!", self.mRequestTimeStamp)
+
+    self.mPrevGlobalPathChanged = {agentId : False for agentId in self.mListOfAgentIds}
+    for id, prevGlobalPath in self.mPrevGlobalPathNames.items():
+        listOfAgentIds = list(self.mListOfAgentIds)
+        if id in listOfAgentIds:
+            currGlobalPath = self.mGlobalPathNames[listOfAgentIds.index(id)]
+            if prevGlobalPath != self.mGlobalPathNames[listOfAgentIds.index(id)]:
+                self.mPrevGlobalPathChanged[id] = True
+            if isSubList(currGlobalPath, prevGlobalPath):
+                self.mPrevGlobalPathChanged[id] = False
 
     if not invalidInput:
         # Create conflict resolver instance
@@ -38,7 +64,8 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
                                                     agentOrientation=self.mGlobalOrientationPathInfo,
                                                     useExtendedSafetyAtEnd=self.mUseExtendedSafetyAtEnd,
                                                     zoneDict=self.mScene.mGraph.mZoneDict,
-                                                    graph=self.mScene.mGraph)
+                                                    prevGlobalPathChanged=self.mPrevGlobalPathChanged,
+                                                    conflictingPathDict=self.mConflictingPathsDict)
         # Call conflict resolver
         self.mReservedPathIndices, self.mDeadlocks, self.mNRDReasons, self.mZoneSolutionDict = self.mConflictResolver.mtBuildAndSolveProblem()
     # Build cpp reply
