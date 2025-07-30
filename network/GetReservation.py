@@ -37,7 +37,8 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
                                                     forcedPathsList=self.mForcedPathsList,
                                                     agentOrientation=self.mGlobalOrientationPathInfo,
                                                     useExtendedSafety=self.mUseExtendedSafetyAtEnd,
-                                                    zoneDict=self.mScene.mGraph.mZoneDict)
+                                                    zoneDict=self.mScene.mGraph.mZoneDict,
+                                                    agentPickedStatus=self.mAgentPickedStatus)
         # Call conflict resolver
         self.mReservedPathIndices, self.mDeadlocks, self.mNRDReasons, self.mZoneSolutionDict = self.mConflictResolver.mtBuildAndSolveProblem()
     # Build cpp reply
@@ -84,6 +85,7 @@ def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
     self.mPathHistoryLower = [min(minReservation, len(agentPath.name)) for minReservation, agentPath in zip(cppRequest.minReservation, cppRequest.agentPaths)]
     self.mListOfAgentTypes = cppRequest.agentType
     self.mUseExtendedSafetyAtEnd = cppRequest.useExtendedSafetyAtEnd
+    self.mAgentPickedStatus = cppRequest.agentPickedStatus
 
     for receivedType in set(self.mListOfAgentTypes):
         if receivedType not in self.mKnownRobotTypes:

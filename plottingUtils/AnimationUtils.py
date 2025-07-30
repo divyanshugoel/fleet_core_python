@@ -408,7 +408,12 @@ class puAnimator:
         loopIdx = 0
         for (robot, agent) in zip(robots, agents):
             # Draw robot rectangle with orientation
-            self.puDrawRectangle([robot.mX, robot.mY], robot.mALength, robot.mBLength, robot.mTheta, self.mColors[robot.mId], False)
+            
+            if agent.mPicked:
+                self.puDrawRectangle([robot.mX, robot.mY], robot.mALength+robot.mFrontLoadedDimension+robot.mRearLoadedDimension,
+                                     robot.mBLength+robot.mLeftLoadedDimension+robot.mRightLoadedDimension, robot.mTheta, self.mColors[robot.mId], False)
+            else:
+                self.puDrawRectangle([robot.mX, robot.mY], robot.mALength, robot.mBLength, robot.mTheta, self.mColors[robot.mId], False)
 
             # Draw reserved path
             for i in range(0, len(robot.mShortestPath)-1):
@@ -441,7 +446,7 @@ class puAnimator:
                     for k in range(0, len(agent.mOrientationPath[i])):
                         if agent.mOrientationPath[i][k] != "Rotation":
                             footprintRotation = np.deg2rad(float(agent.mOrientationPath[i][k]))
-                            if agent.mUseExtendedSafetyAtEnd and i == len(agent.mOrientationPath) - 1 and \
+                            if agent.mUseExtendedSafetyAtEnd and \
                                 (node.mName not in self.mNodesWithOnlyNormalSafety + self.mNodesWithNoSafety + self.mNodesWithReducedSafety):
                                 offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontExtendedSafety-0.5*robot.mRearExtendedSafety], 
                                                                                [-0.5*robot.mLeftExtendedSafety+0.5*robot.mRightExtendedSafety]])
@@ -612,6 +617,7 @@ class puAnimator:
         listOfAgentTypes = request["agentType"]
         reservationIndex = reply["numReservation"] 
         minReservation = request["minReservation"]
+        agentPickedStatus = request["agentPickedStatus"]
         timestamp = str(rObj["timestamp"]).replace('_', ':')
         self.mNumAgents = len(listOfAgentIds)
         
@@ -621,18 +627,19 @@ class puAnimator:
         for i in range(len(listOfAgentIds)):
             if "nodesWithOnlyNormalSafety" in params:
                 self.mNodesWithOnlyNormalSafety = params["nodesWithOnlyNormalSafety"]
-            if "nodesWithNoSafety" in params:    
+            if "nodesWithNoSafety" in params:
                 self.mNodesWithNoSafety = params["nodesWithNoSafety"]
             if "nodesWithReducedSafety" in params:
                 self.mNodesWithReducedSafety = params["nodesWithReducedSafety"]
 
-            agent = ffAgent(listOfAgentIds[i], listOfAgentTypes[i], useExtendedSafetyAtEnd[i])
+            agent = ffAgent(listOfAgentIds[i], listOfAgentTypes[i], useExtendedSafetyAtEnd[i], [], [], agentPickedStatus[i])
             robot = ruRobot(listOfAgentIds[i], listOfAgentTypes[i], 
                             params[listOfAgentTypes[i]]["robotRadius"],
                             params[listOfAgentTypes[i]]["robotDimension"],
                             params[listOfAgentTypes[i]]["robotSafety"],
                             params[listOfAgentTypes[i]]["robotReducedSafety"],
-                            params[listOfAgentTypes[i]]["robotExtendedSafety"])
+                            params[listOfAgentTypes[i]]["robotExtendedSafety"],
+                            params[listOfAgentTypes[i]]["robotLoadedDimension"])
             
             agent.mShortestPath = globalShortestPath[i]
             agent.mOrientationPath = globalOrientationPathInfo[i]

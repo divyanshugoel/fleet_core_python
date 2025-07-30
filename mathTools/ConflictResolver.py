@@ -10,7 +10,8 @@ class mtConflictResolver:
     """
     def __init__(self, params, shortestPaths, globalPaths,
                  pathHistoryLower, pathHistoryUpper, agentIds, agentTypes, 
-                 footPrintViolatedDict, forceFootPrintNodesSet, forcedZonesSet, forcedPathsList, agentOrientation, useExtendedSafety, zoneDict):
+                 footPrintViolatedDict, forceFootPrintNodesSet, forcedZonesSet,
+                 forcedPathsList, agentOrientation, useExtendedSafety, zoneDict, agentPickedStatus):
         self.mParams = params
 
         self.mVerbose = self.mParams["verbose"]
@@ -38,6 +39,7 @@ class mtConflictResolver:
         self.mOrientationsPath = agentOrientation
         self.mUseExtendedSafety = useExtendedSafety
         self.mZoneDict = deepcopy(zoneDict)
+        self.mAgentPickedStatus = agentPickedStatus
         self.mForceFootPrintNodesSet = forceFootPrintNodesSet
         self.mForcedZonesSet = forcedZonesSet
         self.mForcedPathsList = forcedPathsList

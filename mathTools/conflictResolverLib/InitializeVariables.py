@@ -53,6 +53,12 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
                     self.mNodeMotionDict.setdefault(motiontKey, []).append(i)
                 nodeMotionPathName.append(motiontKey)
 
+                if self.mAgentPickedStatus[i]:
+                    motionKeyPicked = (name, self.mListOfAgentIds[i], yaw, "LoadedFootprint")
+                    if j <= max(self.mFootPrintLookAhead, self.mBPathHistoryUpper[i][0]):
+                        self.mNodeMotionDict.setdefault(motionKeyPicked, []).append(i)
+                    nodeMotionPathName.append(motionKeyPicked)
+            
             rotationFound = True if "Rotation" in self.mOrientationsPath[i][j] else False
 
             # Store the path of the agents as a graph.

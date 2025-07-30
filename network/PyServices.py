@@ -48,6 +48,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         self.mGlobalPathNames = []
         self.mGlobalOrientationPathInfo = []
         self.mUseExtendedSafetyAtEnd = []
+        self.mAgentPickedStatus = []
         
         self.mListOfRobotYaw = []
         self.mReservedPathIndices = []
@@ -119,6 +120,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         self.mListOfRobotYaw = []
         self.mAgentStartDict = {}
         self.mZoneSolutionDict = {}
+        self.mAgentPickedStatus = []
 
     def nwInitializeScene(self):
         """Initialize scene

@@ -7,7 +7,7 @@ import copy
 class ffAgent:
     """Agent class contains relevant agent information and status methods
     """
-    def __init__(self, id, agentType, useExtendedSafetyAtEnd, behaviourFlow=[], waitDurationList=[]):
+    def __init__(self, id, agentType, useExtendedSafetyAtEnd, behaviourFlow=[], waitDurationList=[],  pickedStatus=False):
         self.mId = id
         self.mType = agentType
         self.mUseExtendedSafetyAtEnd = useExtendedSafetyAtEnd
@@ -36,6 +36,8 @@ class ffAgent:
         self.mShortestPath = []
         self.mOrientationPath = []
         self.mBlockNodeName = []
+
+        self.mPicked = False
         
     def ffInitializePos(self, startNode):
         """Initialize starting position

@@ -25,24 +25,30 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                 keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(outYaw), "footprint"])
                 keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(outYaw), "Normal"])
                 keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(outYaw), "Extended"])
+                keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(outYaw), "LoadedFootprint"])
 
             incomingYaws = self.mGraph.mNodeAdjacencyDict[nodeName]["incoming"]["yaw"]
             for inYaw in incomingYaws:
                 keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(inYaw), "footprint"])
                 keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(inYaw), "Normal"])
                 keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(inYaw), "Extended"])
+                keysAtNode.setdefault(nodeName, []).append([nodeName, robotType, str(inYaw), "LoadedFootprint"])
                 
         robotDimension = self.mParams[robotType]["robotDimension"]
         robotSafety = self.mParams[robotType]["robotSafety"]
         robotReducedSafety = self.mParams[robotType]["robotReducedSafety"]
         robotExtendedSafety = self.mParams[robotType]["robotExtendedSafety"]
         robotRadius = self.mParams[robotType]["robotRadius"]
+
+        robotLoadedFootprint = self.mParams[robotType]["robotLoadedDimension"]
+
         robotShapes[robotType] = {}
         robotShapes[robotType]["Rotation"] = self.mtMakeRotatingShape(robotDimension, robotRadius)
         robotShapes[robotType]["RectangularRobotFootprint"] = self.mtMakeRectangularFootPrint(robotDimension, [0, 0, 0, 0])
         robotShapes[robotType]["RectangularNormalSafety"] = self.mtMakeRectangularFootPrint(robotDimension, robotSafety)
         robotShapes[robotType]["RectangularReducedSafety"] = self.mtMakeRectangularFootPrint(robotDimension, robotReducedSafety)
         robotShapes[robotType]["RectangularExtendedSafety"] = self.mtMakeRectangularFootPrint(robotDimension, robotExtendedSafety)
+        robotShapes[robotType]["RectangularLoadedFootprint"] = self.mtMakeRectangularFootPrint(robotDimension, robotLoadedFootprint)
 
     tempFootPrintViolatedLib = {}
     tempFootPrintViolatedLib[("nodeA", "agentTypeA", "yawA", "safetyTypeA", "nodeB", "agentTypeB", "yawB", "safetyTypeB")] = "(Note A, Note B)"
@@ -85,6 +91,9 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                     elif safetyTypeA == "Normal" or nodeA in self.mParams["nodesWithOnlyNormalSafety"]:
                         shapeNode = robotShapes[agentTypeA]["RectangularNormalSafety"]
                         notesA = "(A: Normal Safety"
+                    elif safetyTypeA == "LoadedFootprint":
+                        shapeNode = robotShapes[agentTypeA]["RectangularLoadedFootprint"]
+                        notesA = "(A: Loaded Footprint"
                     else:
                         shapeNode = robotShapes[agentTypeA]["RectangularExtendedSafety"]
                         notesA = "(A: Extended Safety"
@@ -92,6 +101,9 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                 if yawB == "Rotation":
                     shapeNeighbourNode = robotShapes[agentTypeB]["Rotation"]
                     notesB = "B: Rotation)"
+                elif safetyTypeB == "LoadedFootprint":
+                    shapeNeighbourNode = robotShapes[agentTypeB]["RectangularLoadedFootprint"]
+                    notesB = "B: Loaded Footprint)"
                 else:
                     shapeNeighbourNode = robotShapes[agentTypeB]["RectangularRobotFootprint"]
                     notesB = "B: Robot Footprint)"

@@ -4,7 +4,7 @@ import numpy as np
 class ruRobot:
     """Robot class contains relevant robot information, move and status methods 
     """
-    def __init__(self, id, robotType, radius, dimension, safety, reducedSafety, extendedSafety, maxLinVel=0, maxAngVel=0, goalTolerance=[0,0], dt=0, percentDistance=0):
+    def __init__(self, id, robotType, radius, dimension, safety, reducedSafety, extendedSafety, loadedDimension, maxLinVel=0, maxAngVel=0, goalTolerance=[0,0], dt=0, percentDistance=0):
         self.mId = id
         self.mType = robotType
         self.mRadius = radius
@@ -12,6 +12,7 @@ class ruRobot:
         [self.mFrontSafety, self.mRearSafety, self.mLeftSafety, self.mRightSafety] = safety
         [self.mFrontExtendedSafety, self.mRearExtendedSafety, self.mLeftExtendedSafety, self.mRightExtendedSafety] = extendedSafety
         [self.mFrontReducedSafety, self.mRearReducedSafety, self.mLeftReducedSafety, self.mRightReducedSafety] = reducedSafety
+        [self.mFrontLoadedDimension, self.mRearLoadedDimension, self.mLeftLoadedDimension, self.mRightLoadedDimension] = loadedDimension
         self.mMaxLinVel = maxLinVel
         self.mMaxOmega = maxAngVel
         self.mGoalTolerance = goalTolerance[0]
