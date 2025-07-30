@@ -42,25 +42,51 @@ def mtBuildPathReservationExclusionConstraints(self: 'mtConflictResolver'):
         path2 = paths[1]
 
         for i in range(self.mNumAgents):
-            globalPath1 = self.mGlobalPaths[i]
-            if path1[0] not in globalPath1:
+            globalHybridPath1 = self.mGlobalHybridPaths[i]
+            if path1[0] not in globalHybridPath1:
                 continue
             for j in range(self.mNumAgents):
-                globalPath2 = self.mGlobalPaths[j]
+                globalHybridPath2 = self.mGlobalHybridPaths[j]
                 if i == j:
                     continue
-                if path2[0] not in globalPath2:
+                if path2[0] not in globalHybridPath2:
                     continue
-                if self.mtIsSubPath(globalPath1, path1) and self.mtIsSubPath(globalPath2, path2):
+
+                if self.mtIsSubPath(globalHybridPath1, path1) and self.mtIsSubPath(globalHybridPath2, path2):
                     for node1 in path1:
                         for node2 in path2:
-                            if (i, node1) in self.mAgentNodeIndexDict and (j, node2) in self.mAgentNodeIndexDict:
-                                if self.mtAlreadyReserved(node1, i) and self.mtAlreadyReserved(node2, j):
-                                    continue
-                                constr = self.mNumDecisionVariables * [0]
-                                constr[self.mAgentNodeIndexDict[i, node1]] = 1
-                                constr[self.mAgentNodeIndexDict[j, node2]] = 1
-                                APathExclusionConstraints.append(constr)
+                            # if (i, node1) in self.mAgentNodeIndexDict and (j, node2) in self.mAgentNodeIndexDict:
+                            #     if self.mtAlreadyReserved(node1, i) and self.mtAlreadyReserved(node2, j):
+                            #         continue
+                            #     constr = self.mNumDecisionVariables * [0]
+                            #     constr[self.mAgentNodeIndexDict[i, node1]] = 1
+                            #     constr[self.mAgentNodeIndexDict[j, node2]] = 1
+                            #     APathExclusionConstraints.append(constr)
+
+                            isZone1 = (node1[0] == 'Z')
+                            isZone2 = (node2[0] == 'Z')
+                            varIndex1 = -1
+                            varIndex2 = -1
+
+                            if isZone1 and (i, node1) in self.mAgentZoneIndexDict:
+                                varIndex1 = self.mAgentZoneIndexDict[i, node1]
+                            elif (i, node1) in self.mAgentNodeIndexDict:
+                                varIndex1 = self.mAgentNodeIndexDict[i, node1]
+                            
+                            if isZone2 and (j, node2) in self.mAgentZoneIndexDict:
+                                varIndex2 = self.mAgentZoneIndexDict[j, node2]
+                            elif (j, node2) in self.mAgentNodeIndexDict:
+                                varIndex2 = self.mAgentNodeIndexDict[j, node2]
+                            
+                            
+                            if (varIndex1 == -1 or varIndex2 == -1):
+                                continue
+
+                            constr = self.mNumDecisionVariables * [0]
+                            constr[varIndex1] = 1
+                            constr[varIndex2] = 1
+
+                            APathExclusionConstraints.append(constr)
 
     bPathExclusionConstraints = len(APathExclusionConstraints) * [1]
 

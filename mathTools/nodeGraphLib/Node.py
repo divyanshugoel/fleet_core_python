@@ -11,4 +11,5 @@ class mtNode:
         self.mHasPredock = False
         self.mLinkedNodeNames = str(linkednodenames).split(',') if linkednodenames is not None else []
         self.mAlias = alias
+        self.mInZones = []
 

@@ -26,6 +26,7 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
         # Create conflict resolver instance
         self.mConflictResolver = mtConflictResolver(params=self.mParams,
                                                     shortestPaths=self.mGlobalShortestPathNames,
+                                                    globalHybridPaths = self.mGlobalHybridPathNames,
                                                     globalPaths=self.mGlobalPathNames,
                                                     pathHistoryLower=self.mPathHistoryLower,
                                                     pathHistoryUpper=self.mPathHistoryUpper,
@@ -79,6 +80,8 @@ def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
     self.mListOfRobotYaw = cppRequest.currentYaw
     self.mGlobalShortestPathNames = [agentPath.name for agentPath in cppRequest.agentPaths]
     self.mGlobalPathNames = [agentPath.name for agentPath in cppRequest.agentGlobalPaths]
+    # Call the function to convert agent global raw paths to hybrid global paths.
+    self.nwGetHybridPaths()
     self.mGlobalOrientationPathInfo = [[[str(int(math.floor(value))) if value != -100 else 'Rotation' for value in nodeYaw.value] for nodeYaw in orientationPath.nodeYaws] for orientationPath in cppRequest.agentOrientations]
     self.mPathHistoryUpper = [min(maxReservation, len(agentPath.name)) for maxReservation, agentPath in zip(cppRequest.maxReservation, cppRequest.agentPaths)]
     self.mPathHistoryLower = [min(minReservation, len(agentPath.name)) for minReservation, agentPath in zip(cppRequest.minReservation, cppRequest.agentPaths)]
@@ -157,3 +160,23 @@ def nwBuildReply(self: 'nwPyServicer', returnPreviousSolution=False):
         reply.deadlocks.append(deadlock)
 
     return reply
+
+
+def nwGetHybridPaths(self: 'nwPyServicer'):
+
+    graph = self.mScene.mGraph
+
+    for i, globalRawPath in enumerate(self.mGlobalPathNames):
+        globalHybridPath = []
+        for i, nodeName in enumerate(globalRawPath):
+            nodeIndex = graph.mNodeExistDict[nodeName]
+            node = graph.mNodeObjectList[nodeIndex]
+
+            if len(node.mInZones) == 0:
+                globalHybridPath.append(nodeName)
+            else:
+                zoneName = node.mInZones[0]
+                if len(globalHybridPath) == 0 or globalHybridPath[-1] != zoneName:
+                    globalHybridPath.append(zoneName)
+        
+        self.mGlobalHybridPathNames.append(globalHybridPath)

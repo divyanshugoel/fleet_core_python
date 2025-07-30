@@ -45,6 +45,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         self.mTotalTimeArr = []
         self.mGlobalShortestPathNames = []
         self.mGlobalPathNames = []
+        self.mGlobalHybridPathNames = []
         self.mGlobalOrientationPathInfo = []
         self.mUseExtendedSafetyAtEnd = []
         
@@ -79,7 +80,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         if not self.mLogData:
             self.nwPrint("Logging data is off!", "", True, True)
 
-    from .GetReservation import getReservation, nwBuildReply, nwProcessReceivedData
+    from .GetReservation import getReservation, nwBuildReply, nwProcessReceivedData, nwGetHybridPaths
     from .GoalReassignment import reassignGoal
     
     def nwPrint(self, text, timeStamp="", overridePrint = False, critical = False, warning = False):
@@ -110,6 +111,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         self.mListOfAgentIds = []
         self.mGlobalShortestPathNames = []
         self.mGlobalPathNames = []
+        self.mGlobalHybridPathNames = []
         self.mGlobalOrientationPathInfo = []
         self.mDeadlockPairs = {}
         self.mDeadlocks = []

@@ -8,7 +8,7 @@ from colorama import Fore
 class mtConflictResolver:
     """Class ConflictResolution contains integer programming based algorithm 
     """
-    def __init__(self, params, shortestPaths, globalPaths,
+    def __init__(self, params, shortestPaths, globalPaths, globalHybridPaths,
                  pathHistoryLower, pathHistoryUpper, agentIds, agentTypes, 
                  footPrintViolatedDict, forceFootPrintNodesSet, forcedZonesSet, forcedPathsList, agentOrientation, useExtendedSafety, zoneDict):
         self.mParams = params
@@ -30,6 +30,7 @@ class mtConflictResolver:
 
         self.mShortestPaths = shortestPaths
         self.mGlobalPaths = globalPaths
+        self.mGlobalHybridPaths = globalHybridPaths
         self.mBPathHistoryLower = pathHistoryLower
         self.mBPathHistoryUpper = pathHistoryUpper
         self.mListOfAgentIds = agentIds
