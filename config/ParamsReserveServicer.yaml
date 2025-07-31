@@ -78,14 +78,14 @@ AMR_V_1000_Lifter:
   robotSafety: [1.2, 0.5, 0.5, 0.5] #   front (+x), rear (-x), left (+y), right (-y)
   robotReducedSafety: [0.6, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
   robotExtendedSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
-  robotLoadedDimension: [0.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+  robotLoadedDimension: [0.0, 0.0, 0.2, 0.2] # front (+x), rear (-x), left (+y), right (-y)
 AMR_V_1500_Lifter:
   robotRadius: 1.22 # if <= 0 then it will take diagonal/2, diagonal(robotDimension+[0, 0.25]) with pallet
   robotDimension: [1.86, 1.325] # length breadth
   robotSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
   robotReducedSafety: [0.6, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
   robotExtendedSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
-  robotLoadedDimension: [0.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
+  robotLoadedDimension: [0.0, 0.0, 0.05, 0.05] # front (+x), rear (-x), left (+y), right (-y)
 AMR_V_1500_Tugger:
   robotRadius: 1.22 # if <= 0 then it will take diagonal/2, diagonal(robotDimension+[0, 0.25]) with pallet (To be changed when trolly attached)
   robotDimension: [1.850, 1.350] # length breadth
