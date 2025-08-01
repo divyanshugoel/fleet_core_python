@@ -43,7 +43,6 @@ class mtConflictResolver:
         self.mForceFootPrintNodesSet = forceFootPrintNodesSet
         self.mForcedZonesSet = forcedZonesSet
         self.mForcedPathsList = forcedPathsList
-        self.mGraph = graph
 
         self.mNumAgents = 0
         self.mNumDecisionVariables = 0

@@ -54,7 +54,7 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
                 nodeMotionPathName.append(motiontKey)
 
                 if self.mAgentPickedStatus[i]:
-                    motionKeyPicked = (name, self.mListOfAgentIds[i], yaw, "LoadedFootprint")
+                    motionKeyPicked = (name, self.mListOfAgentTypes[i], yaw, "LoadedFootprint")
                     if j <= max(self.mFootPrintLookAhead, self.mBPathHistoryUpper[i][0]):
                         self.mNodeMotionDict.setdefault(motionKeyPicked, []).append(i)
                     nodeMotionPathName.append(motionKeyPicked)

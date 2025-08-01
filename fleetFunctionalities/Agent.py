@@ -37,7 +37,7 @@ class ffAgent:
         self.mOrientationPath = []
         self.mBlockNodeName = []
 
-        self.mPicked = False
+        self.mPicked = pickedStatus
         
     def ffInitializePos(self, startNode):
         """Initialize starting position
