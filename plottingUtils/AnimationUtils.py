@@ -456,7 +456,7 @@ class puAnimator:
                                 else:
                                     self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontExtendedSafety+robot.mRearExtendedSafety, 
                                         robot.mBLength+robot.mLeftExtendedSafety+robot.mRightExtendedSafety, footprintRotation, self.mColors[robot.mId], True)
-                            elif node.mName not in self.mNodesWithNoSafety and node.mName not in self.mNodesWithReducedSafety and node.mType != "bin":
+                            elif node.mName not in self.mNodesWithNoSafety and node.mName not in self.mNodesWithReducedSafety and node.mType not in {"bin", "charge", "chargeDock"}:
                                 offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontSafety-0.5*robot.mRearSafety], 
                                                                                [-0.5*robot.mLeftSafety+0.5*robot.mRightSafety]])
                                 if i == 0:
@@ -465,7 +465,7 @@ class puAnimator:
                                 else:
                                     self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontSafety+robot.mRearSafety, 
                                         robot.mBLength+robot.mLeftSafety+robot.mRightSafety, footprintRotation, self.mColors[robot.mId], True)
-                            elif node.mName in self.mNodesWithReducedSafety:
+                            elif node.mName in self.mNodesWithReducedSafety or node.mType in {"charge", "chargeDock"}:
                                 offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontReducedSafety-0.5*robot.mRearReducedSafety], 
                                                                                [-0.5*robot.mLeftReducedSafety+0.5*robot.mRightReducedSafety]])
                                 if i == 0:

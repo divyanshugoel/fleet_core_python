@@ -85,7 +85,7 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
                         agentTypeADimension = self.mParams[agentTypeA]["robotDimension"]
                         shapeNode = self.mtMakeRectangularFootPrint(agentTypeADimension, self.mVariableNodeSafetyDict[nodeA])
                         notesA = "(A: Robot Custom Node Safety"
-                    elif nodeA in self.mParams["nodesWithReducedSafety"] or node.mType == "charge":
+                    elif nodeA in self.mParams["nodesWithReducedSafety"] or node.mType in {"charge", "chargeDock"}:
                         shapeNode = robotShapes[agentTypeA]["RectangularReducedSafety"]
                         notesA = "(A: Reduced Safety"
                     elif safetyTypeA == "Normal" or nodeA in self.mParams["nodesWithOnlyNormalSafety"]:

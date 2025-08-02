@@ -11,7 +11,7 @@ maximumLogFiles: 10  # This means there can be maximum of maximumLogFiles + 1 fi
 
 # algorithm parameters
 useBlockBeforeGoal: false
-useBidirectionalConstraints: false
+useBidirectionalConstraints: true
 useMergeConstraints: false
 useCriticalZoneConstraints: false
 useCoupledZoneConstraints: true
