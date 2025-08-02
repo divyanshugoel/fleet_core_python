@@ -60,11 +60,11 @@ AMR_V_200_Lifter:
   robotLoadedDimension: [0.0, 0.0, 0.0, 0.0] # front (+x), rear (-x), left (+y), right (-y)
 AMR_V_200_Trolley:
   robotRadius: -100 # if <= 0 then it will take diagonal/2
-  robotDimension: [0.93, 0.73] # length breadth
-  robotSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
-  robotReducedSafety: [0.6, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
-  robotExtendedSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
-  robotLoadedDimension: [0.0, 1.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
+  robotDimension: [1.22, 0.82] # length breadth
+  robotSafety: [1.2, 0.4, 0.4, 0.4] # front (+x), rear (-x), left (+y), right (-y)
+  robotReducedSafety: [0.6, 0.4, 0.4, 0.4] # front (+x), rear (-x), left (+y), right (-y)
+  robotExtendedSafety: [1.2, 0.4, 0.4, 0.4] # front (+x), rear (-x), left (+y), right (-y)
+  robotLoadedDimension: [0.06, 0.06, 0.2, 0.2] # front (+x), rear (-x), left (+y), right (-y)
 AMR_V_500_Lifter:
   robotRadius: -100 # if <= 0 then it will take diagonal/2
   robotDimension: [0.93, 0.73] # length breadth
