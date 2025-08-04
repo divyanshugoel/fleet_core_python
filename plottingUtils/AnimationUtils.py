@@ -6,6 +6,7 @@ import json
 import numpy as np
 from time import time
 from colorama import Fore
+from collections import deque
 from fleetFunctionalities.Fleet import ffAgent
 from robotUtilities.Robot import ruRobot
 class puAnimator:
@@ -47,6 +48,7 @@ class puAnimator:
         self.mCounterMin, self.mCounterMax, self.mCounterStep = counterLimits 
         self.mCounterUser = 0
         self.mMousePressed = False
+        self.mMousePose = deque(maxlen=2)
 
         pygame.init()
         self.mFont = pygame.font.Font('freesansbold.ttf', self.mTextFontSize)
@@ -419,93 +421,102 @@ class puAnimator:
             for i in range(0, len(robot.mShortestPath)-1):
                 self.puDrawLine(robot.mShortestPath[i], robot.mShortestPath[i+1], self.mColors[robot.mId], 0.2)
 
-            distToCursor = np.sqrt((self.mMouseX - self.puToPygameX(robot.mX))**2 + (self.mMouseY - self.puToPygameY(robot.mY))**2)
-            if distToCursor <= self.puToPygameUnit(0.5):
-                typePos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4)-25)]
-                self.puTextPlot("Type = " + str(robot.mType) + " Goal = " + agent.mShortestPath[-1].mName, typePos, [pygame.Color("gray"), pygame.Color("white")])
-            
-                # Draw agent's shortest path
-                for i in range(0, len(agent.mShortestPath) - 1):
-                    node = agent.mShortestPath[i]
-                    nextNode = agent.mShortestPath[i+1]
-                    self.puDrawLine(node, nextNode, self.mColors[agent.mId], 0.2)
-                    if i == len(agent.mShortestPath) - 2:
-                        self.puDrawCross(pygame.Color("red"), nextNode)
-                    
-                    pygame.draw.circle(self.mScreen, pygame.Color("white"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
-                                self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
-                    pygame.draw.circle(self.mScreen, pygame.Color("black"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
-                                   self.puToPygameUnit(0.2), 1)
-    
-                for i in range(0, len(agent.mOrientationPath)):
-                    node = agent.mShortestPath[i]
-                    copyOrientatioNode = copy.deepcopy(agent.mOrientationPath[i])
-                    if "Rotation" in copyOrientatioNode:
-                        copyOrientatioNode.remove("Rotation")
+            if self.mMousePressed:
+                pressedPose = [self.mMouseX, self.mMouseY]
+                if pressedPose not in self.mMousePose:
+                    self.mMousePose.append(pressedPose)
 
-                    for k in range(0, len(agent.mOrientationPath[i])):
-                        if agent.mOrientationPath[i][k] != "Rotation":
-                            footprintRotation = np.deg2rad(float(agent.mOrientationPath[i][k]))
-                            if agent.mUseExtendedSafetyAtEnd and \
-                                (node.mName not in self.mNodesWithOnlyNormalSafety + self.mNodesWithNoSafety + self.mNodesWithReducedSafety):
-                                offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontExtendedSafety-0.5*robot.mRearExtendedSafety], 
-                                                                               [-0.5*robot.mLeftExtendedSafety+0.5*robot.mRightExtendedSafety]])
-                                if i == 0:
-                                    self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontExtendedSafety+robot.mRearExtendedSafety, 
-                                        robot.mBLength+robot.mLeftExtendedSafety+robot.mRightExtendedSafety, footprintRotation, self.mColors[robot.mId], False, 0.5)
+            for pose in self.mMousePose:
+                distToCursor = np.sqrt((pose[0] - self.puToPygameX(robot.mX))**2 + (pose[1] - self.puToPygameY(robot.mY))**2)
+                if distToCursor <= self.puToPygameUnit(0.5):
+
+                    # Draw text for agent details
+                    typePos = [self.puPygameXToOrg(int(3*self.mWidth/4)), self.puPygameYToOrg(int(self.mHeight/4)-25)]
+                    self.puTextPlot("Type = " + str(robot.mType) + " Goal = " + agent.mShortestPath[-1].mName, typePos, [pygame.Color("gray"), pygame.Color("white")])
+
+                    # Draw agent's shortest path
+                    for i in range(0, len(agent.mShortestPath) - 1):
+                        node = agent.mShortestPath[i]
+                        nextNode = agent.mShortestPath[i+1]
+                        self.puDrawLine(node, nextNode, self.mColors[agent.mId], 0.2)
+                        if i == len(agent.mShortestPath) - 2:
+                            self.puDrawCross(pygame.Color("red"), nextNode)
+
+                        pygame.draw.circle(self.mScreen, pygame.Color("white"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)),
+                                    self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
+                        pygame.draw.circle(self.mScreen, pygame.Color("black"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)),
+                                    self.puToPygameUnit(0.2), 1)
+                    
+                    # Draw agent's path with safety rectangle
+                    for i in range(0, len(agent.mOrientationPath)):
+                        node = agent.mShortestPath[i]
+                        copyOrientatioNode = copy.deepcopy(agent.mOrientationPath[i])
+                        if "Rotation" in copyOrientatioNode:
+                            copyOrientatioNode.remove("Rotation")
+
+                        for k in range(0, len(agent.mOrientationPath[i])):
+                            if agent.mOrientationPath[i][k] != "Rotation":
+                                footprintRotation = np.deg2rad(float(agent.mOrientationPath[i][k]))
+                                if agent.mUseExtendedSafetyAtEnd and \
+                                    (node.mName not in self.mNodesWithOnlyNormalSafety + self.mNodesWithNoSafety + self.mNodesWithReducedSafety):
+                                    offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontExtendedSafety-0.5*robot.mRearExtendedSafety],
+                                                                                [-0.5*robot.mLeftExtendedSafety+0.5*robot.mRightExtendedSafety]])
+                                    if i == 0:
+                                        self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontExtendedSafety+robot.mRearExtendedSafety,
+                                            robot.mBLength+robot.mLeftExtendedSafety+robot.mRightExtendedSafety, footprintRotation, self.mColors[robot.mId], False, 0.5)
+                                    else:
+                                        self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontExtendedSafety+robot.mRearExtendedSafety,
+                                            robot.mBLength+robot.mLeftExtendedSafety+robot.mRightExtendedSafety, footprintRotation, self.mColors[robot.mId], True)
+                                elif node.mName not in self.mNodesWithNoSafety and node.mName not in self.mNodesWithReducedSafety and node.mType not in {"bin", "charge", "chargeDock"}:
+                                    offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontSafety-0.5*robot.mRearSafety],
+                                                                                [-0.5*robot.mLeftSafety+0.5*robot.mRightSafety]])
+                                    if i == 0:
+                                        self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontSafety+robot.mRearSafety,
+                                            robot.mBLength+robot.mLeftSafety+robot.mRightSafety, footprintRotation, self.mColors[robot.mId], False, 0.3)
+                                    else:
+                                        self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontSafety+robot.mRearSafety,
+                                            robot.mBLength+robot.mLeftSafety+robot.mRightSafety, footprintRotation, self.mColors[robot.mId], True)
+                                elif node.mName in self.mNodesWithReducedSafety or node.mType in {"charge", "chargeDock"}:
+                                    offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontReducedSafety-0.5*robot.mRearReducedSafety],
+                                                                                [-0.5*robot.mLeftReducedSafety+0.5*robot.mRightReducedSafety]])
+                                    if i == 0:
+                                        self.puDrawRectangle([node.mX+offsetX,node.mY+offsetY], robot.mALength+robot.mFrontReducedSafety+robot.mRearReducedSafety,
+                                            robot.mBLength+robot.mLeftReducedSafety+robot.mRightReducedSafety, footprintRotation, self.mColors[robot.mId], False, 0.5)
+                                    else:
+                                        self.puDrawRectangle([node.mX+offsetX,node.mY+offsetY], robot.mALength+robot.mFrontReducedSafety+robot.mRearReducedSafety,
+                                            robot.mBLength+robot.mLeftReducedSafety+robot.mRightReducedSafety, footprintRotation, self.mColors[robot.mId], True)
                                 else:
-                                    self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontExtendedSafety+robot.mRearExtendedSafety, 
-                                        robot.mBLength+robot.mLeftExtendedSafety+robot.mRightExtendedSafety, footprintRotation, self.mColors[robot.mId], True)
-                            elif node.mName not in self.mNodesWithNoSafety and node.mName not in self.mNodesWithReducedSafety and node.mType not in {"bin", "charge", "chargeDock"}:
-                                offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontSafety-0.5*robot.mRearSafety], 
-                                                                               [-0.5*robot.mLeftSafety+0.5*robot.mRightSafety]])
-                                if i == 0:
-                                    self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontSafety+robot.mRearSafety, 
-                                        robot.mBLength+robot.mLeftSafety+robot.mRightSafety, footprintRotation, self.mColors[robot.mId], False, 0.3)
-                                else:
-                                    self.puDrawRectangle([node.mX+offsetX, node.mY+offsetY], robot.mALength+robot.mFrontSafety+robot.mRearSafety, 
-                                        robot.mBLength+robot.mLeftSafety+robot.mRightSafety, footprintRotation, self.mColors[robot.mId], True)
-                            elif node.mName in self.mNodesWithReducedSafety or node.mType in {"charge", "chargeDock"}:
-                                offsetX, offsetY = self.mtRotationMatrix(footprintRotation) @ np.array([[0.5*robot.mFrontReducedSafety-0.5*robot.mRearReducedSafety], 
-                                                                               [-0.5*robot.mLeftReducedSafety+0.5*robot.mRightReducedSafety]])
-                                if i == 0:
-                                    self.puDrawRectangle([node.mX+offsetX,node.mY+offsetY], robot.mALength+robot.mFrontReducedSafety+robot.mRearReducedSafety,
-                                        robot.mBLength+robot.mLeftReducedSafety+robot.mRightReducedSafety, footprintRotation, self.mColors[robot.mId], False, 0.5)
-                                else:
-                                    self.puDrawRectangle([node.mX+offsetX,node.mY+offsetY], robot.mALength+robot.mFrontReducedSafety+robot.mRearReducedSafety,
-                                        robot.mBLength+robot.mLeftReducedSafety+robot.mRightReducedSafety, footprintRotation, self.mColors[robot.mId], True) 
+                                    if i == 0:
+                                        self.puDrawRectangle([node.mX, node.mY], robot.mALength,
+                                            robot.mBLength, footprintRotation, self.mColors[robot.mId], False, 0.3)
+                                    else:
+                                        self.puDrawRectangle([node.mX, node.mY], robot.mALength,
+                                            robot.mBLength, footprintRotation, self.mColors[robot.mId], True)
                             else:
-                                if i == 0:
-                                    self.puDrawRectangle([node.mX, node.mY], robot.mALength, 
-                                        robot.mBLength, footprintRotation, self.mColors[robot.mId], False, 0.3)
+                                if robot.mRadius <= 0:
+                                    radius = radius = np.sqrt(robot.mALength**2 + robot.mBLength**2)/ 2
                                 else:
-                                    self.puDrawRectangle([node.mX, node.mY], robot.mALength, 
-                                        robot.mBLength, footprintRotation, self.mColors[robot.mId], True)
-                        else:
-                            if robot.mRadius <= 0:
-                                radius = radius = np.sqrt(robot.mALength**2 + robot.mBLength**2)/ 2
-                            else:
-                                radius = robot.mRadius
-                            pygame.draw.circle(self.mScreen, self.mColors[robot.mId], (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
-                               self.puToPygameUnit(radius), 1)
-                        self.puTextPlot(str(copyOrientatioNode), [node.mX+0.1, node.mY], [pygame.Color("black"), pygame.Color("white")], 10)
-                            
+                                    radius = robot.mRadius
+                                pygame.draw.circle(self.mScreen, self.mColors[robot.mId], (self.puToPygameX(node.mX), self.puToPygameY(node.mY)),
+                                self.puToPygameUnit(radius), 1)
+                            self.puTextPlot(str(copyOrientatioNode), [node.mX+0.1, node.mY], [pygame.Color("black"), pygame.Color("white")], 10)
 
             # Draw a circle for heading
-            headX, headY = np.array([[robot.mX], [robot.mY]]) + self.mtRotationMatrix(robot.mTheta) @ np.array([[robot.mALength/2], 
+            headX, headY = np.array([[robot.mX], [robot.mY]]) + self.mtRotationMatrix(robot.mTheta) @ np.array([[robot.mALength/2],
                                     [0]]) 
             self.puDrawArrow([robot.mX, robot.mY], [headX[0], headY[0]], pygame.Color("white"), self.puToPygameUnit(robot.mBLength)/1.8)
 
             if "dropping" in (agent.mBehaviourState, agent.mPreviousBehaviourState) :
-                pygame.draw.circle(self.mScreen, pygame.Color("white"), (self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)), 
+                pygame.draw.circle(self.mScreen, pygame.Color("white"), (self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)),
                                 int(self.puToPygameUnit(robot.mBLength)/4), int(self.puToPygameUnit(robot.mBLength)/4))
-                pygame.draw.circle(self.mScreen, pygame.Color("red"), (self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)), 
+                pygame.draw.circle(self.mScreen, pygame.Color("red"), (self.puToPygameX(robot.mX), self.puToPygameY(robot.mY)),
                                 int(self.puToPygameUnit(robot.mBLength)/5), int(self.puToPygameUnit(robot.mBLength)/5))
             
             if agent.mBehaviourState == "subgoal":
                 self.puTextPlot("HOLD", [robot.mX, robot.mY], 
                                 [pygame.Color("black"), pygame.Color("white")], 8)
             
+            # Draw agent id
             self.puTextPlot(str(agent.mId), [robot.mX + 0.3, robot.mY + 0.2], 
                                 [pygame.Color("black"), pygame.Color("white")], 12)
             
