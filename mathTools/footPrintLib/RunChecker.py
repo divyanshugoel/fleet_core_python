@@ -121,6 +121,6 @@ def mtRunShapelyChecker(self: 'mtFootPrintViolateCheck'):
     stringKeyedDict = {str(key): value for key, value in tempFootPrintViolatedLib.items()}
 
     # Dump the dictionary to a JSON file
-    with open('footPrintLib.json', 'w') as json_file:
+    with open('config/footPrintLib.json', 'w') as json_file:
         json.dump(stringKeyedDict, json_file, indent=4)
     return self.mFootPrintViolatedLib

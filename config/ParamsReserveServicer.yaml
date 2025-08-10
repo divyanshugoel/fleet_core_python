@@ -1,6 +1,14 @@
 verbose: 3 # 0 = nothing, 1 = simulation time, 2 = average and stdv, 3 = conflict resolver, 4 = cyclic deadlock detector
 printConsole: True
 
+# If useMapFile is false, then map will be auto-fetched from fmsServer and mapFilePath will be ignored.
+# Also whenever scene hash, or footPrintLib hash, robot types param changes, in run-time footPrintLib will be re-computed.
+useMapFile: false
+FMS:
+  IP: "127.0.0.1"
+  restPort: 7012
+  routingKey: ""
+
 # port for grpc
 grpcPort: 55555
 
@@ -37,11 +45,8 @@ nodesWithOnlyNormalSafety: []  # These nodes will only have normal safety
 nodesWithReducedSafety: []  # The agents positioned at these nodes will have reduced safety.
 nodesWithNoSafety: []  # The agents positioned at these nodes will NOT have any safety
 
-# task allocator
-useAgentPresentDictInTA: false  # Task allocator will not assign an agent a task if a robot is present at the task's destination.
-
 # robot parameters
-robotTypes: ["AMR_V_100_Lifter","AMR_V_200_Lifter","AMR_V_200_Trolley","AMR_V_500_Lifter","AMR_V_1000_Lifter","AMR_V_1500_Lifter","AMR_V_2500_Lifter"] # Add robot types which are requried
+robotTypes: ["AMR_V_1000_Lifter"] # Add robot types which are requried
 
 # Updated dimensions as per project document
 AMR_V_100_Lifter:

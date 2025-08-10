@@ -44,7 +44,7 @@ def mtBuildFootPrintConstraints(self: 'mtConflictResolver'):
         writeConstraint(constraintsSet, agentIList, agentJList, nodeIName, nodeJName)
 
     # Force footprint constraints
-    for nodePair in self.mForceFootPrintNodesSet:
+    for nodePair in self.mForcedFootPrintNodesSet:
         nodeIName, nodeJName = nodePair
         
         if nodeIName not in self.mUniquePathNodeDict or nodeJName not in self.mUniquePathNodeDict:

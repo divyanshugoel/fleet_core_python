@@ -13,16 +13,19 @@ if TYPE_CHECKING:
     from network.PyServices import nwPyServicer
 
 def getReservation(self: 'nwPyServicer', cppRequest, context):
+
+    sceneReady = self.nwSyncScene()
     startTime = time.time()
     self.mRequestTimeStamp = datetime.datetime.now().isoformat(timespec='milliseconds').replace('T', ' ').replace(':', '_')
     self.nwResetVariables()
     self.nwPrint(">>>>> Received Reservation request", self.mRequestTimeStamp)
-    
+
     # Process the received data and return reply early if not valid
     invalidInput = self.nwProcessReceivedData(cppRequest)
     self.nwPrint("Data processing complete!", self.mRequestTimeStamp)
 
-    if not invalidInput:
+    shouldCompute = not invalidInput and sceneReady
+    if shouldCompute:
         # Create conflict resolver instance
         self.mConflictResolver = mtConflictResolver(params=self.mParams,
                                                     shortestPaths=self.mGlobalShortestPathNames,
@@ -32,7 +35,7 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
                                                     agentIds=self.mListOfAgentIds,
                                                     agentTypes=self.mListOfAgentTypes,
                                                     footPrintViolatedDict=self.mFootPrintViolatedLib,
-                                                    forceFootPrintNodesSet=self.mForceFootPrintNodesSet,
+                                                    forcedFootPrintNodesSet=self.mForcedFootPrintNodesSet,
                                                     forcedZonesSet=self.mForcedZonesSet,
                                                     forcedPathsList=self.mForcedPathsList,
                                                     agentOrientation=self.mGlobalOrientationPathInfo,
@@ -42,7 +45,7 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
         # Call conflict resolver
         self.mReservedPathIndices, self.mDeadlocks, self.mNRDReasons, self.mZoneSolutionDict = self.mConflictResolver.mtBuildAndSolveProblem()
     # Build cpp reply
-    reply = self.nwBuildReply(invalidInput)
+    reply = self.nwBuildReply(not shouldCompute)
 
     for reason in self.mNRDReasons:
         self.nwPrint(reason, "", False, False, True)
@@ -50,6 +53,9 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
     for deadlock in self.mDeadlocks:
         deadlockStr = ' '.join([str(x) for x in deadlock])
         self.nwPrint(f"Deadlock involving agents: {deadlockStr}", "", False, True)
+
+    if not sceneReady:
+        self.nwPrint("Scene has changed, waiting for footPrintLib to be re-computed", self.mRequestTimeStamp, False, True)
 
     # Print total Constraints computational time for each request
     self.nwPrint(f"Total Constraints computational time for each request (ms): {self.mConflictResolver.mTotalComputationalTime}", self.mRequestTimeStamp)
@@ -65,8 +71,7 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
         return
 
     # Print optimization stat
-    self.nwPrint("Total cpp request process time (ms): " +
-                 str(round(sum(self.mTotalTimeArr)/len(self.mTotalTimeArr), 2)), self.mRequestTimeStamp)
+    self.nwPrint("Total cpp request process time (ms): " + str(round(sum(self.mTotalTimeArr)/len(self.mTotalTimeArr), 2)), self.mRequestTimeStamp)
 
     # Log request and reply
     if self.mLogData:
