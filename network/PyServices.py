@@ -336,8 +336,8 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
             self.nwPrint("Footprint library build started!")
 
             nodeVariableSafetyPairs = {}
-            if os.path.exists("config/" + self.mVariableNodeSafetyFile + ".json"):
-                with open("config/" + self.mVariableNodeSafetyFile + ".json", 'r') as f:
+            if os.path.exists(self.mVariableNodeSafetyFile):
+                with open(self.mVariableNodeSafetyFile, 'r') as f:
                     data = json.load(f)
 
                     for key, value in data.items():
@@ -349,6 +349,10 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
                         else:
                             if key in self.mScene.mGraph.mNodeExistDict:
                                 nodeVariableSafetyPairs[key] = value
+                self.nwPrint("Variable node safety file loaded successfully")
+            else:
+                self.nwPrint(f"Variable node safety file {self.mVariableNodeSafetyFile} does not exist", overridePrint=True, critical=True)
+
 
             self.mFootPrintViolateChecker = mtFootPrintViolateCheck(graph=self.mScene.mGraph, params=self.mParams, nodeSafety=nodeVariableSafetyPairs)
 
@@ -371,8 +375,8 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         
     def _loadForcedFootPrintNodes(self):
         startTime = time()
-        if os.path.exists("config/" + self.mForcedFootPrintFile + ".json"):
-            with open("config/" + self.mForcedFootPrintFile + ".json", 'r') as f:
+        if os.path.exists(self.mForcedFootPrintFile):
+            with open(self.mForcedFootPrintFile, 'r') as f:
                 data = json.load(f)
 
                 # Convert string keys to tuples
@@ -384,11 +388,14 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
                 # Store them in a frozenset
                 self.mForcedFootPrintNodesSet = frozenset(convertedKeys)
                 self.nwPrint("Force footprint nodes load success " + str(round(time() - startTime, 2)) + "s")
+        else:
+                self.nwPrint(f"Force footprint nodes file {self.mForcedFootPrintFile} does not exist", overridePrint=True, critical=True)
+
 
     def _loadForcedZone(self):
         startTime = time()
-        if os.path.exists("config/" + self.mForcedZoneConstraintsFile + ".json"):
-            with open("config/" + self.mForcedZoneConstraintsFile + ".json", mode='r') as f:
+        if os.path.exists(self.mForcedZoneConstraintsFile):
+            with open(self.mForcedZoneConstraintsFile, mode='r') as f:
 
                 data = json.load(f)
 
@@ -405,11 +412,13 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
                 # Store them in a frozenset
                 self.mForcedZonesSet = frozenset(convertedKeys)
                 self.nwPrint("Forced-Zones load success " + str(round(time() - startTime, 2)) + "s")
+        else:
+                self.nwPrint(f"Forced-Zones file {self.mForcedZoneConstraintsFile} does not exist", overridePrint=True, critical=True)
 
     def _loadForcedPath(self):
         startTime = time()
-        if os.path.exists("config/" + self.mForcedPathConstraintsFile + ".json"):
-            with open("config/" + self.mForcedPathConstraintsFile + ".json", mode='r') as f:
+        if os.path.exists(self.mForcedPathConstraintsFile):
+            with open(self.mForcedPathConstraintsFile, mode='r') as f:
                 data = json.load(f)
                 convertedKeys = []
                 for key, value in data.items():
@@ -427,6 +436,8 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
 
                 self.mForcedPathsList = convertedKeys
                 self.nwPrint("Forced-Paths load success " + str(round(time() - startTime, 2)) + "s")
+        else:
+                self.nwPrint(f"Forced-Paths file {self.mForcedPathConstraintsFile} does not exist", overridePrint=True, critical=True)
 
     def _expandPathByMode(self, path, mode):
         expanded = []
