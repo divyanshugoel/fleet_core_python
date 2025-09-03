@@ -15,14 +15,14 @@ useBidirectionalConstraints: false
 useMergeConstraints: false
 useCriticalZoneConstraints: false
 useCoupledZoneConstraints: true
-useCoupledPathConstraints: false
+useCoupledPathConstraints: true
 useFootPrintConstraints: true
 useReserveNextBeforeRotation: [false, 5]  # [turn on/off, lookahead]
 decayWeight: 0.3
 mergeNodeWeight: -100  # if <= 0 merge nodes will be given default weights
 
 # scene/map parameters
-mapFilePath: /home/user/pathToFile/scene.map # Provide absolute path here
+mapFilePath: /home/globalPathToFile/veloce_meril_latest.map  # Provide absolute path here
 
 # footprint library parameters
 footPrintLibName: footPrintLib  # Write the json file name
@@ -40,9 +40,15 @@ nodesWithNoSafety: []  # The agents positioned at these nodes will NOT have any 
 useAgentPresentDictInTA: false  # Task allocator will not assign an agent a task if a robot is present at the task's destination.
 
 # robot parameters
-robotTypes: ["AMR_V_1000","AMR_V_1500","AMR_V_2500"]
+robotTypes: ["VELOCE_V_1X7"]
 
 # Updated dimensions as per project document
+VELOCE_V_1X7:
+  robotRadius: -100 # if <= 0 then it will take diagonal/2, diagonal(robotDimension+[0, 0.1]) with pallet
+  robotDimension: [1.655, 0.975] # length breadth
+  robotSafety: [0.0, 0, 0, 0] # front (+x), rear (-x), left (+y), right (-y)
+  robotReducedSafety: [0, 0, 0, 0] # front (+x), rear (-x), left (+y), right (-y)
+  robotExtendedSafety: [0.0, 0, 0, 0] # front (+x), rear (-x), left (+y), right (-y)
 AMR_V_100:
   robotRadius: -100 # if <= 0 then it will take diagonal/2
   robotDimension: [0.79, 0.65] # length breadth
@@ -85,3 +91,10 @@ AMR_V_2500:
   robotSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
   robotReducedSafety: [0.6, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
   robotExtendedSafety: [1.2, 0.5, 0.5, 0.5] # front (+x), rear (-x), left (+y), right (-y)
+ZIPPY_V10:
+  robotRadius: -100 # if <= 0 then it will take diagonal/2, diagonal(robotDimension+[0, 0.1]) with pallet
+  robotDimension: [1.655, 0.975] # length breadth
+  robotSafety: [0.3, 0, 0, 0] # front (+x), rear (-x), left (+y), right (-y)
+  robotReducedSafety: [0, 0, 0, 0] # front (+x), rear (-x), left (+y), right (-y)
+  robotExtendedSafety: [0.3, 0, 0, 0] # front (+x), rear (-x), left (+y), right (-y)
+
