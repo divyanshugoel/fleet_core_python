@@ -1,3 +1,6 @@
 {
-    
+    "Zone7,Zone5,Zone2 Zone5,Zone2" : [4, 4],
+    "Zone7,Zone6,Zone4 Zone6,Zone4" : [4, 4],
+    "Zone3,N112,N96,N111,N108 N97,N100,N103,N106,N109": [1, 1],
+    "Zone1 N37,N143,N142,N141,N140" : [4, 4]
 }
