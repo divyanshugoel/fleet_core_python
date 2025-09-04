@@ -52,6 +52,7 @@ if __name__ == "__main__":
         scene = scScenario(mapJsonData=mapJson)
         print("[Replayer] Map file found in logs: " + mapName)
         scene.scPopulateGraphDataStructures()
+        scene.scPopulateNodeTypes()
 
         # Load the ReservationRequest JSON data
         print("[Replayer] Reading the gRPC logs.")

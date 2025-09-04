@@ -11,8 +11,10 @@ class mtConflictResolver:
     def __init__(self, params, shortestPaths, globalPaths,
                  pathHistoryLower, pathHistoryUpper, agentIds, agentTypes, 
                  footPrintViolatedDict, forcedFootPrintNodesSet, forcedZonesSet,
-                 forcedPathsList, agentOrientation, useExtendedSafety, zoneDict, agentPickedStatus, prevGlobalPathChanged, conflictingPathDict):
+                 forcedPathsList, agentOrientation, useExtendedSafety, zoneDict,
+                 agentPickedStatus, prevGlobalPathChanged, conflictingPathDict, agentGlobalPathOrientation, graph):
         self.mParams = params
+        self.mGraph = graph
 
         self.mVerbose = self.mParams["verbose"]
         self.mDecayWeight = self.mParams["decayWeight"]
@@ -45,7 +47,8 @@ class mtConflictResolver:
         self.mForcedZonesSet = forcedZonesSet
         self.mForcedPathsList = forcedPathsList
         self.mPrevGlobalPathChanged = prevGlobalPathChanged
-        self.mConflictingPathsDict = conflictingPathDict
+        self.mConflictingPathsDict = deepcopy(conflictingPathDict)
+        self.mGlobalPathOrientations = agentGlobalPathOrientation
 
         self.mNumAgents = 0
         self.mNumDecisionVariables = 0
@@ -59,6 +62,7 @@ class mtConflictResolver:
         self.mShortestPathsNames = []
         self.mGlobalPathNames = []
         self.mNodeMotionPathsNames = []
+        self.mGlobalNodeMotionPathsNames = []
         self.mNodeInZones : Dict[str : Set] = {}
 
         self.mLinCost = np.array([])
@@ -104,6 +108,8 @@ class mtConflictResolver:
         self.mNRDReasons = []
         self.mDeadlocks = []
 
+        self.mLogDataPrint = []
+
         self.mTotalComputationalTime = 0
         
     from .conflictResolverLib.objective.ObjectiveFunction import mtBuildObjectiveFunction
@@ -119,7 +125,8 @@ class mtConflictResolver:
     from .conflictResolverLib.constraints.ZoneExclusionConstraints import mtBuildZoneExclusionConstraints
     from .conflictResolverLib.constraints.PathReservationExclusionConstraints import mtIsSubPath, mtBuildPathReservationExclusionConstraints
     from .conflictResolverLib.deadlockDetector.DeadlockDetector import mtDeadlockDetect
-    from .conflictResolverLib.utils.priority.GetScenarioNodes import mtGetCommonPath, mtGetOpposingPath, mtIsColliding, mtComputeAgentFlow, mtGetMergingNodes, mtFirstCollision
+    from .conflictResolverLib.utils.priority.GetScenarioNodes import mtGetCommonPath, mtGetOpposingPath, mtIsColliding, mtComputeAgentFlow, \
+                                                                    mtGetMergingNodes, mtFirstCollision, mtGetOrderedPaths
     from .conflictResolverLib.BuildAndSolve import mtBuildAndSolveProblem
     from .conflictResolverLib.InitializeVariables import mtInitializeSolver
     from .conflictResolverLib.constraints.CyclicDeadlockAvoidance import mtBuildCyclicDeadlockAvoidanceConstraints
@@ -131,6 +138,3 @@ class mtConflictResolver:
             print(Fore.LIGHTBLUE_EX + str(time()) + "\t" + "[Conflict Resolver]: " + text)
         else:
             print(Fore.RED + str(time()) + "\t" + "[Conflict Resolver]: " + text)
-                                        
-    
-    

@@ -43,6 +43,10 @@ if replaySimulation == 0:
         fleet.ffInitializeTheRobots()
     if fleet.mIncorporateFootprint:
         fleet.ffrunFootPrintChecker()
+    if fleet.mIncorporateForcedZones:
+        fleet.ffLoadForcedZones()
+    if fleet.mIncorporateForcedPaths:
+        fleet.ffLoadForcedPaths()
 
 else:
     if instanceReplay:

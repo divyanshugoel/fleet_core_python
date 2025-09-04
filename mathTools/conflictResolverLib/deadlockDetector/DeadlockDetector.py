@@ -17,7 +17,7 @@ def mtDeadlockDetect(self: 'mtConflictResolver'):
     for  i in range(self.mNumAgents):
         path1 = self.mShortestPathsNames[i]
         N1 = len(path1)
-        m1 = self.mBPathHistoryLower[i][0]
+        m1 = int(self.mBPathHistoryLower[i][0])
         if m1 >= N1:
             continue
         for j in range(self.mNumAgents):
@@ -25,7 +25,7 @@ def mtDeadlockDetect(self: 'mtConflictResolver'):
                 continue
             path2 = self.mShortestPathsNames[j]
             N2 = len(path2)
-            m2 = self.mBPathHistoryLower[j][0]
+            m2 = int(self.mBPathHistoryLower[j][0])
             # Agent j will definitely reserve it's first m2 nodes
             cannotMove = False
             for k in range(m2):
@@ -42,6 +42,16 @@ def mtDeadlockDetect(self: 'mtConflictResolver'):
                 for constraint in self.mAPathExclusionConstraints:
                     if constraint[self.mAgentNodeIndexDict[i, path1[m1]]] and constraint[self.mAgentNodeIndexDict[j, path2[k]]]:
                         reason = f"Agent {self.mListOfAgentIds[i]} cannot reserve {path1[m1]} because of Agent {self.mListOfAgentIds[j]} at {path2[k]}; Reason: Path Exclusion"
+                        self.mNRDReasons.append(reason)
+                        NRD.setdefault(self.mListOfAgentIds[i], []).append(self.mListOfAgentIds[j])
+                        cannotMove = True
+                        break
+                if cannotMove:
+                    break
+
+                for constraint in self.mAPseudoBidirectionalConstraints:
+                    if constraint[self.mAgentNodeIndexDict[i, path1[m1]]] and constraint[self.mAgentNodeIndexDict[j, path2[k]]]:
+                        reason = f"Agent {self.mListOfAgentIds[i]} cannot reserve {path1[m1]} because of Agent {self.mListOfAgentIds[j]} at {path2[k]}; Reason: Pseudo Bidirectional"
                         self.mNRDReasons.append(reason)
                         NRD.setdefault(self.mListOfAgentIds[i], []).append(self.mListOfAgentIds[j])
                         cannotMove = True

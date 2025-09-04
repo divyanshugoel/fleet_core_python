@@ -99,6 +99,7 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
     # Get name only global path list for agents
     for i, globalPath in enumerate(self.mGlobalPaths):
         globalPathName = []
+        globalPathNodeMotion = []
 
         if len(globalPath) > 0:
             inputIsStringGlobal = isinstance(globalPath[0], str)
@@ -106,10 +107,22 @@ def mtInitializeSolver(self: 'mtConflictResolver'):
             for j, node in enumerate(globalPath):
                 name = node if inputIsStringGlobal else node.mName
                 globalPathName.append(name)
+
+                for idk, yaw in enumerate(self.mGlobalPathOrientations[i][j]):
+                    motiontKey = (name, self.mListOfAgentTypes[i], yaw, "Normal")
+                    if self.mUseExtendedSafety[i]:
+                        motiontKey = (name, self.mListOfAgentTypes[i], yaw, "Extended")
+                    globalPathNodeMotion.append(motiontKey)
+
+                    if self.mAgentPickedStatus[i]:
+                        motionKeyPicked = (name, self.mListOfAgentTypes[i], yaw, "LoadedFootprint")
+                        globalPathNodeMotion.append(motionKeyPicked)
         else:
             globalPathName.append(self.mShortestPathsNames[i][0])
+            globalPathNodeMotion.append(self.mNodeMotionPathsNames[i][0])
 
         self.mGlobalPathNames.append(globalPathName)
+        self.mGlobalNodeMotionPathsNames.append(globalPathNodeMotion)
 
     self.mNumAgentZoneDecisionVariables = agentZoneVariablesCount    
     self.mNumDecisionVariables = self.mNumAgentNodeDecisionVariables + self.mNumAgentZoneDecisionVariables

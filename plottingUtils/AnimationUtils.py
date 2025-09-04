@@ -292,13 +292,19 @@ class puAnimator:
                 pygame.draw.circle(self.mScreen, pygame.Color("orange"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
                                    self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
             elif scene.mPredockNodeType in node.mType and all(n in node.mName for n in scene.mPredockNodeName):
-                pygame.draw.circle(self.mScreen, pygame.Color("yellow"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                pygame.draw.circle(self.mScreen, pygame.Color("goldenrod1"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)),
                                    self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
             elif scene.mChargeNodeType in node.mType and all(n in node.mName for n in scene.mChargeNodeName):
                 pygame.draw.circle(self.mScreen, pygame.Color("blue"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
                                    self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
             elif scene.mChargedockNodeType in node.mType and all(n in node.mName for n in scene.mChargedockNodeName):
-                pygame.draw.circle(self.mScreen, pygame.Color("light blue"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 
+                pygame.draw.circle(self.mScreen, pygame.Color("cadetblue1"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)),
+                                   self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
+            elif scene.mParkNodeType in node.mType and all(n in node.mName for n in scene.mParkNodeName):
+                pygame.draw.circle(self.mScreen, pygame.Color("yellow"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)),
+                                   self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
+            elif scene.mPostdockNodeType in node.mType and all(n in node.mName for n in scene.mPostdockNodeName):
+                pygame.draw.circle(self.mScreen, pygame.Color("orange3"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)),
                                    self.puToPygameUnit(0.2), self.puToPygameUnit(0.2))
             
             pygame.draw.circle(self.mScreen, pygame.Color("black"), (self.puToPygameX(node.mX), self.puToPygameY(node.mY)), 

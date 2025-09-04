@@ -10,8 +10,8 @@ def reassignGoal(self:'nwPyServicer', agentPair, pathToAvoidAssign, pathToAvoidS
 
     if self.mReservedPathIndices[i] != 1 and self.mReservedPathIndices[j] != 1:
         return "", ""
-    agentIFutureStartName = self.mGlobalShortestPathNames[i][int(self.mReservedPathIndices[i]) - 1]
-    agentJFutureStartName = self.mGlobalShortestPathNames[j][int(self.mReservedPathIndices[j]) - 1]
+    agentIFutureStartName = self.mShortestPathNames[i][int(self.mReservedPathIndices[i]) - 1]
+    agentJFutureStartName = self.mShortestPathNames[j][int(self.mReservedPathIndices[j]) - 1]
 
     for tries in range(2):
         if tries != 0:

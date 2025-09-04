@@ -11,6 +11,7 @@ import random
 import ast
 import os
 import json
+import itertools
 if TYPE_CHECKING:
     from fleetFunctionalities.Fleet import ffFleet
 
@@ -126,8 +127,10 @@ def ffInitializeTheRobots(self: 'ffFleet'):
                                            robotType=robotType,
                                            radius=self.mParams[robotType]["robotRadius"],
                                            dimension=self.mParams[robotType]["robotDimension"], 
-                                           safety=self.mParams[robotType]["robotSafety"], 
+                                           safety=self.mParams[robotType]["robotSafety"],
+                                           reducedSafety=self.mParams[robotType]["robotReducedSafety"],
                                            extendedSafety=self.mParams[robotType]["robotExtendedSafety"],
+                                           loadedDimension=self.mParams[robotType]["robotLoadedDimension"],
                                             maxLinVel=self.mParams[robotType]["robotMaxLinVel"], 
                                             maxAngVel=self.mParams[robotType]["robotMaxAngVel"], 
                                             goalTolerance=self.mParams[robotType]["robotGoalTolerance"], 
@@ -143,9 +146,27 @@ def ffInitializeTheRobots(self: 'ffFleet'):
 def ffrunFootPrintChecker(self: 'ffFleet'):
     """Initialize footprint violation checker
     """
+
+    startTime = time()
+    if os.path.exists(self.mVariableNodeSafetyFile + ".json"):
+        with open(self.mVariableNodeSafetyFile, 'r') as f:
+            data = json.load(f)
+
+            for key, value in data.items():
+                if "," in key:
+                    keys = key.split(",")
+                    for k in keys:
+                        if k in self.mScene.mGraph.mNodeExistDict:
+                            self.mVariableNodeSafetyDict[k] = value
+                else:
+                    if key in self.mScene.mGraph.mNodeExistDict:
+                        self.mVariableNodeSafetyDict[key] = value
+            self.ffPrint("Variable node safety file load sucess: " + str(round(time() - startTime, 2)) + "s")
+
     self.mFootPrintViolateChecker = mtFootPrintViolateCheck(
                                     graph=self.mScene.mGraph,
-                                    params=self.mParams)
+                                    params=self.mParams,
+                                    nodeSafety=self.mVariableNodeSafetyDict)
     startTime = time()
     if self.mRunFootPrintChecker:
         # Run checker
@@ -153,7 +174,7 @@ def ffrunFootPrintChecker(self: 'ffFleet'):
         self.mFootPrintViolatedLib = frozenset(self.mfootPrintLibVis.keys())
         self.ffPrint("Footprint lib build and load success: " + str(round(time() - startTime, 2)) + "s")
     else:
-        with open(self.mFootPrintLibFile + ".json", 'r') as f:
+        with open(self.mFootPrintLibFile, 'r') as f:
             data = json.load(f)
 
             # Convert string keys to tuples
@@ -164,8 +185,8 @@ def ffrunFootPrintChecker(self: 'ffFleet'):
             self.ffPrint("Footprint lib read and load success: " + str(round(time() - startTime, 2)) + "s")
     
     startTime = time()
-    if os.path.exists(self.mForceFootPrintFile + ".json"):
-        with open(self.mForceFootPrintFile + ".json", 'r') as f:
+    if os.path.exists(self.mForceFootPrintFile):
+        with open(self.mForceFootPrintFile, 'r') as f:
             data = json.load(f)
 
             # Convert string keys to tuples
@@ -174,5 +195,76 @@ def ffrunFootPrintChecker(self: 'ffFleet'):
             # Store them in a frozenset
             self.mForceFootPrintNodesSet = frozenset(convertedKeys)
             self.ffPrint("Force footprint nodes load success: " + str(round(time() - startTime, 2)) + "s")
-    
-   
+
+def ffLoadForcedZones(self: 'ffFleet'):
+    startTime = time()
+    if os.path.exists(self.mForcedZoneConstraintsFile):
+        with open(self.mForcedZoneConstraintsFile, mode='r') as f:
+
+            data = json.load(f)
+
+            # Convert the keys to tuples, and store them in a list
+            convertedKeys = []
+            for key in data.keys():
+                zones = key.split()
+                for zoneI in zones:
+                    for zoneJ in zones:
+                        if zoneI == zoneJ:
+                            continue
+                        convertedKeys.append((zoneI, zoneJ))
+
+            # Store them in a frozenset
+            self.mForcedZonesSet = frozenset(convertedKeys)
+            self.ffPrint("Forced-Zones load success " + str(round(time() - startTime, 2)) + "s")
+
+def ffLoadForcedPaths(self: 'ffFleet'):
+    startTime = time()
+
+    def expandPathByMode(path, mode):
+        expanded = []
+        length = len(path)
+        if mode == 1:
+            expanded.append(path)
+        elif mode == 2:
+            for i in range(1, length + 1):
+                expanded.append(path[:i])
+        elif mode == 3:
+            for i in range(length):
+                expanded.append(path[i:length])
+        elif mode == 4:
+            for k in range(1, length + 1):
+                expanded.append(path[:k])
+                expanded.append(path[k-1:length])
+        elif mode == 5:
+            for i in range(length - 1):
+                expanded.append(path[i:length])
+        elif mode == 6 and length > 1:
+            for i in range(2, length + 1):
+                expanded.append(path[:i])
+        else:
+            expanded.append(path)
+        return expanded
+
+    if os.path.exists(self.mForcedPathConstraintsFile):
+        with open(self.mForcedPathConstraintsFile, mode='r') as f:
+            data = json.load(f)
+            convertedKeys = []
+            for key, value in data.items():
+                print(key)
+                paths = key.split()
+                path1 = paths[0].split(',')
+                path2 = paths[1].split(',')
+
+                mode1, mode2 = value[0], value[1]
+
+                paths1 = expandPathByMode(path1, mode1)
+                paths2 = expandPathByMode(path2, mode2)
+
+                for combination in itertools.product(paths1, paths2):
+                    convertedKeys.append(combination)
+
+            for keys in convertedKeys:
+                print(keys)
+
+            self.mForcedPathsList = convertedKeys
+            self.ffPrint("Forced-Paths load success " + str(round(time() - startTime, 2)) + "s")

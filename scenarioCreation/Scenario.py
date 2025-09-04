@@ -14,8 +14,9 @@ class scScenario:
     """
     def __init__(self, mapName = "", mapFilePath = "", mapJsonData = None, numAgents = 0, maxSimTime = 0, dt = 0, 
                  startNodeTypeName = ["none", []], pickNodeTypeName = ["pick", []], dropNodeTypeName = ["drop", []], 
-                 waitNodeTypeName = ["wait", []], hospitalNodeTypeName = ["hospital", []], binNodeTypeName = ["bin", []], predockNodeTypeName = ["predock", []],
-                 chargeNodeTypeName = ["charge", []], chargedockNodeTypeName = ["chargedock", []]):
+                 waitNodeTypeName = ["wait", []], hospitalNodeTypeName = ["hospital", []], binNodeTypeName = ["bin", []],
+                 predockNodeTypeName = ["predock", []], chargeNodeTypeName = ["charge", []], chargedockNodeTypeName = ["chargeDock", []],
+                 parkNodeTypeName = ["park", []], postdockNodeTypeName = ["postdock", []]):
         
         self.mDt = dt
         self.mMaxSimTime = maxSimTime
@@ -30,6 +31,8 @@ class scScenario:
         self.mPredockNodeType, self.mPredockNodeName = predockNodeTypeName[0], predockNodeTypeName[1]
         self.mChargeNodeType, self.mChargeNodeName = chargeNodeTypeName[0], chargeNodeTypeName[1]
         self.mChargedockNodeType, self.mChargedockNodeName = chargedockNodeTypeName[0], chargedockNodeTypeName[1]
+        self.mParkNodeType, self.mParkNodeName = parkNodeTypeName[0], parkNodeTypeName[1]
+        self.mPostdockNodeType, self.mPostdockNodeName = postdockNodeTypeName[0], postdockNodeTypeName[1]
 
         if mapName != "":
             with open(str(Path(__file__).parent.parent) + "/maps/" + mapName + ".map", 
@@ -63,6 +66,8 @@ class scScenario:
         self.mListOfPredockNodes, self.mListOfPredockNodesNames = [], []
         self.mListOfChargeNodes, self.mListOfChargeNodesNames = [], []
         self.mListOfChargedockNodes, self.mListOfChargedockNodesNames = [], []
+        self.mListOfParkNodes, self.mListOfParkNodesNames = [], []
+        self.mListOfPostdockNodes, self.mListOfPostdockNodesNames = [], []
         
     def scAssignRandomizedStart(self, r = 5, timeOut = 20):
         """ Sample random starts ensuring nodes are 'r' radius apart.
@@ -145,3 +150,11 @@ class scScenario:
             if self.mChargedockNodeType in node.mType and all(n in node.mName for n in self.mChargedockNodeName):
                 self.mListOfChargedockNodes.append(copy.deepcopy(node))
                 self.mListOfChargedockNodesNames.append(node.mName)
+
+            if self.mParkNodeType in node.mType and all(n in node.mName for n in self.mParkNodeName):
+                self.mListOfParkNodes.append(copy.deepcopy(node))
+                self.mListOfParkNodesNames.append(node.mName)
+
+            if self.mPostdockNodeType in node.mType and all(n in node.mName for n in self.mPostdockNodeName):
+                self.mListOfPostdockNodes.append(copy.deepcopy(node))
+                self.mListOfPostdockNodesNames.append(node.mName)

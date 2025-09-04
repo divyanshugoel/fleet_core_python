@@ -35,6 +35,8 @@ class ffAgent:
         self.mPreviousGoalNode = []
         self.mShortestPath = []
         self.mOrientationPath = []
+        self.mGlobalPath = []
+        self.mGlobalOrientationPath = []
         self.mBlockNodeName = []
 
         self.mPicked = pickedStatus

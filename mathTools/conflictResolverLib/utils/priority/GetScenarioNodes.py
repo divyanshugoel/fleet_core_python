@@ -153,9 +153,9 @@ def mtIsColliding(self: 'mtConflictResolver', nodeOne, nodeTwo, motionOne, motio
                 return True
     return False
 
-def mtComputeAgentFlow(self: 'mtConflictResolver', conflictingNodes):
-    """Perform trend checking on conflicting nodes indices in agent path and decide if the flow is bidirectional
-
+def mtComputeAgentFlow(self: 'mtConflictResolver', pathPair):
+    """Perform direction checking on conflicting path pair nodes and decide if the flow is opposing
+       (Vector Dot Product based)
     Args:
         conflictingNodes (dict): nodes in footprint violation between agentIPath and agentJPath
         agentIPath (list): shortest path (names only) of agent one
@@ -164,34 +164,53 @@ def mtComputeAgentFlow(self: 'mtConflictResolver', conflictingNodes):
     Returns:
         bool: conflicting nodes are in bidirectional flow or not
     """
-    pathISortedKeys = sorted(conflictingNodes.keys(), key= lambda x: x[1])
-    uniquePathJIndices = set()
-    chosenIndexList = []
+    subPath1 = pathPair[0]
+    subPath2 = pathPair[1]
+    
+    nodeOneIdxPatch1 = self.mGraph.mNodeExistDict[subPath1[0]]
+    nodeTwoIdxPatch1 = self.mGraph.mNodeExistDict[subPath1[-1]]
+    firstNodePatch1 = self.mGraph.mNodeObjectList[nodeOneIdxPatch1]
+    secondNodePatch1 = self.mGraph.mNodeObjectList[nodeTwoIdxPatch1]
 
-    for nodeI, idxI in pathISortedKeys:
-        pathJIndices = []
-        for nodeJ, idxJ in conflictingNodes[(nodeI, idxI)]:
-            pathJIndices.append(idxJ)
-            uniquePathJIndices.add(idxJ)
+    nodeOneIdxPatch2 = self.mGraph.mNodeExistDict[subPath2[0]]
+    nodeTwoIdxPatch2 = self.mGraph.mNodeExistDict[subPath2[-1]]
+    firstNodePatch2 = self.mGraph.mNodeObjectList[nodeOneIdxPatch2]
+    secondNodePatch2 = self.mGraph.mNodeObjectList[nodeTwoIdxPatch2]
 
-        if len(pathJIndices):
-            chosenIndex = sorted(pathJIndices)[len(pathJIndices) // 2]
-            chosenIndexList.append(chosenIndex)
+    v1 = np.array([secondNodePatch1.mX - firstNodePatch1.mX, secondNodePatch1.mY - firstNodePatch1.mY])
+    v2 = np.array([secondNodePatch2.mX - firstNodePatch2.mX, secondNodePatch2.mY - firstNodePatch2.mY])
 
-    increasing = 0
-    decreasing = 0
-
-    for i in range(1, len(chosenIndexList)):
-        if chosenIndexList[i] > chosenIndexList[i-1]:
-            increasing += 1
-        if chosenIndexList[i] < chosenIndexList[i-1]:
-            decreasing += 1
+    dotProduct = np.dot(v1, v2)
 
     # Identifying only Bidirectional movement for now, condition for Merging needs to be added
-    if decreasing > increasing:
+    if dotProduct < 0:
         return True
-
+    
     return False
+    
+def mtGetOrderedPaths(self: 'mtConflictResolver', subPath, agentPath):
+    """Check subpath nodes are in order of agent path nodes or not
+
+    Args:
+        subPath (list): path section (names only) in the agent's path
+        agentPath (list): shortest path (names only) of agent
+
+    Returns:
+        list: subpaths with correct order of nodes
+    """
+    orderedSubPaths = []
+
+    tempSubPath = []
+    for i in range(len(subPath)):
+        idx = agentPath.index(subPath[i])
+        tempSubPath.append(subPath[i])
+        if i != len(subPath)-1 and subPath[i+1] != agentPath[idx+1]:
+            orderedSubPaths.append(tempSubPath)
+            tempSubPath = []
+    if len(tempSubPath) != 0:
+        orderedSubPaths.append(tempSubPath)
+
+    return orderedSubPaths
 
 def mtGetMergingNodes(self: 'mtConflictResolver', agentIdx, agentJdx):
     

@@ -17,5 +17,5 @@ def ffMoveAgents(self: 'ffFleet'):
     self.ffUpdateGlobalPath()
     if self.mCallConflictResolver:
         self.ffReserveNodes()
-    self.ffGoalReassignAndPlan()
+    # self.ffGoalReassignAndPlan()
     self.ffAssignRobotGoal()  

@@ -6,6 +6,7 @@ import asyncio
 import grpc
 import time
 import math
+
 from copy import deepcopy
 from mathTools.ConflictResolver import mtConflictResolver
 from .common import deadlock_pb2
@@ -41,20 +42,22 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
     self.nwPrint("Data processing complete!", self.mRequestTimeStamp)
 
     self.mPrevGlobalPathChanged = {agentId : False for agentId in self.mListOfAgentIds}
+
     for id, prevGlobalPath in self.mPrevGlobalPathNames.items():
-        listOfAgentIds = list(self.mListOfAgentIds)
-        if id in listOfAgentIds:
-            currGlobalPath = self.mGlobalPathNames[listOfAgentIds.index(id)]
-            if prevGlobalPath != self.mGlobalPathNames[listOfAgentIds.index(id)]:
-                self.mPrevGlobalPathChanged[id] = True
-            if isSubList(currGlobalPath, prevGlobalPath):
-                self.mPrevGlobalPathChanged[id] = False
+            listOfAgentIds = list(self.mListOfAgentIds)
+            if id in listOfAgentIds:
+                agentIdx = int(listOfAgentIds.index(id))
+                currGlobalPath = self.mGlobalPathNames[agentIdx]
+                if prevGlobalPath != currGlobalPath:
+                    self.mPrevGlobalPathChanged[id] = True
+                if isSubList(currGlobalPath, prevGlobalPath) or isSubList(prevGlobalPath, currGlobalPath):
+                    self.mPrevGlobalPathChanged[id] = False
 
     shouldCompute = not invalidInput and sceneReady
     if shouldCompute:
         # Create conflict resolver instance
         self.mConflictResolver = mtConflictResolver(params=self.mParams,
-                                                    shortestPaths=self.mGlobalShortestPathNames,
+                                                    shortestPaths=self.mShortestPathNames,
                                                     globalPaths=self.mGlobalPathNames,
                                                     pathHistoryLower=self.mPathHistoryLower,
                                                     pathHistoryUpper=self.mPathHistoryUpper,
@@ -64,19 +67,25 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
                                                     forcedFootPrintNodesSet=self.mForcedFootPrintNodesSet,
                                                     forcedZonesSet=self.mForcedZonesSet,
                                                     forcedPathsList=self.mForcedPathsList,
-                                                    agentOrientation=self.mGlobalOrientationPathInfo,
+                                                    agentOrientation=self.mShortestPathOrientationInfo,
                                                     useExtendedSafety=self.mUseExtendedSafetyAtEnd,
                                                     zoneDict=self.mScene.mGraph.mZoneDict,
                                                     agentPickedStatus=self.mAgentPickedStatus,
                                                     prevGlobalPathChanged=self.mPrevGlobalPathChanged,
-                                                    conflictingPathDict=self.mConflictingPathsDict)
+                                                    conflictingPathDict=self.mConflictingPathsDict,
+                                                    agentGlobalPathOrientation=self.mGlobalPathOrientationInfo,
+                                                    graph=self.mScene.mGraph)
         # Call conflict resolver
-        self.mReservedPathIndices, self.mDeadlocks, self.mNRDReasons, self.mZoneSolutionDict = self.mConflictResolver.mtBuildAndSolveProblem()
+        self.mReservedPathIndices, self.mDeadlocks, self.mNRDReasons, self.mZoneSolutionDict, self.mConflictingPathsDict, self.mLogDataPrint = self.mConflictResolver.mtBuildAndSolveProblem()
+
     # Build cpp reply
     reply = self.nwBuildReply(not shouldCompute)
 
     for reason in self.mNRDReasons:
         self.nwPrint(reason, "", False, False, True)
+
+    for print in self.mLogDataPrint:
+        self.nwPrint(print, "", False, False, False, True)
 
     for deadlock in self.mDeadlocks:
         deadlockStr = ' '.join([str(x) for x in deadlock])
@@ -99,7 +108,7 @@ def getReservation(self: 'nwPyServicer', cppRequest, context):
         return
 
     # Print optimization stat
-    self.nwPrint("Total cpp request process time (ms): " + str(round(sum(self.mTotalTimeArr)/len(self.mTotalTimeArr), 2)), self.mRequestTimeStamp)
+    self.nwPrint("Total cpp request process time (ms): " + str(round(int(1000*(time.time()-startTime)), 2)), self.mRequestTimeStamp)
 
     # Log request and reply
     if self.mLogData:
@@ -111,9 +120,10 @@ def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
 
     self.mListOfAgentIds = cppRequest.id
     self.mListOfRobotYaw = cppRequest.currentYaw
-    self.mGlobalShortestPathNames = [agentPath.name for agentPath in cppRequest.agentPaths]
+    self.mShortestPathNames = [agentPath.name for agentPath in cppRequest.agentPaths]
+    self.mShortestPathOrientationInfo = [[[str(int(math.floor(value))) if value != -100 else 'Rotation' for value in nodeYaw.value] for nodeYaw in orientationPath.nodeYaws] for orientationPath in cppRequest.agentOrientations]
     self.mGlobalPathNames = [agentPath.name for agentPath in cppRequest.agentGlobalPaths]
-    self.mGlobalOrientationPathInfo = [[[str(int(math.floor(value))) if value != -100 else 'Rotation' for value in nodeYaw.value] for nodeYaw in orientationPath.nodeYaws] for orientationPath in cppRequest.agentOrientations]
+    self.mGlobalPathOrientationInfo = [[[str(int(math.floor(value))) if value != -100 else 'Rotation' for value in nodeYaw.value] for nodeYaw in orientationGlobalPath.nodeYaws] for orientationGlobalPath in cppRequest.agentGlobalOrientations]
     self.mPathHistoryUpper = [min(maxReservation, len(agentPath.name)) for maxReservation, agentPath in zip(cppRequest.maxReservation, cppRequest.agentPaths)]
     self.mPathHistoryLower = [min(minReservation, len(agentPath.name)) for minReservation, agentPath in zip(cppRequest.minReservation, cppRequest.agentPaths)]
     self.mListOfAgentTypes = cppRequest.agentType
@@ -138,7 +148,7 @@ def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
         return True
 
     i = 0
-    for path, orientationPath in zip(self.mGlobalShortestPathNames, self.mGlobalOrientationPathInfo):
+    for path, orientationPath in zip(self.mShortestPathNames, self.mShortestPathOrientationInfo):
         if len(path) != len(orientationPath):
             self.nwPrint("Dimension mismatch agent path and orientation path " + str(self.mListOfAgentIds[i]), self.mRequestTimeStamp, True, True)
             return True
@@ -180,7 +190,7 @@ def nwBuildReply(self: 'nwPyServicer', returnPreviousSolution=False):
 
     # Reply to request
     reply = pycr_pb2.numReservedNodes()
-    for id, sol, agentPath in zip(self.mListOfAgentIds, self.mReservedPathIndices, self.mGlobalShortestPathNames):
+    for id, sol, agentPath in zip(self.mListOfAgentIds, self.mReservedPathIndices, self.mShortestPathNames):
         reply.numReservation.append(int(sol))
         reply.id.append(id)
         reply.startNodeNames.append(agentPath[0])

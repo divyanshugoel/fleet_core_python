@@ -140,4 +140,4 @@ def mtBuildAndSolveProblem(self: 'mtConflictResolver'):
         for i in range(self.mNumAgents):
             solutionIndices.append(int(1))
     
-    return [solutionIndices, self.mDeadlocks, self.mNRDReasons, zoneSolutionDict]
+    return [solutionIndices, self.mDeadlocks, self.mNRDReasons, zoneSolutionDict, self.mConflictingPathsDict, self.mLogDataPrint]

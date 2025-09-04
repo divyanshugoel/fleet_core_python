@@ -24,6 +24,8 @@ def ffStateMachine(self: 'ffFleet'):
                                             agent.mStartNode, agent.mGoalNode, nodeYaw, np.rad2deg(robot.mTheta))
             agent.mShortestPath = copy.deepcopy(newPath)
             agent.mOrientationPath = copy.deepcopy(orientationPath)
+            agent.mGlobalPath = copy.deepcopy(newPath)
+            agent.mGlobalOrientationPath = copy.deepcopy(orientationPath)
             self.mCallConflictResolver = True
             continue
 
@@ -45,6 +47,8 @@ def ffStateMachine(self: 'ffFleet'):
                     
                 agent.mShortestPath = copy.deepcopy(newPath)
                 agent.mOrientationPath = copy.deepcopy(orientationPath)
+                agent.mGlobalPath = copy.deepcopy(newPath)
+                agent.mGlobalOrientationPath = copy.deepcopy(orientationPath)
                 agent.mBehaviourState = "dropping"
                 self.mCallConflictResolver = True
 
@@ -60,6 +64,8 @@ def ffStateMachine(self: 'ffFleet'):
                                                 agent.mStartNode, agent.mGoalNode, nodeYaw, np.rad2deg(robot.mTheta))
                 agent.mShortestPath = copy.deepcopy(newPath)
                 agent.mOrientationPath = copy.deepcopy(orientationPath)
+                agent.mGlobalPath = copy.deepcopy(newPath)
+                agent.mGlobalOrientationPath = copy.deepcopy(orientationPath)
                 agent.mBehaviourState = "picking"
                 self.mCallConflictResolver = True
 
@@ -75,6 +81,8 @@ def ffStateMachine(self: 'ffFleet'):
                                                 agent.mStartNode, agent.mGoalNode, nodeYaw, np.rad2deg(robot.mTheta))
                 agent.mShortestPath = copy.deepcopy(newPath)
                 agent.mOrientationPath = copy.deepcopy(orientationPath)
+                agent.mGlobalPath = copy.deepcopy(newPath)
+                agent.mGlobalOrientationPath = copy.deepcopy(orientationPath)
                 agent.mBehaviourState = "going_to_hospital"
                 self.mCallConflictResolver = True
 
@@ -101,6 +109,8 @@ def ffStateMachine(self: 'ffFleet'):
             
             agent.mShortestPath = copy.deepcopy(newPath)
             agent.mOrientationPath = copy.deepcopy(orientationPath)
+            agent.mGlobalPath = copy.deepcopy(newPath)
+            agent.mGlobalOrientationPath = copy.deepcopy(orientationPath)
             agent.mBehaviourState = "cherrying"
             self.mCallConflictResolver = True
                     

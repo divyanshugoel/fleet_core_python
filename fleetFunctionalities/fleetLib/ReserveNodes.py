@@ -17,26 +17,42 @@ def ffReserveNodes(self: 'ffFleet'):
     self.mPathHistoryLower = np.zeros([self.mNumAgentsInScenario, 1])
     self.mPathHistoryUpper = np.ones([self.mNumAgentsInScenario, 1]) * self.mMaxNumPathHistory
     
-    useExtendedSafetyAtEnd = []
+    useExtendedSafety = []
+    agentPicked = []
     for agent in self.mAgentsInScenario:
         self.mPathHistoryLower[agent.mId] = max(1, self.mReservedPathIndices[agent.mId])    
-        useExtendedSafetyAtEnd.append(self.mParams["useExtendedSafetyAtEnd"])
+        useExtendedSafety.append(self.mParams["useExtendedSafetyAtEnd"])
+        agentPicked.append(agent.mPicked)
+
+    for id, prevGlobalPath in self.mPrevGlobalPaths.items():
+        if id in self.mListOfAgentIds:
+            currGlobalPath = self.mGlobalShortestPathInfo[self.mListOfAgentIds.index(id)]
+            if prevGlobalPath != currGlobalPath:
+                self.mPrevGlobalPathChanged[id] = True
 
     # Create conflict resolver instance
     self.mConflictResolver = mtConflictResolver(params=self.mParams,
-                                                shortestPaths=self.mGlobalShortestPathInfo, 
+                                                shortestPaths=self.mShortestPathsInfo,
+                                                globalPaths=self.mGlobalShortestPathInfo,
                                                 pathHistoryLower=self.mPathHistoryLower,
-                                                pathHistoryUpper=self.mPathHistoryUpper, 
+                                                pathHistoryUpper=self.mPathHistoryUpper,
                                                 agentIds=self.mListOfAgentIds,
                                                 agentTypes=self.mListOfAgentTypes,
-                                                footPrintViolatedDict = self.mFootPrintViolatedLib,
-                                                forceFootPrintNodesSet = self.mForceFootPrintNodesSet,
-                                                agentOrientation=self.mGlobalOrientationPathInfo,
-                                                useExtendedSafetyAtEnd=useExtendedSafetyAtEnd,
-                                                zoneDict=self.mScene.mGraph.mZoneDict)
+                                                footPrintViolatedDict=self.mFootPrintViolatedLib,
+                                                forcedFootPrintNodesSet=self.mForceFootPrintNodesSet,
+                                                forcedZonesSet=self.mForcedZonesSet,
+                                                forcedPathsList=self.mForcedPathsList,
+                                                agentOrientation=self.mShortestPathsOrientationInfo,
+                                                useExtendedSafety=useExtendedSafety,
+                                                zoneDict=self.mScene.mGraph.mZoneDict,
+                                                agentPickedStatus=agentPicked,
+                                                prevGlobalPathChanged=self.mPrevGlobalPathChanged,
+                                                conflictingPathDict=self.mConflictingPathsDict,
+                                                agentGlobalPathOrientation=self.mGlobalOrientationPathInfo,
+                                                graph=self.mScene.mGraph)
     
     # Call conflict resolver
-    tempReservedPathIndices, self.mDeadlockPairs, self.mZoneSolutionDict = self.mConflictResolver.mtBuildAndSolveProblem()
+    tempReservedPathIndices, self.mDeadlockPairs, self.mNRDReasons, self.mZoneSolutionDict, self.mConflictingPathsDict, logDataPrint = self.mConflictResolver.mtBuildAndSolveProblem()
 
     # Append optimization time of conflict resolver
     if self.mConflictResolver.mSolutionFeasible != "infeasible":
@@ -52,6 +68,9 @@ def ffReserveNodes(self: 'ffFleet'):
             " Standard deviation: " + str(round(np.std(self.mOptimizationTime), 4)) +
             " Status: " + str(self.mConflictResolver.mSolutionFeasible) +
             " NDecision variables: " + str(self.mConflictResolver.mNumDecisionVariables))
+
+        for prt in logDataPrint:
+            self.ffPrint(prt)
     
     # Update reserved path
     for agent, robot in zip(self.mAgentsInScenario, self.mRobotsInField):

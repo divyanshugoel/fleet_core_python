@@ -9,9 +9,8 @@ from typing import ClassVar as _ClassVar, Iterable as _Iterable, Mapping as _Map
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class reservationInfo(_message.Message):
-    __slots__ = ("agentPaths", "agentGlobalPaths", "minReservation", "maxReservation", "id", "currentYaw", "agentOrientations", "agentType", "useExtendedSafetyAtEnd", "agentPickedStatus")
+    __slots__ = ("agentPaths", "minReservation", "maxReservation", "id", "currentYaw", "agentOrientations", "agentType", "useExtendedSafetyAtEnd", "agentGlobalPaths", "agentGlobalOrientations", "agentPickedStatus")
     AGENTPATHS_FIELD_NUMBER: _ClassVar[int]
-    AGENTGLOBALPATHS_FIELD_NUMBER: _ClassVar[int]
     MINRESERVATION_FIELD_NUMBER: _ClassVar[int]
     MAXRESERVATION_FIELD_NUMBER: _ClassVar[int]
     ID_FIELD_NUMBER: _ClassVar[int]
@@ -19,9 +18,10 @@ class reservationInfo(_message.Message):
     AGENTORIENTATIONS_FIELD_NUMBER: _ClassVar[int]
     AGENTTYPE_FIELD_NUMBER: _ClassVar[int]
     USEEXTENDEDSAFETYATEND_FIELD_NUMBER: _ClassVar[int]
+    AGENTGLOBALPATHS_FIELD_NUMBER: _ClassVar[int]
+    AGENTGLOBALORIENTATIONS_FIELD_NUMBER: _ClassVar[int]
     AGENTPICKEDSTATUS_FIELD_NUMBER: _ClassVar[int]
     agentPaths: _containers.RepeatedCompositeFieldContainer[_path_pb2.nodeNames]
-    agentGlobalPaths: _containers.RepeatedCompositeFieldContainer[_globalpath_pb2.nodeNames]
     minReservation: _containers.RepeatedScalarFieldContainer[int]
     maxReservation: _containers.RepeatedScalarFieldContainer[int]
     id: _containers.RepeatedScalarFieldContainer[int]
@@ -29,8 +29,10 @@ class reservationInfo(_message.Message):
     agentOrientations: _containers.RepeatedCompositeFieldContainer[_path_pb2.orientationPath]
     agentType: _containers.RepeatedScalarFieldContainer[str]
     useExtendedSafetyAtEnd: _containers.RepeatedScalarFieldContainer[bool]
+    agentGlobalPaths: _containers.RepeatedCompositeFieldContainer[_globalpath_pb2.nodeNames]
+    agentGlobalOrientations: _containers.RepeatedCompositeFieldContainer[_globalpath_pb2.orientationGlobalPath]
     agentPickedStatus: _containers.RepeatedScalarFieldContainer[bool]
-    def __init__(self, agentPaths: _Optional[_Iterable[_Union[_path_pb2.nodeNames, _Mapping]]] = ..., agentGlobalPaths: _Optional[_Iterable[_Union[_globalpath_pb2.nodeNames, _Mapping]]] = ..., minReservation: _Optional[_Iterable[int]] = ..., maxReservation: _Optional[_Iterable[int]] = ..., id: _Optional[_Iterable[int]] = ..., currentYaw: _Optional[_Iterable[float]] = ..., agentOrientations: _Optional[_Iterable[_Union[_path_pb2.orientationPath, _Mapping]]] = ..., agentType: _Optional[_Iterable[str]] = ..., useExtendedSafetyAtEnd: _Optional[_Iterable[bool]] = ..., agentPickedStatus: _Optional[_Iterable[bool]] = ...) -> None: ...
+    def __init__(self, agentPaths: _Optional[_Iterable[_Union[_path_pb2.nodeNames, _Mapping]]] = ..., minReservation: _Optional[_Iterable[int]] = ..., maxReservation: _Optional[_Iterable[int]] = ..., id: _Optional[_Iterable[int]] = ..., currentYaw: _Optional[_Iterable[float]] = ..., agentOrientations: _Optional[_Iterable[_Union[_path_pb2.orientationPath, _Mapping]]] = ..., agentType: _Optional[_Iterable[str]] = ..., useExtendedSafetyAtEnd: _Optional[_Iterable[bool]] = ..., agentGlobalPaths: _Optional[_Iterable[_Union[_globalpath_pb2.nodeNames, _Mapping]]] = ..., agentGlobalOrientations: _Optional[_Iterable[_Union[_globalpath_pb2.orientationGlobalPath, _Mapping]]] = ..., agentPickedStatus: _Optional[_Iterable[bool]] = ...) -> None: ...
 
 class numReservedNodes(_message.Message):
     __slots__ = ("numReservation", "startNodeNames", "id", "deadlocks")

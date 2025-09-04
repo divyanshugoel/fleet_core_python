@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from common import node_pb2 as common_dot_node__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x17\x63ommon/globalpath.proto\x12\nglobalpath\x1a\x11\x63ommon/node.proto\"\x19\n\tnodeNames\x12\x0c\n\x04name\x18\x01 \x03(\tb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x17\x63ommon/globalpath.proto\x12\nglobalpath\x1a\x11\x63ommon/node.proto\"\x19\n\tnodeNames\x12\x0c\n\x04name\x18\x01 \x03(\t\"<\n\x15orientationGlobalPath\x12#\n\x08nodeYaws\x18\x01 \x03(\x0b\x32\x11.node.orientationb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -34,4 +34,6 @@ if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
   _globals['_NODENAMES']._serialized_start=58
   _globals['_NODENAMES']._serialized_end=83
+  _globals['_ORIENTATIONGLOBALPATH']._serialized_start=85
+  _globals['_ORIENTATIONGLOBALPATH']._serialized_end=145
 # @@protoc_insertion_point(module_scope)

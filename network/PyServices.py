@@ -192,10 +192,11 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         self.mFootPrintViolateChecker: Optional[mtFootPrintViolateCheck] = None
 
         self.mTotalTimeArr = []
-        self.mGlobalShortestPathNames = []
+        self.mShortestPathNames = []
+        self.mShortestPathOrientationInfo = []
         self.mGlobalPathNames = []
+        self.mGlobalPathOrientationInfo = []
         self.mPrevGlobalPathNames = {}
-        self.mGlobalOrientationPathInfo = []
         self.mUseExtendedSafetyAtEnd = []
         self.mPrevGlobalPathChanged = {}
         self.mAgentPickedStatus = []
@@ -279,7 +280,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
     from .GetReservation import getReservation, nwBuildReply, nwProcessReceivedData
     from .GoalReassignment import reassignGoal
 
-    def nwPrint(self, text, timeStamp="", overridePrint=False, critical=False, warning=False):
+    def nwPrint(self, text, timeStamp="", overridePrint = False, critical = False, warning = False, noPrintOnTerminal = False):
         """Print and/or log
 
         Args:
@@ -289,8 +290,11 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         """
         if timeStamp == "":
             timeStamp = datetime.datetime.now().isoformat(timespec='milliseconds').replace('T', ' ')
-        textToShow = timeStamp + "\t" + "[PyServicer]: " + text
-        if self.mPrintConsole or overridePrint:
+        if noPrintOnTerminal:
+            textToShow = text
+        else:
+            textToShow = timeStamp + "\t" + "[PyServicer]: " + text
+        if (self.mPrintConsole or overridePrint) and not noPrintOnTerminal:
             if warning:
                 print(Fore.YELLOW + textToShow)
             elif not critical:
@@ -305,9 +309,10 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
         self.mPathHistoryLower = []
         self.mPathHistoryUpper = []
         self.mListOfAgentIds = []
-        self.mGlobalShortestPathNames = []
+        self.mShortestPathNames = []
+        self.mShortestPathOrientationInfo = []
         self.mGlobalPathNames = []
-        self.mGlobalOrientationPathInfo = []
+        self.mGlobalPathOrientationInfo = []
         self.mDeadlockPairs = {}
         self.mDeadlocks = []
         self.mNRDReasons = []
@@ -336,7 +341,6 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
 
         shouldRunFootPrintChecker = runFootPrintCheckerOverride if runFootPrintCheckerOverride is not None else self.mRunFootPrintChecker
         if shouldRunFootPrintChecker:
-            self.nwPrint("Footprint library build started!")
 
             nodeVariableSafetyPairs = {}
             if os.path.exists(self.mVariableNodeSafetyFile):
@@ -356,6 +360,7 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
             else:
                 self.nwPrint(f"Variable node safety file {self.mVariableNodeSafetyFile} does not exist", overridePrint=True, critical=True)
 
+            self.nwPrint("Footprint library build started!")
 
             self.mFootPrintViolateChecker = mtFootPrintViolateCheck(graph=self.mScene.mGraph, params=self.mParams, nodeSafety=nodeVariableSafetyPairs)
 

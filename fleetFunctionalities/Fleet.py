@@ -15,23 +15,30 @@ from mathTools.ConflictResolver import mtConflictResolver
 from typing import Optional, List
 from colorama import Fore
 from time import time
+import os
 
 class ffFleet:
     """Fleet class integrates path planner, pick-drop optimizer, and conflict resolver.
     """
     def __init__(self, params):
+        self._CONFIG_DIR = "config"
         self.mParams = params
         self.mDt = np.round(float(params["simulationDt"]), 4)
         self.mStopWhenCollided = False
         self.mIncorporateFootprint = self.mParams["useFootPrintConstraints"]
+        self.mIncorporateForcedZones = self.mParams["useCoupledZoneConstraints"]
+        self.mIncorporateForcedPaths = self.mParams["useCoupledPathConstraints"]
         self.mMaxNumPathHistory = self.mParams["maximumReservationNodes"]
         self.mVerbose = self.mParams["verbose"]
         self.mMaxSimTime = self.mParams["simulationMaxTime"]
         self.mOptimalPathLength = self.mParams["optimalPathLength"]
         self.mMapName = self.mParams["mapName"]
         self.mPathPlannerName = self.mParams["pathPlanner"]
-        self.mFootPrintLibFile = self.mParams["footPrintLibName"]
-        self.mForceFootPrintFile = self.mParams["forceFootPrintFileName"]
+        self.mFootPrintLibFile = self.ffGetJsonFilePath("footPrintLibName")
+        self.mForceFootPrintFile = self.ffGetJsonFilePath("forceFootPrintFileName")
+        self.mForcedZoneConstraintsFile = self.ffGetJsonFilePath("forcedZoneConstraintsFileName")
+        self.mForcedPathConstraintsFile = self.ffGetJsonFilePath("forcedPathConstraintsFileName")
+        self.mVariableNodeSafetyFile = self.ffGetJsonFilePath("nodeVariableSafetyFileName")
         self.mRunFootPrintChecker = self.mParams["runFootPrintChecker"] 
         self.mRobotTypes = self.mParams["robotTypes"]
         
@@ -59,16 +66,25 @@ class ffFleet:
         self.mCherryGoalNodes = []
         
         self.mOptimizationTime = []
+        self.mShortestPathsInfo = []
+        self.mShortestPathsOrientationInfo = []
         self.mGlobalShortestPathInfo = []
         self.mGlobalOrientationPathInfo = []
         self.mGlobalReservedPathInfo = []
         self.mReservedPathIndices = []
+        self.mPrevGlobalPaths = {}
+        self.mPrevGlobalPathChanged = {}
+        self.mConflictingPathsDict = {}
         self.mPathHistoryLower = []
         self.mPathHistoryUpper = []
         self.mForceFootPrintNodesSet = {}
+        self.mForcedZonesSet = {}
+        self.mForcedPathsList = {}
+        self.mVariableNodeSafetyDict = {}
         self.mReplanHelpDict = {}
         self.mZoneSolutionDict = {}
         self.mDeadlockPairs = {}
+        self.mNRDReasons = []
         self.mCommonFlowDict = {}
         self.mfootPrintLibVis = {}
         self.mLatchActivationDict = {}
@@ -79,7 +95,8 @@ class ffFleet:
     from .fleetLib.AssignGoalNode import ffAssignDropNode, ffAssignPickNode, ffAssignHospitalNode
     from .fleetLib.AssignPathNode import ffAssignRobotGoal
     from .fleetLib.InitializeFleet import ffInitializePickDropAssigner, ffInitializePlanner, ffInitializeScenario, \
-                                            ffInitializeTheAgents, ffInitializeTheRobots, ffrunFootPrintChecker
+                                            ffInitializeTheAgents, ffInitializeTheRobots, ffrunFootPrintChecker, \
+                                            ffLoadForcedZones, ffLoadForcedPaths
     from .fleetLib.MoveAgentAndRobot import ffMoveAgents, ffMoveRobots
     from .fleetLib.Replanner import ffGoalReassignAndPlan
     from .fleetLib.ReserveNodes import ffReserveNodes
@@ -92,13 +109,8 @@ class ffFleet:
         else:
             print(Fore.RED + str(time()) + "\t" + "[Fleet]: " + text)
     
-
-    
-                    
-    
-                    
-    
-
+    def ffGetJsonFilePath(self, key):
+        return os.path.join(self._CONFIG_DIR, self.mParams[key] + ".json")
     
             
                     
