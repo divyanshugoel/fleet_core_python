@@ -535,4 +535,3 @@ class nwPyServicer(pycr_pb2_grpc.pyConflictResolverServicer):
             'zoneSolution': self.mZoneSolutionDict
         }
         self.mRequestReplyLogger.info(json.dumps(combinedJson))
-        self.mRequestReplyLogger.info(json.dumps(combinedJson))
