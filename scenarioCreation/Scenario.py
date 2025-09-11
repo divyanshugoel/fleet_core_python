@@ -36,7 +36,7 @@ class scScenario:
                     encoding="utf-8") as mapFile:
                 nodeGraph = json.load(mapFile)
         elif mapJsonData != None:
-            nodeGraph = mapJsonData
+            nodeGraph = json.loads(mapJsonData)
         else:
             with open(mapFilePath, 
                     encoding="utf-8") as mapFile:
