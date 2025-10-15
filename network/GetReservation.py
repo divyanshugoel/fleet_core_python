@@ -1,6 +1,7 @@
 # Copyright 2024 Addverb Technologies.
 from typing import TYPE_CHECKING
 import numpy as np
+from collections import Counter
 import datetime
 import asyncio
 import grpc
@@ -111,7 +112,10 @@ def nwProcessReceivedData(self: 'nwPyServicer', cppRequest):
             self.nwPrint("Path length zero: Agent " + str(self.mListOfAgentIds[i]), self.mRequestTimeStamp, True, True)
             return True
         if len(path) != len(set(path)):
-            self.nwPrint("Duplicate elements in path: Agent " + str(self.mListOfAgentIds[i]), self.mRequestTimeStamp, True, True)
+            # Find all the duplicate elements.
+            counts = Counter(path)
+            duplicateElements = [node for node, count in counts.items() if count > 1]
+            self.nwPrint("Duplicate elements in path: Agent " + str(self.mListOfAgentIds[i]) + " Duplicate nodes: " + " ".join(duplicateElements), self.mRequestTimeStamp, True, True)
             return True
         i += 1
 
