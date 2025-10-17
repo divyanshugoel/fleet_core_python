@@ -22,18 +22,31 @@ class mtFootPrintViolateCheck():
         
     def mtMakeRectangularFootPrint(self, robotDimension, robotSafety):
         frontSafety, rearSafety, leftSafety, rightSafety = robotSafety
-        robotShape = np.array([                       
-                            [robotDimension[0]/2 + frontSafety, robotDimension[1]/2 + leftSafety],  # right top corner
-                            [-robotDimension[0]/2 - rearSafety, robotDimension[1]/2 + leftSafety],  # left top corner
-                            [-robotDimension[0]/2 - rearSafety, -robotDimension[1]/2 - rightSafety],# left bottom corner
-                            [robotDimension[0]/2 + frontSafety, -robotDimension[1]/2 - rightSafety] # right bottom corner
-                            ]).T
+        if len(robotDimension)== 2:
+
+            robotShape = np.array([                       
+                                [robotDimension[0]/2 + frontSafety, robotDimension[1]/2 + rightSafety],  # right top corner
+                                [-robotDimension[0]/2 - rearSafety, robotDimension[1]/2 + rightSafety],  # right bottom corner
+                                [-robotDimension[0]/2 - rearSafety, -robotDimension[1]/2 - leftSafety],# left bottom corner
+                                [robotDimension[0]/2 + frontSafety, -robotDimension[1]/2 - leftSafety] # left top corner
+                                ]).T
+        if len(robotDimension)== 4:
+
+            robotShape = np.array([                       
+                                [robotDimension[0]/2 + frontSafety, robotDimension[3]/2 + rightSafety],  # right top corner
+                                [-robotDimension[1]/2 - rearSafety, robotDimension[3]/2 + rightSafety],  # right bottom corner
+                                [-robotDimension[1]/2 - rearSafety, -robotDimension[2]/2 - leftSafety],# left bottom corner
+                                [robotDimension[0]/2 + frontSafety, -robotDimension[2]/2 - leftSafety] # left top corner
+                                ]).T
         return robotShape
     
     def mtMakeRotatingShape(self, robotDimension, robotRadius):
         radius = robotRadius
         if radius <= 0:
-            radius = np.sqrt(robotDimension[0]**2 + robotDimension[1]**2)/2
+            if len(robotDimension) == 2:
+                radius = np.sqrt(robotDimension[0]**2 + robotDimension[1]**2)/2
+            if len(robotDimension) == 4:
+                radius = np.sqrt((robotDimension[0]+robotDimension[1])**2 + (robotDimension[2]+robotDimension[3])**2)/2
 
         robotShapeRotating = np.array([[radius, 0],                         # right
                                         [radius/np.sqrt(2), radius/np.sqrt(2)],   # right top corner
